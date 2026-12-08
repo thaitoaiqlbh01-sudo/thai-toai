@@ -1,0 +1,39 @@
+HƯỚNG DẪN ĐƯA APP LÊN WEB (GitHub Pages, miễn phí)
+
+A. Tạo tài khoản và kho chứa
+1. Vào github.com, bấm Sign up, tạo tài khoản (có thể dùng tài khoản Google riêng của app).
+2. Bấm dấu + ở góc trên phải > New repository.
+3. Repository name: ví dụ  ban-hang   (viết thường, không dấu, không khoảng trắng).
+4. Chọn Public. Bấm Create repository.
+   (Public nghĩa là ai biết địa chỉ cũng mở được app, nhưng app trống,
+   dữ liệu của bạn nằm trong điện thoại và Google của bạn, không nằm trên GitHub.)
+
+B. Tải các file lên
+1. Trong kho vừa tạo, bấm "uploading an existing file".
+2. Giải nén file ban-hang-web.zip, rồi kéo thả TẤT CẢ file trong thư mục vào ô tải lên:
+   index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png
+   (không tải HUONG-DAN.txt cũng được).
+3. Bấm Commit changes.
+
+C. Bật trang web
+1. Vào Settings > Pages (cột bên trái).
+2. Mục Source chọn "Deploy from a branch". Branch chọn main, thư mục /(root). Bấm Save.
+3. Đợi 1 đến 3 phút, tải lại trang đó, sẽ hiện địa chỉ dạng:
+   https://TEN-CUA-BAN.github.io/ban-hang/
+
+D. Cài lên điện thoại
+1. Mở địa chỉ trên bằng Chrome trên điện thoại.
+2. Bấm dấu ba chấm > "Cài đặt ứng dụng" (hoặc "Thêm vào Màn hình chính").
+3. Biểu tượng "Bán hàng" xuất hiện trên màn hình chính.
+
+E. Chuyển dữ liệu từ file ngoại tuyến cũ sang bản web (QUAN TRỌNG)
+Địa chỉ web là một nơi lưu dữ liệu MỚI, hoàn toàn trống. Dữ liệu trong file ngoại tuyến cũ không tự sang.
+1. Ở app CŨ: Cài đặt > Sao lưu & khôi phục > Sao lưu. Giữ lại các file được tạo.
+2. Mở app web đã cài, đăng nhập (tài khoản admin gốc), vào Cài đặt > Khôi phục, chọn TẤT CẢ file sao lưu cùng lúc.
+3. Hoặc nếu đã bật đồng bộ Google: nhập địa chỉ Apps Script + mật khẩu ở app web, bấm "Lưu & đồng bộ",
+   chọn "Gộp" hoặc "Thay" khi được hỏi. Dữ liệu và ảnh sẽ về.
+Nên SAO LƯU trước, đừng xoá file ngoại tuyến cũ cho tới khi chắc chắn app web đã đủ dữ liệu.
+
+F. Cập nhật bản mới sau này
+Khi mình gửi bản mới, bạn vào kho trên GitHub, bấm Add file > Upload files, tải đè index.html (và sw.js nếu có),
+bấm Commit. Mở lại app trên điện thoại là có bản mới (có thể phải mở 2 lần).
