@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-129</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-130</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-129</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-130</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -7742,6 +7742,46 @@ migrate();save();render();
     a.insertAdjacentElement(a===h||a.id==='wipebox'?'afterend':'afterend',d);draw(d);
   }
   try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('ov'))setTimeout(function(){inject(n)},240)})})}).observe(document.body,{childList:true})}catch(e){}
+})();
+(function(){
+  var oL=loginScreen;
+  function clearImgs(){try{return idb().then(function(d){return new Promise(function(res){var t=d.transaction('i','readwrite');t.objectStore('i').clear();t.oncomplete=res;t.onerror=res})})}catch(e){return Promise.resolve()}}
+  function fullWipe(){
+    Object.keys(db).forEach(function(k){
+      var v=db[k];
+      if(Array.isArray(v))db[k]=[];
+      else if(v&&typeof v==='object')db[k]={};
+      else if(typeof v==='number')db[k]=0;
+      else if(typeof v==='string')db[k]='';
+    });
+    db.seq={o:0,c:0,p:0};db.sampleDone=true;db.custSeedDone=true;
+    try{localStorage.removeItem('ql_draft');localStorage.removeItem('ql_user')}catch(e){}
+    save();
+    return clearImgs().then(function(){try{window.__qs.imgWipe()}catch(e){}});
+  }
+  function ui(){
+    var o=document.createElement('div');o.className='ov';o.style.zIndex=80;
+    o.innerHTML='<div class="box"><h1>Xoá trắng máy này</h1><div class="red"><b>Không thể hoàn tác.</b></div><div class="mut" style="margin:6px 0">Xoá toàn bộ dữ liệu, ảnh và cả các tài khoản đăng nhập trên máy này. Sau đó app như mới cài, bạn tạo lại tài khoản Admin.</div><div class="mut" style="margin:6px 0"><b>Nếu đang bật đồng bộ Google:</b> dữ liệu trên Google và các máy khác cũng bị xoá ở lần đồng bộ tới.</div><label>Mật khẩu của tài khoản admin gốc (ẩn)</label><input id="lwp" type="password" autocomplete="off"><label>Gõ chữ <b>XOA</b> để xác nhận</label><input id="lwc" autocomplete="off" placeholder="XOA"><div id="lwe" class="red" style="min-height:20px;margin:4px 0"></div><div class="btns"><button id="lwx">Huỷ</button><button class="d" id="lwy">Xoá trắng</button></div></div>';
+    document.body.appendChild(o);
+    o.querySelector('#lwx').onclick=function(){o.remove()};
+    o.querySelector('#lwy').onclick=function(){
+      var e=o.querySelector('#lwe');
+      if(hp(o.querySelector('#lwp').value)!==MASTER.pw){e.textContent='Sai mật khẩu admin gốc';return}
+      if((o.querySelector('#lwc').value||'').trim().toUpperCase()!=='XOA'){e.textContent='Hãy gõ XOA để xác nhận';return}
+      e.textContent='Đang xoá…';
+      fullWipe().then(function(){o.remove();toast('Đã xoá trắng máy này');setTimeout(function(){try{render()}catch(x){location.reload()}},300)});
+    };
+  }
+  loginScreen=function(){
+    oL.apply(this,arguments);
+    try{
+      var app=document.getElementById('app');if(!app||document.getElementById('lwlink'))return;
+      var a=document.createElement('div');a.style.cssText='text-align:center;margin:18px 0 6px';
+      a.innerHTML='<a href="#" id="lwlink" style="color:var(--mut);font-size:13px">Xoá trắng dữ liệu máy này…</a>';
+      app.appendChild(a);a.querySelector('#lwlink').onclick=function(e){e.preventDefault();ui()};
+    }catch(e){}
+  };
+  try{if(needLogin())render()}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
