@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-142</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-143</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-142</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-143</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -8063,6 +8063,35 @@ migrate();save();render();
     }catch(x){}
     return r;
   };
+})();
+(function(){
+  /* nút đồng bộ nhanh (icon) cạnh thùng rác ở tiêu đề + nút thanh toán toàn bộ màu xanh */
+  var st=document.createElement('style');
+  st.textContent='.ov .box .btns button[onclick="payAll()"],.ov .box .btns button.payall{background:var(--pri)!important;color:var(--prit)!important;border-color:var(--pri)!important;font-weight:600}.ov .box .btns button[onclick="payAll()"]:disabled{opacity:.5}#fms.spin svg{animation:fmsr 1s linear infinite}@keyframes fmsr{to{transform:rotate(360deg)}}';
+  document.head.appendChild(st);
+  var run=false;
+  function go(b){
+    if(run)return;
+    var q=window.__qs,s=q&&q.st&&q.st();
+    if(!s||!s.url||!s.key){toast('Chưa cài đặt đồng bộ');return}
+    run=true;b.classList.add('spin');toast('Đang đồng bộ…');var t0=Date.now();
+    Promise.resolve(q.sync(true)).then(function(){
+      var s2=q.st();
+      toast(s2&&!s2.bad&&s2.lastOk>=t0?'Đã đồng bộ xong':'Đồng bộ chưa thành công, kiểm tra mạng');
+    },function(){toast('Đồng bộ chưa thành công, kiểm tra mạng')}).then(function(){run=false;b.classList.remove('spin')});
+  }
+  var IC='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></svg>';
+  function fix(){
+    try{
+      var h=document.querySelector('#app h1');if(!h||h.querySelector('#fms'))return;
+      var ref=h.querySelector('button.trb')||h.querySelector('button[onclick="settingsForm()"]');if(!ref)return;
+      var sb=document.createElement('button');sb.type='button';sb.id='fms';sb.className='ib';sb.title='Đồng bộ ngay';sb.setAttribute('aria-label','Đồng bộ ngay');
+      sb.style.cssText='background:transparent;border:1px solid var(--bd);color:var(--mut)';sb.innerHTML=IC;
+      sb.onclick=function(e){e.stopPropagation();go(sb)};
+      ref.parentNode.insertBefore(sb,ref);
+    }catch(e){}
+  }
+  try{new MutationObserver(fix).observe(document.body,{childList:true,subtree:true})}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
