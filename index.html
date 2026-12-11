@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-128</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-129</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2478,13 +2478,38 @@ function bkPick(){
       });
     });
   }
+  var probed=0;
+  function resetChoose(){
+    return new Promise(function(res){
+      var o=document.createElement('div');o.className='ov';o.style.zIndex=70;
+      o.innerHTML='<div class="box"><h1>Google đã được xoá trắng</h1><p>Dữ liệu đồng bộ trên Google vừa bị xoá trắng (làm lại từ đầu). Máy này vẫn còn dữ liệu cũ.</p><p class="mut" style="font-size:13px">Ảnh lưu trong máy không bị xoá.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="p" id="erx">Xoá dữ liệu cũ trên máy này (làm lại từ đầu)</button><button id="erk">Giữ dữ liệu máy này và gửi lên lại Google</button><button id="ern">Để sau</button></div></div>';
+      document.body.appendChild(o);
+      function done(v){o.remove();res(v)}
+      o.querySelector('#erx').onclick=function(){done('replace')};o.querySelector('#erk').onclick=function(){done('keep')};o.querySelector('#ern').onclick=function(){done(null)};
+    });
+  }
+  function epochStep(){
+    if(probed||!st.epoch||!Object.keys(st.base).length)return Promise.resolve();
+    var old=st.epoch,sn=st.since;
+    return post({push:[]}).then(function(o){
+      if(o.epoch===old){probed=1;st.since=sn;pt();return}
+      st.since=0;pt();
+      return resetChoose().then(function(mode){
+        if(!mode){st.epoch=old;st.since=0;pt();throw new Error('Google đã được xoá trắng — chưa chọn cách xử lý dữ liệu trên máy này')}
+        probed=1;
+        if(mode==='replace'){wipe();st.base={};st.dts={};st.rebase=0;_save();delete st.rebase}
+        else{st.base={};st.dts={}}
+        st.firstDone=1;st.since=0;pt();
+      });
+    });
+  }
   function pendingN(){try{return dirtyList(snap()).length}catch(e){return 0}}
   function sync(manual){
     if(!st.url||!st.key){if(manual)status('Chưa nhập địa chỉ và mật khẩu đồng bộ',1);return Promise.resolve()}
     if(busy){again=true;return Promise.resolve()}
     if(!navigator.onLine&&!manual){status('Đang offline, sẽ đồng bộ khi có mạng',0);return Promise.resolve()}
     busy=true;status('Đang đồng bộ…',0);
-    return firstStep().then(pushAll).then(function(n){
+    return epochStep().then(firstStep).then(pushAll).then(function(n){
       st.lastOk=Date.now();delete st.rebase;
       status('Đã đồng bộ lúc '+new Date(st.lastOk).toLocaleTimeString('vi-VN')+(n?' · đã gửi '+n+' thay đổi':'')+(st.big?' · '+st.big+' bản ghi quá lớn không đồng bộ':''),0);
     }).catch(function(e){
@@ -2525,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-128</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-129</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
