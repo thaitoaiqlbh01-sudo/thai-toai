@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-138</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-139</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-138</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-139</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -7922,6 +7922,56 @@ migrate();save();render();
   var oL=list;list=function(){var r=oL.apply(this,arguments);fix();return r};
   try{new MutationObserver(function(){fix()}).observe(document.body,{childList:true,subtree:true})}catch(e){}
   fix();
+})();
+(function(){
+  function nz(n){return Math.round(n*1000)/1000}
+  function kgOf(p,b){return (+b.qty||0)*(+p.um||1)}
+  function isKgT(p){return /^(kg|tấn|ký)$/i.test(String(p.u||'').trim())||(p.u==='bao'&&p.um>1)||/kg/i.test(String(p.ut||''))}
+  function mode(p){return isKgT(p)?'kg':(p.u==='thùng'?'th':'tot')}
+  window.lotFrtEdit=function(pid,ix){
+    var p=getP(pid);if(!p||!(p.in||[])[ix])return;
+    if(!can('cost')||!canEdit()){toast('Tài khoản này không được sửa giá nhập');return}
+    var b=p.in[ix],m=mode(p),old=+b.frt||0,q=+b.qty||0,kg=kgOf(p,b),th=(+p.um>0?q/p.um:q);
+    var lab=m==='kg'?'Cước vận chuyển (đ / tấn = 1000 kg)':m==='th'?'Cước vận chuyển (đ / thùng)':'Cước vận chuyển (đ, tổng cả lần nhập)';
+    var cur=m==='kg'&&kg>0?Math.round(old*1000/kg*100)/100:m==='th'&&th>0?Math.round(old/th*100)/100:old;
+    modal('Sửa cước · '+esc(p.name),
+      '<div class="mut" style="margin-bottom:6px">Lần nhập '+esc(dt(b.ts))+' · SL '+nz(q)+(m==='kg'?' ('+nz(kg)+' kg)':m==='th'?' ('+nz(th)+' thùng)':'')+'<br>Cước hiện ghi: <b>'+fmt(old)+'</b></div>'+
+      '<label>'+lab+'</label><input id="lfr" type="text" inputmode="decimal" autocomplete="off" value="'+(cur||'')+'" oninput="lotFrtHint()"><div id="lfh" class="mut" style="font-size:12px;margin-top:4px"></div>',
+      function(o){
+        var v=parseFloat(String(o.querySelector('#lfr').value).replace(',','.'))||0;if(v<0)v=0;
+        var tot=Math.round(m==='kg'?v*kg/1000:m==='th'?v*th:v);
+        var oc=b.cost;
+        if(q>0&&oc!=null)b.cost=Math.round((oc+(tot-old)/q)*100)/100;
+        if(tot>0)b.frt=tot;else delete b.frt;
+        if(Array.isArray(p.costs)&&oc!=null){p.costs=p.costs.map(function(x){return x===oc?b.cost:x});p.cost=p.costs[p.cdef||0]}
+        save();render();toast('Đã sửa cước: '+fmt(tot)+' · giá nhập mới '+fmt(Math.round(b.cost||0)));
+        var ovs=document.querySelectorAll('.ov');if(ovs.length>1)ovs[0].remove();
+        try{prodDetail(pid)}catch(e){}
+      },'Lưu cước');
+    window.__lf={m:m,kg:kg,th:th,q:q,b:b};lotFrtHint();
+  };
+  window.lotFrtHint=function(){
+    var e=document.getElementById('lfr'),h=document.getElementById('lfh'),s=window.__lf;if(!e||!h||!s)return;
+    var v=parseFloat(String(e.value).replace(',','.'))||0,tot=Math.round(s.m==='kg'?v*s.kg/1000:s.m==='th'?v*s.th:v);
+    var oc=s.b.cost,nc=s.q>0&&oc!=null?Math.round((oc+(tot-(+s.b.frt||0))/s.q)*100)/100:null;
+    h.textContent='Cước tính ra: '+fmt(tot)+(nc!=null?' · giá nhập mới '+fmt(Math.round(nc))+' (trước '+fmt(Math.round(oc))+')':'')+'. Đơn đã bán trước đó giữ nguyên giá nhập cũ.';
+  };
+  var oD=prodDetail;
+  prodDetail=function(id){
+    var r=oD.apply(this,arguments),p=getP(id);
+    try{
+      if(!p||!p.stk||!can('cost')||!canEdit())return r;
+      var ovs=document.querySelectorAll('.ov'),ov=ovs[ovs.length-1],bx=ov&&ov.querySelector('.box');if(!bx)return r;
+      var len=(p.in||[]).length,rows=[].filter.call(bx.querySelectorAll('div'),function(d){return /border-top:1px solid var\(--bd\)/.test(d.getAttribute('style')||'')&&/\bSL\b/.test(d.textContent)&&!d.querySelector('.lfb')&&d.parentNode===bx.querySelector('div[style*="border-top:1px solid var(--bd)"]').parentNode});
+      rows.forEach(function(d,bi){
+        var ix=len-1-bi;if(ix<0)return;
+        var w=document.createElement('div');w.style.cssText='text-align:right;margin-top:4px';
+        w.innerHTML='<button type="button" class="lfb" style="min-width:0;height:30px;padding:0 12px;font-size:13px" onclick="lotFrtEdit(\''+p.id+'\','+ix+')">✏ Sửa cước</button>';
+        d.appendChild(w);
+      });
+    }catch(e){}
+    return r;
+  };
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
