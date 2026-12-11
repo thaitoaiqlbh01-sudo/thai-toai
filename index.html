@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-130</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-131</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-130</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-131</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -7782,6 +7782,40 @@ migrate();save();render();
     }catch(e){}
   };
   try{if(needLogin())render()}catch(e){}
+})();
+(function(){
+  var oU=updRem;
+  function setBox(box,off){
+    if(!box)return;
+    box.style.opacity=off?'.45':'';box.style.pointerEvents=off?'none':'';
+    box.setAttribute('aria-disabled',off?'true':'false');
+    box.querySelectorAll('input,button').forEach(function(e){e.disabled=!!off});
+  }
+  function lock(){
+    try{
+      if(!$('g')||!$('tot'))return;
+      var t=cartTotal(),st=$('st')&&$('st').value;
+      var lp=sfTx?db.t.filter(function(x){return x.type==='pay'&&x.oid===sfTx.id}).reduce(function(q,x){return q+x.amount},0):0;
+      var full=t>0&&st!=='cancel'&&st!=='draft'&&(Math.min(toD($('g').value),t)+lp)>=t;
+      var db_=$('dueBox'),ib=$('intBox'),due=$('due'),ic=$('intc');
+      if(full){
+        if(db_&&!db_.dataset.sv){db_.dataset.sv='1';db_.dataset.v=due?due.value:''}
+        if(ib&&!ib.dataset.sv){ib.dataset.sv='1';ib.dataset.c=ic&&ic.checked?'1':'0'}
+        if(due){due.value=''}if(ic&&ic.checked){ic.checked=false;try{intTog()}catch(e){}}
+        try{dueLab()}catch(e){}
+        setBox(db_,1);setBox(ib,1);
+        [db_,ib].forEach(function(b){if(b&&!b.querySelector('.plk')){var n=document.createElement('div');n.className='plk mut';n.style.cssText='font-size:12px;margin-top:4px';n.textContent='Đã trả đủ nên không cần hẹn ngày trả / tính lãi';b.appendChild(n)}});
+      }else{
+        [db_,ib].forEach(function(b){if(b){var n=b.querySelector('.plk');if(n)n.remove()}});
+        if(db_&&db_.dataset.sv){if(due)due.value=db_.dataset.v||'';delete db_.dataset.sv;try{dueLab()}catch(e){}}
+        if(ib&&ib.dataset.sv){if(ic&&ib.dataset.c==='1'){ic.checked=true;try{intTog()}catch(e){}}delete ib.dataset.sv}
+        setBox(db_,0);setBox(ib,0);
+      }
+    }catch(e){}
+  }
+  updRem=function(){var r=oU.apply(this,arguments);lock();return r};
+  var oS=saleForm;
+  saleForm=function(){var r=oS.apply(this,arguments);setTimeout(lock,0);lock();return r};
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
