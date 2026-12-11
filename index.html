@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-136</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-138</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-136</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-138</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -3193,7 +3193,7 @@ function bkPick(){
     if(l.length)h+='<div class="mut" style="font-size:13px;margin:4px 0">Lịch sử nhập kho</div>'+l.map(function(b,bi){
       var tot=b.cost!=null?Math.round((+b.qty||0)*b.cost):null,V=+b.vat||0,F=+b.frt||0,gd=b.gd!=null?+b.gd:(tot!=null?Math.round((tot-F)/(1+V/100)):null),vamt=gd!=null?Math.round(gd*V/100):0;
       var d2=[];
-      if(cost&&tot!=null){d2.push('Tiền hàng '+fmt(gd));if(V>0)d2.push('VAT '+V+'% '+fmt(vamt));if(F>0)d2.push('Cước '+fmt(F));if((/^(kg|tấn|ký)$/i.test(String(p.u||'').trim())||(p.u==='bao'&&p.um>1)||/kg/i.test(String(p.ut||'')))&&(+b.qty||0)>0)d2.push('Giá 1 kg (gồm VAT'+(F>0?', chưa cước':'')+') '+((tot-F)/((+b.qty)*(+p.um||1))).toLocaleString('vi-VN',{minimumFractionDigits:3,maximumFractionDigits:3})+' đ / kg');else if(F>0&&(+b.qty||0)>0)d2.push('Giá chưa cước (gồm VAT) '+fmt(Math.round((tot-F)/(+b.qty)))+(ul?' / '+esc(ul):''));d2.push('Giá '+fmt(Math.round(b.cost))+(ul?' / '+esc(ul):''))}
+      if(cost&&tot!=null){d2.push('Tiền hàng '+fmt(gd));if(V>0)d2.push('VAT '+V+'% '+fmt(vamt));if(F>0)d2.push('Cước '+fmt(F));if((/^(kg|tấn|ký)$/i.test(String(p.u||'').trim())||(p.u==='bao'&&p.um>1)||/kg/i.test(String(p.ut||'')))&&(+b.qty||0)>0)d2.push('Giá 1 kg (gồm VAT'+(F>0?', chưa cước':'')+') '+((tot-F)/((+b.qty)*(+p.um||1))).toLocaleString('vi-VN',{maximumFractionDigits:2})+' đ / kg');else if(F>0&&(+b.qty||0)>0)d2.push('Giá chưa cước (gồm VAT) '+fmt(Math.round((tot-F)/(+b.qty)))+(ul?' / '+esc(ul):''));d2.push('Giá '+fmt(Math.round(b.cost))+(ul?' / '+esc(ul):''))}
       return '<div style="padding:6px 0;border-top:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span><b>'+dt(b.ts)+'</b> · SL '+nz(b.qty)+(ul?' '+esc(ul):'')+'</span>'+(cost&&tot!=null?'<b>'+fmt(tot)+'</b>':'')+'</div>'+(d2.length?'<div class="mut" style="font-size:12px;margin-top:2px">'+d2.join(' · ')+'</div>':'')+(b.note?'<div class="mut" style="font-size:12px;margin-top:2px">Ghi chú: '+esc(b.note)+'</div>':'')+((((p.in||[]).length)-1-bi)===retNewest(p)?'<div style="text-align:right;margin-top:4px"><button type="button" style="min-width:0;height:30px;padding:0 12px;font-size:13px" onclick="retBatch(\''+p.id+'\','+(((p.in||[]).length)-1-bi)+')">↩ Trả hàng</button></div>':'')+'</div>'}).join('');
     var d=document.createElement('div');d.innerHTML=h;
     if(row)row.insertAdjacentElement('afterend',d);else bx.appendChild(d);
@@ -3254,11 +3254,11 @@ function bkPick(){
       if(v.dataset.sig!==sig){v.dataset.sig=sig;v.innerHTML=want?want.map(function(x,i){return '<option value="'+i+'">'+esc(x)+'</option>'}).join(''):''}
       w.style.display=want?'':'none';if(!want)document.getElementById('sta').style.display='none'}
     var U=stuCur(),q=parseFloat(document.getElementById('stq').value)||0,pr=parseFloat(document.getElementById('stp').value)||0;
-    var vs=document.getElementById('stvat'),V=vs?(vs.value==='x'?(parseFloat(String(document.getElementById('stvc').value).replace(',','.'))||0):+vs.value):0;if(!(V>0))V=0;var FR=parseFloat(String((document.getElementById('stfr')||{}).value).replace(',','.'))||0;if(!(FR>0))FR=0;var BA=u.value==='bao',K0=u.value==='tấn'?1000:1,qk=q*K0*(BA?U.m:1),fk=isKg(u.value)||BA,fl=document.getElementById('stfl'),fi=document.getElementById('stfr');if(fl){fl.textContent=fk?'Cước vận chuyển (đ / '+(K0>1?'tấn':'1000 kg')+') — không bắt buộc':'Cước vận chuyển (đ, tổng cả lần nhập) — không bắt buộc';fi.placeholder=fk?'Cước cho mỗi '+(K0>1?'tấn':'1000 kg')+', ví dụ 500':'Tổng cước cả lần nhập'}if(fk)FR=FR*qk/1000;pr=pr*(1+V/100)+FR;if(vs){var sc0=document.getElementById('stvc'),was=sc0.style.display==='none';sc0.style.display=vs.value==='x'?'':'none';if(was&&vs.value==='x'&&!sc0.disabled)setTimeout(function(){sc0.focus()},50)}
+    var vs=document.getElementById('stvat'),V=vs?(vs.value==='x'?(parseFloat(String(document.getElementById('stvc').value).replace(',','.'))||0):+vs.value):0;if(!(V>0))V=0;var FR=parseFloat(String((document.getElementById('stfr')||{}).value).replace(',','.'))||0;if(!(FR>0))FR=0;var BA=u.value==='bao',K0=u.value==='tấn'?1000:1,qk=q*K0*(BA?U.m:1),fk=isKg(u.value)||BA,tc=u.value==='thùng',fl=document.getElementById('stfl'),fi=document.getElementById('stfr');if(fl){fl.textContent=fk?'Cước vận chuyển (đ / '+(K0>1?'tấn':'1000 kg')+') — không bắt buộc':(tc?'Cước vận chuyển (đ / thùng) — không bắt buộc':'Cước vận chuyển (đ, tổng cả lần nhập) — không bắt buộc');fi.placeholder=fk?'Cước cho mỗi '+(K0>1?'tấn':'1000 kg')+', ví dụ 500':(tc?'Cước cho mỗi thùng, ví dụ 500':'Tổng cước cả lần nhập')}if(fk)FR=FR*qk/1000;else if(tc)FR=FR*q;pr=pr*(1+V/100)+FR;if(vs){var sc0=document.getElementById('stvc'),was=sc0.style.display==='none';sc0.style.display=vs.value==='x'?'':'none';if(was&&vs.value==='x'&&!sc0.disabled)setTimeout(function(){sc0.focus()},50)}
     var TH=u.value==='thùng',ul=TH?'thùng':(K0>1?'tấn':U.s);
     document.getElementById('stpl').textContent='Tổng tiền nhập (đ) *';
     document.getElementById('stql').textContent='Số lượng nhập ('+ul+') *';
-    document.getElementById('sth').textContent=q>0?nz(q)+' '+ul+(K0>1?' = '+nz(qk)+' kg':'')+(BA?' × '+U.m+' kg = '+nz(q*U.m)+' kg':TH?' × '+U.m+' = '+nz(q*U.m)+' chai':U.m>1?' ÷ '+U.m+' = '+nz(qk/U.m)+' '+U.t.toLowerCase():'')+(pr>0?(function(){var qs=BA?q:TH?q*U.m:qk/U.m;return qs>0?(V>0?' · +VAT '+V+'%':'')+(FR>0?' · +cước '+fmt(Math.round(FR))+(fk?' ('+nz(qk)+' kg)':''):'')+((V>0||FR>0)?' = '+fmt(Math.round(pr)):'')+' · giá '+fmt(Math.round(pr/qs))+' / '+(TH?'chai':U.m>1?U.t.toLowerCase():U.s):''})():''):''};
+    document.getElementById('sth').textContent=q>0?nz(q)+' '+ul+(K0>1?' = '+nz(qk)+' kg':'')+(BA?' × '+U.m+' kg = '+nz(q*U.m)+' kg':TH?' × '+U.m+' = '+nz(q*U.m)+' chai':U.m>1?' ÷ '+U.m+' = '+nz(qk/U.m)+' '+U.t.toLowerCase():'')+(pr>0?(function(){var qs=BA?q:TH?q*U.m:qk/U.m;return qs>0?(V>0?' · +VAT '+V+'%':'')+(FR>0?' · +cước '+fmt(Math.round(FR))+(fk?' ('+nz(qk)+' kg)':(tc?' ('+nz(q)+' thùng)':'')):'')+((V>0||FR>0)?' = '+fmt(Math.round(pr)):'')+' · giá '+fmt(Math.round(pr/qs))+' / '+(TH?'chai':U.m>1?U.t.toLowerCase():U.s):''})():''):''};
   function importForm(id){
     var p=getP(id);if(!p)return;
     if(!can('cost')){toast('Tài khoản này không có quyền nhập giá nhập');return}
@@ -3282,7 +3282,7 @@ function bkPick(){
         if(pr===''||isNaN(parseFloat(pr))||parseFloat(pr)<0){alert('Vui lòng nhập giá nhập');return false}
         var TH=o.querySelector('#stu').value==='thùng',BA=o.querySelector('#stu').value==='bao',K1=o.querySelector('#stu').value==='tấn'?1000:1,qb=Math.round((TH?q*U.m:BA?q:q*K1/U.m)*1000)/1000,nt=((o.querySelector('#stn')||{}).value||'').trim();
         var vs=o.querySelector('#stvat'),V=vs?(vs.value==='x'?(parseFloat(String(o.querySelector('#stvc').value).replace(',','.'))||0):+vs.value):0;if(!(V>0))V=0;
-        var FR=parseFloat(String((o.querySelector('#stfr')||{}).value).replace(',','.'))||0;if(!(FR>0))FR=0;if(isKg(o.querySelector('#stu').value))FR=FR*q*K1/1000;else if(BA)FR=FR*q*U.m/1000;
+        var FR=parseFloat(String((o.querySelector('#stfr')||{}).value).replace(',','.'))||0;if(!(FR>0))FR=0;if(isKg(o.querySelector('#stu').value))FR=FR*q*K1/1000;else if(BA)FR=FR*q*U.m/1000;else if(TH)FR=FR*q;
         addBatch(p,qb,Math.round((parseFloat(pr)*(1+V/100)+FR)/(qb||1)*100)/100,tsFrom((o.querySelector('#std')||{}).value||''),nt);
         if(V>0&&p.in&&p.in.length)p.in[p.in.length-1].vat=V;
         if(FR>0&&p.in&&p.in.length)p.in[p.in.length-1].frt=Math.round(FR);
@@ -5834,7 +5834,7 @@ migrate();save();render();
             if(l.gd!=null)d.push('Tiền hàng '+fmt(Math.round(l.gd*r/l.qty)));
             if(l.vat>0&&l.gd!=null)d.push('VAT '+l.vat+'% '+fmt(Math.round(l.gd*l.vat/100*r/l.qty)));
             if(l.frt>0)d.push('Cước '+fmt(Math.round(l.frt*r/l.qty)));
-            if(isKgP(p)&&l.qty>0)d.push('Giá 1 kg (gồm VAT, chưa cước) '+((l.cost-(l.frt||0)/l.qty)/(+p.um||1)).toLocaleString('vi-VN',{minimumFractionDigits:3,maximumFractionDigits:3})+' đ / kg');
+            if(isKgP(p)&&l.qty>0)d.push('Giá 1 kg (gồm VAT, chưa cước) '+((l.cost-(l.frt||0)/l.qty)/(+p.um||1)).toLocaleString('vi-VN',{maximumFractionDigits:2})+' đ / kg');
             d.push('Giá '+fmt(Math.round(l.cost))+(ul?' / '+esc(ul):''));
           }
           return '<div style="padding:6px 0;border-top:1px solid var(--bd);margin-top:6px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span><b>Cất '+dt(l.ts)+'</b> · còn '+nz(r)+(ul?' '+esc(ul):'')+'</span>'+(cost&&l.cost!=null?'<b>'+fmt(Math.round(r*l.cost))+'</b>':'')+'</div>'+
@@ -5937,7 +5937,7 @@ migrate();save();render();
     if(x.fr>0)d.push('Cước xe '+fmt(x.fr));
     var cc=c!=null?c:b.cost;
     if(cc!=null){
-      if(isKgP(p)&&b.qty>0)d.push('Giá 1 kg (gồm VAT, chưa cước) '+(((cc-(b.frt||0)/b.qty)/(+p.um||1))).toLocaleString('vi-VN',{minimumFractionDigits:3,maximumFractionDigits:3})+' đ');
+      if(isKgP(p)&&b.qty>0)d.push('Giá 1 kg (gồm VAT, chưa cước) '+(((cc-(b.frt||0)/b.qty)/(+p.um||1))).toLocaleString('vi-VN',{maximumFractionDigits:2})+' đ / kg');
       d.push('Giá '+fmt(Math.round(cc))+(ulab(p)?' / '+esc(ulab(p)):''));
     }
     return d.join(' · ');
