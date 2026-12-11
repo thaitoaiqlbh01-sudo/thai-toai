@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-132</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-134</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-132</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-134</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -7824,14 +7824,15 @@ migrate();save();render();
     if(!t||t.type!=='sale'||!(t.items||[]).length)return false;
     return t.items.every(function(x){var p=prodOf(x);return norm((p&&p.name)||x.name||'')===FIX[0]});
   }
-  function tag(){return '<span class="lnb" style="display:inline-block;margin:0 6px 4px 0;padding:2px 8px;border-radius:999px;background:#e0f2fe;color:#0369a1;border:1px solid #38bdf8;font-size:12px;font-weight:700">Vay tiền bên ngoài</span>'}
+  function tag(){return '<span class="lnb" style="display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;vertical-align:middle">💸 Vay tiền</span>'}
   function deco(){
     try{
       document.querySelectorAll('#app [onclick*="orderDetail("]').forEach(function(b){
         var m=/orderDetail\('([^']+)'\)/.exec(b.getAttribute('onclick')||'');if(!m)return;
         var t=getT(m[1]);if(!isLoan(t))return;
         var c=b.closest('.card');if(!c||c.querySelector('.lnb'))return;
-        c.insertAdjacentHTML('afterbegin',tag());
+        var od=c.querySelector('.oid');
+        if(od)od.insertAdjacentHTML('afterend',' '+tag());else c.insertAdjacentHTML('afterbegin',tag());
       });
       var sb=document.getElementById('spbox');
       if(sb)sb.querySelectorAll('span').forEach(function(s){
@@ -7854,6 +7855,27 @@ migrate();save();render();
   window.spDel=function(id){var p=getP(id);if(isFix(p)){toast('"'+p.name+'" là hàng đặc biệt mặc định, không thể xoá');return}return oSD.apply(this,arguments)};
   var oDP=delP;
   delP=function(id){var p=getP(id);if(isFix(p)){toast('Hàng đặc biệt mặc định, không thể xoá');return}return oDP.apply(this,arguments)};
+  try{render()}catch(e){}
+})();
+(function(){
+  function mv(){
+    try{
+      document.querySelectorAll('#app .card').forEach(function(c){
+        var od=c.querySelector('.oid');if(!od)return;
+        var tg=null,il=null;
+        for(var i=0;i<c.children.length;i++){var e=c.children[i];if(e.classList.contains('intb'))tg=e;else if(e.classList.contains('intl'))il=e}
+        if(!tg&&!il)return;
+        var r=od;while(r&&r.parentNode!==c)r=r.parentNode;if(!r)return;
+        var last=r;
+        if(tg&&last.nextElementSibling!==tg){last.after(tg)}
+        if(tg)last=tg;
+        if(il&&last.nextElementSibling!==il){last.after(il)}
+        if(tg){tg.style.margin='2px 0 4px'}
+      });
+    }catch(e){}
+  }
+  var oR=render;render=function(){var r=oR.apply(this,arguments);mv();return r};
+  var oL=list;list=function(){var r=oL.apply(this,arguments);mv();return r};
   try{render()}catch(e){}
 })();
 </script>
