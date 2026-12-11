@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-139</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-140</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-139</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-140</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -7972,6 +7972,63 @@ migrate();save();render();
     }catch(e){}
     return r;
   };
+})();
+(function(){
+  function nz(n){return Math.round(n*1000)/1000}
+  function num(v){return parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'))||0}
+  function isKgT(p){return /^(kg|tấn|ký)$/i.test(String(p.u||'').trim())||(p.u==='bao'&&p.um>1)||/kg/i.test(String(p.ut||''))}
+  function mode(p){return isKgT(p)?'kg':(p.u==='thùng'?'th':'tot')}
+  function ulab(p,m){return m==='th'?'thùng':(p.u==='bao'?String(p.ut||'bao').toLowerCase():(p.u==='tấn'||p.u==='kg'?'kg':(p.u||'')))}
+  function per(p,b){var m=mode(p);return m==='th'?(+p.um>0?+p.um:1):1}
+  function ymd0(t){try{return ymd(t)}catch(e){return ''}}
+  window.lotFrtEdit=function(pid,ix){
+    var p=getP(pid);if(!p||!(p.in||[])[ix])return;
+    if(!can('cost')||!canEdit()){toast('Tài khoản này không được sửa giá nhập');return}
+    var b=p.in[ix],m=mode(p),k=per(p,b),q=(+b.qty||0)/k,V0=+b.vat||0,F0=+b.frt||0;
+    var kgOf=function(qb){return qb*(+p.um||1)};
+    var gd0=b.gd!=null?+b.gd:Math.round(((+b.cost||0)*(+b.qty||0)-F0)/(1+V0/100));
+    var fr0=m==='kg'&&kgOf(+b.qty)>0?Math.round(F0*1000/kgOf(+b.qty)*100)/100:m==='th'&&q>0?Math.round(F0/q*100)/100:F0;
+    var frl=m==='kg'?'Cước vận chuyển (đ / tấn = 1000 kg)':m==='th'?'Cước vận chuyển (đ / thùng)':'Cước vận chuyển (đ, tổng cả lần nhập)';
+    var moved=0;(db.ks||[]).forEach(function(l){if(l.pid===p.id&&l.si===ix)moved+=(+l.qty||0)-(+l.rl||0)});
+    modal('Sửa lần nhập · '+esc(p.name),
+      '<div class="mut" style="font-size:13px;margin-bottom:6px">Sửa toàn bộ giá trị của lần nhập này. Đơn đã bán trước đó giữ nguyên giá nhập đã chốt lúc bán.</div>'+
+      '<label>Ngày nhập</label><input id="le_d" type="date" value="'+ymd0(b.ts)+'">'+
+      '<label>Số lượng ('+esc(ulab(p,m)||'đơn vị')+')</label><input id="le_q" type="text" inputmode="decimal" autocomplete="off" value="'+nz(q)+'" oninput="lotEditHint()">'+
+      '<label>Tiền hàng (đ, chưa VAT)</label><input id="le_g" type="text" inputmode="decimal" autocomplete="off" value="'+(gd0||'')+'" oninput="lotEditHint()">'+
+      '<label>VAT (%)</label><input id="le_v" type="text" inputmode="decimal" autocomplete="off" value="'+(V0||'')+'" placeholder="0" oninput="lotEditHint()">'+
+      '<label>'+frl+'</label><input id="le_f" type="text" inputmode="decimal" autocomplete="off" value="'+(fr0||'')+'" oninput="lotEditHint()">'+
+      '<label>Ghi chú (số hoá đơn gốc)</label><input id="le_n" value="'+esc(b.note||'')+'">'+
+      '<div id="le_h" class="mut" style="font-size:12px;margin-top:6px"></div>',
+      function(o){
+        var r=lotEditCalc(o);if(!r)return false;
+        if(r.qb<moved-1e-9){alert('Số lượng không được nhỏ hơn số đã chuyển sang kho khác ('+nz(moved/k)+')');return false}
+        if(!(r.qb>0)){alert('Vui lòng nhập số lượng');return false}
+        var oc=b.cost,ds=o.querySelector('#le_d').value;
+        if(ds&&ds!==ymd0(b.ts))b.ts=tsFrom(ds);
+        b.qty=r.qb;b.gd=r.gd;if(r.V>0)b.vat=r.V;else delete b.vat;if(r.F>0)b.frt=r.F;else delete b.frt;b.cost=r.cost;
+        var nt=o.querySelector('#le_n').value.trim();if(nt)b.note=nt;else delete b.note;
+        (db.ks||[]).forEach(function(l){if(l.pid===p.id&&l.si===ix&&b.qty>0){var kk=(+l.qty||0)/b.qty;l.cost=b.cost;if(r.V>0)l.vat=r.V;else delete l.vat;l.gd=Math.round(r.gd*kk);if(r.F>0)l.frt=Math.round(r.F*kk);else delete l.frt}});
+        if(Array.isArray(p.costs)&&oc!=null){p.costs=p.costs.map(function(x){return x===oc?b.cost:x});p.cost=p.costs[p.cdef||0]}
+        save();render();toast('Đã sửa lần nhập · giá nhập mới '+fmt(Math.round(b.cost)));
+        var ovs=document.querySelectorAll('.ov');if(ovs.length>1)ovs[0].remove();
+        try{prodDetail(pid)}catch(e){}
+      },'Lưu thay đổi');
+    window.__le={p:p,m:m,k:k};lotEditHint();
+  };
+  window.lotEditCalc=function(o){
+    var s=window.__le;if(!s)return null;o=o||document;var p=s.p,m=s.m;
+    var q=num(o.querySelector('#le_q').value),g=num(o.querySelector('#le_g').value),V=num(o.querySelector('#le_v').value),f=num(o.querySelector('#le_f').value);
+    if(q<0||g<0||V<0||f<0){return null}
+    var qb=Math.round(q*s.k*1000)/1000,F=Math.round(m==='kg'?f*qb*(+p.um||1)/1000:m==='th'?f*q:f);
+    var cost=qb>0?Math.round((g*(1+V/100)+F)/qb*100)/100:0;
+    return {qb:qb,gd:Math.round(g),V:V,F:F,cost:cost,tot:Math.round(g*(1+V/100)+F)};
+  };
+  window.lotEditHint=function(){
+    var h=document.getElementById('le_h');if(!h)return;var r=lotEditCalc(document);
+    h.textContent=r?'Cước tính ra: '+fmt(r.F)+' · Tổng tiền nhập '+fmt(r.tot)+' · Giá nhập '+fmt(Math.round(r.cost))+' / đơn vị':'Số không hợp lệ';
+  };
+  var oP=prodDetail;
+  prodDetail=function(id){var r=oP.apply(this,arguments);try{document.querySelectorAll('.lfb').forEach(function(b){b.textContent='✏ Sửa lần nhập'})}catch(e){}return r};
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
