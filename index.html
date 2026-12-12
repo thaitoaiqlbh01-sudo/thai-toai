@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-148</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-149</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-148</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-149</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -8189,6 +8189,67 @@ migrate();save();render();
   document.head.appendChild(st);
   var oL=window.list;
   if(oL)window.list=list=function(){var r=oL.apply(this,arguments);try{if(window.__otRun)window.__otRun()}catch(e){}return r};
+})();
+(function(){
+  /* Chế độ máy tính: lịch sử giao dịch trong trang khách hàng dạng bảng */
+  var st=document.createElement('style');
+  st.textContent='html.pc .otb.hh>.ot,html.pc .otb.hh>.otH{grid-template-columns:minmax(190px,1.5fr) 140px minmax(90px,1fr) 100px 100px minmax(160px,1.1fr) 100px 270px}'+
+   'html.pc .ot .oc9{text-align:right;font-size:15px;color:var(--mut)}'+
+   'html.pc .otb.hh{margin:8px 0 12px}html.pc .otH>.r{text-align:right}';
+  document.head.appendChild(st);
+  function mk(c,t){var d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;return d}
+  function conv(card){
+    var r1=card.children[0];
+    if(!r1||!r1.classList.contains('row')||r1.querySelector('.cn'))return false;
+    var lead=r1.children[0],debt=r1.children[1],oid=lead&&lead.querySelector('.oid'),btns=card.querySelector(':scope>.btns');
+    if(!oid||!btns)return false;
+    var badges=[].filter.call(lead.children,function(e){return e!==oid}),txt='';
+    [].forEach.call(lead.childNodes,function(n){if(n.nodeType===3)txt+=n.textContent});
+    var mS=/Bán\s*([\d.,]+)/.exec(txt.replace(/ /g,' ')),mP=/trả\s*([\d.,]+)/.exec(txt.replace(/ /g,' '));
+    var intb=card.querySelector(':scope>.intb'),intl=card.querySelector(':scope>.intl'),stRow=card.querySelector(':scope>.row.mut');
+    var status=null,time='',items='';
+    if(stRow){
+      status=stRow.querySelector('b');
+      var t2=(stRow.textContent||'').replace(status?status.textContent:'','').replace(/^\s*·\s*/,'').split(/\s*·\s*/);
+      time=t2[0]||'';items=t2.slice(1).join(' · ');
+    }
+    var extra=[].filter.call(card.children,function(e){return e!==r1&&e!==intb&&e!==intl&&e!==stRow&&e!==btns});
+    var c1=mk('oc1'),c3=mk('oc3',time),c4=mk('oc4',items),c5=mk('oc5 r',mS?mS[1]+' đ':''),c9=mk('oc9',mP?'trả '+mP[1]+' đ':''),c6=mk('oc6 r'),c7=mk('oc7'),c8=mk('oc8');
+    c1.appendChild(oid);badges.forEach(function(e){c1.appendChild(document.createTextNode(' '));c1.appendChild(e)});
+    if(intb){var br=document.createElement('div');br.appendChild(intb);c1.appendChild(br)}
+    if(debt)c6.appendChild(debt);
+    if(intl){try{var sp=intl.children;if(sp[0])sp[0].textContent=sp[0].textContent.replace('Lãi tạm tính đến nay:','Lãi tạm tính:');var bb=sp[1]&&sp[1].querySelector('b');if(bb)sp[1].textContent='Cả lãi: '+bb.textContent}catch(e){}c6.appendChild(intl)}
+    extra.forEach(function(e){c4.appendChild(e)});
+    if(status)c7.appendChild(status);
+    c8.appendChild(btns);
+    card.textContent='';
+    [c1,c3,c4,c5,c9,c6,c7,c8].forEach(function(c){card.appendChild(c)});
+    card.classList.add('ot');
+    return true;
+  }
+  function hdr(){
+    var h=mk('otH');
+    ['Mã đơn','Ngày giờ','Hàng hoá','Bán','Đã trả','Còn nợ','Trạng thái','Thao tác'].forEach(function(t,i){var d=mk('',t);if(i===3||i===5)d.className='r';if(i===4)d.style.textAlign='right';if(i===7)d.style.textAlign='right';h.appendChild(d)});
+    return h;
+  }
+  function run(){
+    try{
+      if(!document.documentElement.classList.contains('pc')||window.innerWidth<900)return;
+      var app=document.getElementById('app');if(!app)return;
+      var wrap=null;
+      [].slice.call(app.children).forEach(function(c){
+        if(!c.classList||!c.classList.contains('card')||c.classList.contains('ot')){if(c.classList&&c.classList.contains('otb'))wrap=null;return}
+        if(!conv(c)){wrap=null;return}
+        if(!wrap||wrap.parentNode!==app){wrap=document.createElement('div');wrap.className='otb hh';app.insertBefore(wrap,c);wrap.appendChild(hdr())}
+        wrap.appendChild(c);
+      });
+    }catch(e){}
+  }
+  var o1=window.__otRun;
+  window.__otRun=function(){if(o1)o1();run()};
+  var oR=window.render;
+  window.render=render=function(){var r=oR.apply(this,arguments);run();return r};
+  run();
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
