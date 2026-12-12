@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-170</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-173</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-170</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-173</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -8435,6 +8435,65 @@ migrate();save();render();
   var o1=window.__otRun;window.__otRun=function(){if(o1)o1();run()};
   var oR=window.render;window.render=render=function(){var r=oR.apply(this,arguments);run();return r};
   var oL=window.list;window.list=list=function(){var r=oL.apply(this,arguments);run();return r};
+  run();
+})();
+(function(){
+  var st=document.createElement('style');
+  st.textContent='html.pc #app>.btns{justify-content:flex-start!important;gap:8px!important}'+
+   'html.pc #app>.btns>button[onclick^="saleForm("],html.pc #app>.btns>button[onclick^="payForm("],html.pc #app>.btns>button[onclick^="depAdd("]{flex:none!important;width:auto!important;min-width:120px;height:36px!important;min-height:0!important;padding:0 22px!important;font-size:14px!important;border-radius:8px!important}'+
+   'html.pc #app>button[onclick^="togglePaid("]{width:auto!important;min-height:0!important;height:34px!important;padding:0 16px!important;font-size:14px!important;display:inline-flex!important;align-items:center}'+
+   'html.pc #app>div:has(>button[onclick^="custForm("])>button{min-height:0!important;height:34px!important;font-size:14px!important}'+
+   'html.pc #app>div:has(>button[onclick^="custForm("])>button[onclick^="custForm("],html.pc #app>div:has(>button[onclick^="custForm("])>button[onclick^="delC("]{width:34px!important;padding:0!important}'+
+   'html.pc #app button[onclick^="idReveal("]{width:auto!important;min-height:0!important;height:32px!important;padding:0 16px!important;font-size:14px!important;border-radius:8px!important;display:inline-flex!important;align-items:center}'+
+   'html.pc #app div:has(>div>div[onclick^="idBigD("]){justify-content:flex-start!important;flex-wrap:wrap}'+
+   'html.pc #app div:has(>div>div[onclick^="idBigD("])>div{flex:none!important;width:230px}'+
+   'html.pc #app div[onclick^="idBigD("]{min-height:60px!important}'+
+   'html.pc #app div[onclick^="idBigD("] img{max-height:140px!important;object-fit:contain}';
+  document.head.appendChild(st);
+})();
+(function(){
+  var st=document.createElement('style');
+  st.textContent='html.pc .otb:not(.cu).rzd>.ot,html.pc .otb:not(.cu).rzd>.otH{grid-template-columns:var(--rzc)!important}'+
+   'html.pc .otb:not(.cu)>.otH>div{position:relative;overflow:visible}'+
+   'html.pc .otb:not(.cu) .rz{position:absolute;right:-6px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:3;touch-action:none}'+
+   'html.pc .otb:not(.cu) .rz::after{content:"";position:absolute;left:5px;top:22%;bottom:22%;width:2px;border-radius:1px;background:var(--bd,#cbd5e1);opacity:.7}'+
+   'html.pc .otb:not(.cu) .rz:hover::after,html.pc .otb:not(.cu) .rz.on::after{background:var(--pri,#0f766e);opacity:1}';
+  document.head.appendChild(st);
+  function kind(w){return w.classList.contains('hh')?'ql_hhcols':'ql_otcols'}
+  function load(k,n){try{var a=JSON.parse(localStorage.getItem(k)||'null');return Array.isArray(a)&&a.length===n&&a.every(function(x){return x>=40&&x<=1500})?a:null}catch(e){return null}}
+  function apply(w,a){if(a){w.style.setProperty('--rzc',a.map(function(x){return 'minmax(0,'+x+'fr)'}).join(' '));w.classList.add('rzd')}else{w.style.removeProperty('--rzc');w.classList.remove('rzd')}}
+  function run(){
+    try{
+      [].forEach.call(document.querySelectorAll('.otb:not(.cu)'),function(w){
+        var h=w.querySelector(':scope>.otH');if(!h)return;
+        var n=h.children.length,k=kind(w);
+        if(!w.__rz){w.__rz=1;apply(w,load(k,n))}
+        if(h.querySelector('.rz'))return;
+        [].forEach.call(h.children,function(c,i){
+          if(i>=n-1)return;
+          var g=document.createElement('span');g.className='rz';g.title='Kéo để chỉnh độ rộng cột (bấm đúp để đặt lại)';
+          g.onpointerdown=function(e){
+            e.preventDefault();e.stopPropagation();
+            var cols=getComputedStyle(h).gridTemplateColumns.split(' ').map(parseFloat);
+            if(cols.length!==n||cols.some(isNaN))return;
+            var x0=e.clientX,w0=cols[i],nx=cols[i+1],mn=(i+1===n-1)?Math.min(nx,300):40;g.classList.add('on');
+            try{g.setPointerCapture(e.pointerId)}catch(_){}
+            g.onpointermove=function(ev){var d=Math.round(Math.max(40-w0,Math.min(nx-mn,ev.clientX-x0))),a=cols.slice();a[i]=Math.round(w0+d);a[i+1]=Math.round(nx-d);apply(w,a);g.__n=a};
+            var end=function(){g.classList.remove('on');g.onpointermove=null;g.onpointerup=null;g.onpointercancel=null;if(g.__n){try{localStorage.setItem(k,JSON.stringify(g.__n))}catch(_){}g.__n=null}};
+            g.onpointerup=end;g.onpointercancel=end;
+          };
+          g.ondblclick=function(e){e.stopPropagation();try{localStorage.removeItem(k)}catch(_){}apply(w,null)};
+          g.onclick=function(e){e.stopPropagation()};
+          c.appendChild(g);
+        });
+      });
+    }catch(e){}
+  }
+  var o1=window.__otRun;window.__otRun=function(){if(o1)o1();run()};
+  var oR=window.render;window.render=render=function(){var r=oR.apply(this,arguments);run();return r};
+  var oL=window.list;window.list=list=function(){var r=oL.apply(this,arguments);run();return r};
+  var mo=new MutationObserver(function(){if(mo.t)return;mo.t=requestAnimationFrame(function(){mo.t=0;run()})});
+  var app=document.getElementById('app');if(app)mo.observe(app,{childList:true,subtree:true});
   run();
 })();
 </script>
