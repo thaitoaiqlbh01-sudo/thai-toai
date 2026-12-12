@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-154</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-155</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-154</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-155</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -8282,7 +8282,7 @@ migrate();save();render();
    'html.pc .ot .oc8 .btns .cd,html.pc .ot .oc8 .btns button[onclick^="orderDetail("]{width:88px!important;max-width:none!important;padding:0!important}'+
    'html.pc .ot .oc8 .btns .p,html.pc .ot .oc8 .btns .pk{width:120px!important;padding:0!important}'+
    'html.pc .ot .oc8 .btns .pk{flex:none;height:34px!important;border-radius:10px;font-size:14px;font-weight:600;background:#eef0f3!important;color:#7b8590!important;border:1px solid #dde1e6!important;cursor:not-allowed!important;display:inline-flex;align-items:center;justify-content:center;gap:4px}'+
-   'html.pc .ot .oc8 .btns .pk.sp{visibility:hidden}';
+   'html.pc .ot .oc8 .btns .pk{margin:0!important;align-self:center}html.pc .ot .oc8 .btns .pk.sp{visibility:hidden}';
   document.head.appendChild(st);
   function fix(){
     try{
@@ -8292,7 +8292,7 @@ migrate();save();render();
         var cd=b.querySelector('button[onclick^="orderDetail("]'),m=cd&&/orderDetail\('([^']+)'\)/.exec(cd.getAttribute('onclick')||''),t=m&&getT(m[1]),paid=false;
         try{paid=!!t&&t.status!=='cancel'&&t.status!=='draft'&&remOf(t)<=0}catch(e){}
         var k=document.createElement('button');k.type='button';k.disabled=true;k.className='pk'+(paid?'':' sp');
-        k.title=paid?'Đơn đã thanh toán đủ':'';k.innerHTML=paid?'🔒 Đã trả đủ':'';
+        k.title=paid?'Đơn đã thanh toán đủ':'';k.innerHTML=paid?'🔒 Thanh toán':'';
         if(cd)cd.insertAdjacentElement('afterend',k);else b.insertBefore(k,b.firstChild);
       });
     }catch(e){}
