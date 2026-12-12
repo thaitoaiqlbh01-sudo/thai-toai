@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-155</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-170</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-155</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-170</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -8324,6 +8324,118 @@ migrate();save();render();
    'html.pc #app{max-width:2200px!important;padding-left:20px!important;padding-right:20px!important}'+
    'html.pc .otb:not(.hh)>.ot,html.pc .otb:not(.hh)>.otH{grid-template-columns:minmax(150px,1.2fr) minmax(170px,3fr) 128px minmax(90px,1fr) 92px 150px 92px 300px}';
   document.head.appendChild(st);
+})();
+(function(){
+  var st=document.createElement('style');
+  st.textContent='html.pc .otb.cu>.ot,html.pc .otb.cu>.otH{grid-template-columns:var(--cuc,300px minmax(120px,1fr) minmax(220px,2fr) 130px 70px 70px)}'+
+   'html.pc .ot.cu{cursor:pointer}html.pc .ot.cu .oc1 .av{flex:none}html.pc .ot.cu .oc2,html.pc .ot.cu .oc3,html.pc .ot.cu .oc9{font-size:15px}'+
+   'html.pc .ot.cu .nm{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--pri,#0f766e)}html.pc .ot.cu .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+   'html.pc .ot.cu .gp{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+  document.head.appendChild(st);
+  function mk(c,t){var d=document.createElement('div');d.className=c;if(t!=null)d.textContent=t;return d}
+  function conv(card,hasDebt){
+    var m=/cur='([^']+)'/.exec(card.getAttribute('onclick')||'');if(!m)return false;
+    var id=m[1],c=null;try{c=cust(id)}catch(e){}if(!c)return false;
+    var nm=card.querySelector('.row>b');if(!nm)return false;
+    var c2=mk('oc2'),c3=mk('oc3',c.code||''),c4=mk('oc9'),c5=mk('oc5 r'),c6=mk('oc6 r'),cg=mk('oc4 gp',c.group||'—'),cr=mk('oc4 gp'),ci=mk('oc4');cg.title=c.group||'';
+    var rl=[];try{rl=relsOf(id)}catch(e){}
+    if(rl.length){cr.innerHTML=rl.map(function(r){return '<span style="white-space:nowrap">'+r.t+'</span>'}).join(' · ');cr.style.whiteSpace='normal';cr.style.lineHeight='1.5';cr.style.display='-webkit-box';cr.style.webkitBoxOrient='vertical';cr.style.webkitLineClamp='2';cr.style.overflow='hidden';cr.title=cr.textContent}else cr.textContent='—';
+    var man=!!((c.name||'').trim()&&((c.phone||'').trim()||(c.group||'').trim()||(c.note||'').trim()||rl.length));
+    var img=(c.idc||[]).some(function(x){return x.f&&x.b})||!!(c.cf&&c.cb);
+    if(man&&img){ci.textContent='✔';ci.title='Đủ thông tin nhập tay và đủ ảnh căn cước 2 mặt';ci.style.cssText='text-align:center;color:#16a34a;font-weight:700;font-size:17px'}
+    else if(man){ci.textContent='✔';ci.title='Đủ thông tin nhập tay, chưa đủ ảnh căn cước';ci.style.cssText='text-align:center;color:var(--tx);font-weight:700;font-size:17px'}
+    c4.style.textAlign='left';
+    var ph=[c.phone,c.phone2].filter(function(x){return x&&String(x).trim()});
+    if(ph.length)ph.forEach(function(x){var d=document.createElement('div');d.style.whiteSpace='nowrap';d.textContent=x;c4.appendChild(d)});else c4.textContent='—';
+    nm.classList.add('nm');c2.appendChild(nm);
+    var n=0;try{n=db.t.filter(function(x){return x.cid===id&&x.type==='sale'&&x.status!=='cancel'&&x.status!=='draft'}).length}catch(e){}
+    c5.textContent=n;
+    card.removeAttribute('style');
+    card.textContent='';
+    var cells=[c2,cg,cr,c4,c5,ci];
+    cells.forEach(function(x){card.appendChild(x)});
+    card.classList.add('ot','cu');
+    return true;
+  }
+  function hdr(hasDebt){
+    var h=mk('otH'),L=['Khách hàng','Nhóm','Mối quan hệ','Điện thoại','Số đơn','CCCD'];
+    L.forEach(function(t){var d=mk('',t);if(t==='Số đơn')d.className='r';if(t==='CCCD')d.style.textAlign='center';h.appendChild(d)});
+    return h;
+  }
+  function run(){
+    try{
+      if(!document.documentElement.classList.contains('pc')||window.innerWidth<900)return;
+      if(window.view!=='list'&&typeof view!=='undefined'&&view!=='list')return;
+      var l=document.getElementById('l');if(!l)return;
+      var hasDebt=true;try{hasDebt=!!can('debt')}catch(e){}
+      var wrap=null;
+      [].slice.call(l.children).forEach(function(c){
+        if(!c.classList||!c.classList.contains('card')||c.classList.contains('ot')){wrap=null;return}
+        if(!/^cur=/.test(c.getAttribute('onclick')||'')||!conv(c,hasDebt)){wrap=null;return}
+        if(!wrap||wrap.parentNode!==l){wrap=document.createElement('div');wrap.className='otb cu';l.insertBefore(wrap,c);wrap.appendChild(hdr(hasDebt))}
+        wrap.appendChild(c);
+      });
+    }catch(e){}
+  }
+  var o1=window.__otRun;
+  window.__otRun=function(){if(o1)o1();run()};
+  var oR=window.render;
+  window.render=render=function(){var r=oR.apply(this,arguments);run();return r};
+  var oL=window.list;
+  window.list=list=function(){var r=oL.apply(this,arguments);run();return r};
+  run();
+})();
+(function(){
+  var st=document.createElement('style');
+  var ic="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 4v14m0 0l-3-3m3 3l3-3M17 20V6m0 0l-3 3m3-3l3 3'/></svg>\")";
+  st.textContent='html.pc button.iob{width:auto!important;min-height:0!important;height:32px!important;padding:0 14px!important;font-size:13px!important;font-weight:600;border-radius:8px!important;display:inline-flex!important;align-items:center;gap:8px;box-shadow:none!important}'+
+   'html.pc div:has(>button.iob){text-align:right}'+
+   'html.pc button.iob svg{display:none}'+
+   'html.pc button.iob::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:'+ic+' center/contain no-repeat;mask:'+ic+' center/contain no-repeat}';
+  document.head.appendChild(st);
+  var o=window.ioBar;
+  if(typeof o!=='function')return;
+  window.ioBar=ioBar=function(){var h=o.apply(this,arguments);return h?h.replace('<button style="width:100%"','<button class="iob" style="width:100%"'):h};
+})();
+(function(){
+  var KEY='ql_cucols2',st=document.createElement('style');
+  st.textContent='html.pc .otb.cu>.otH>div{position:relative}'+
+   'html.pc .otb.cu .rz{position:absolute;right:-6px;top:0;bottom:0;width:12px;cursor:col-resize;z-index:3;touch-action:none}'+
+   'html.pc .otb.cu .rz::after{content:"";position:absolute;left:5px;top:22%;bottom:22%;width:2px;border-radius:1px;background:var(--bd,#cbd5e1);opacity:.7}'+
+   'html.pc .otb.cu .rz:hover::after,html.pc .otb.cu .rz.on::after{background:var(--pri,#0f766e);opacity:1}';
+  document.head.appendChild(st);
+  function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'null');return Array.isArray(a)&&a.length===6&&a.every(function(x){return x>=40&&x<=1200})?a:null}catch(e){return null}}
+  function apply(w,a){if(a)w.style.setProperty('--cuc',a.map(function(x){return 'minmax(0,'+x+'fr)'}).join(' '));else w.style.removeProperty('--cuc')}
+  function run(){
+    try{
+      [].forEach.call(document.querySelectorAll('.otb.cu'),function(w){
+        var h=w.querySelector(':scope>.otH');if(!h)return;
+        if(!w.__rz){w.__rz=1;apply(w,load())}
+        if(h.querySelector('.rz'))return;
+        [].forEach.call(h.children,function(c,i){
+          if(i>=h.children.length-1)return;
+          var g=document.createElement('span');g.className='rz';g.title='Kéo để chỉnh độ rộng cột (bấm đúp để đặt lại)';
+          g.onpointerdown=function(e){
+            e.preventDefault();e.stopPropagation();
+            var cols=getComputedStyle(h).gridTemplateColumns.split(' ').map(parseFloat);
+            if(cols.length!==6||cols.some(isNaN))return;
+            var x0=e.clientX,w0=cols[i];g.classList.add('on');
+            try{g.setPointerCapture(e.pointerId)}catch(_){}
+            g.onpointermove=function(ev){var d=Math.round(Math.max(40-w0,Math.min(cols[i+1]-40,ev.clientX-x0))),n=cols.slice();n[i]=Math.round(w0+d);n[i+1]=Math.round(cols[i+1]-d);apply(w,n);g.__n=n};
+            var end=function(){g.classList.remove('on');g.onpointermove=null;g.onpointerup=null;g.onpointercancel=null;if(g.__n){try{localStorage.setItem(KEY,JSON.stringify(g.__n))}catch(_){}g.__n=null}};
+            g.onpointerup=end;g.onpointercancel=end;
+          };
+          g.ondblclick=function(e){e.stopPropagation();try{localStorage.removeItem(KEY)}catch(_){}apply(w,null)};
+          g.onclick=function(e){e.stopPropagation()};
+          c.appendChild(g);
+        });
+      });
+    }catch(e){}
+  }
+  var o1=window.__otRun;window.__otRun=function(){if(o1)o1();run()};
+  var oR=window.render;window.render=render=function(){var r=oR.apply(this,arguments);run();return r};
+  var oL=window.list;window.list=list=function(){var r=oL.apply(this,arguments);run();return r};
+  run();
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
