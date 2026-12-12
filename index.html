@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-191</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-196</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-191</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-196</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -9190,6 +9190,162 @@ migrate();save();render();
    'html.pc .dbtabs>button{border-radius:99px!important;margin:0!important;height:36px!important;min-width:0!important}'+
    '}';
   document.head.appendChild(st);
+})();
+(function(){
+  var st=document.createElement('style');
+  st.textContent='@media (min-width:900px){'+
+   'html.pc .wtb{display:flex!important;gap:8px!important;margin:0 0 14px!important;flex-wrap:wrap}'+
+   'html.pc .wtb>button{flex:none!important;width:auto!important;min-width:150px;height:38px!important;min-height:0!important;padding:0 22px!important;font-size:14px!important;border-radius:99px!important;margin:0!important}'+
+   'html.pc #l.wv #idn{width:120px!important}'+
+   'html.pc #l.wv .dch button{min-height:0;height:32px;padding:0 16px;border-radius:99px}'+
+   'html.pc .wgrid,html.pc #l.wv #idl{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:12px;align-items:start}'+
+   'html.pc .wgrid>.card,html.pc #l.wv #idl>.card{margin:0!important}'+
+   'html.pc .wgrid>.card.mut:only-child,html.pc #l.wv #idl>:only-child,html.pc #l.wv #idl>:not(.card){grid-column:1/-1}'+
+   'html.pc #l.wv #idl .card button,html.pc .wgrid .card button{min-height:0!important;height:34px!important;font-size:13px!important;border-radius:8px!important}'+
+   '}';
+  document.head.appendChild(st);
+  function pc(){return document.documentElement.classList.contains('pc')&&window.innerWidth>=900}
+  function fix(){
+    try{
+      if(!pc()||view!=='warn')return;
+      var l=document.getElementById('l');if(!l)return;
+      l.classList.add('wv');
+      var w=l.querySelector(':scope>.wrow');if(w)w.classList.add('wtb');
+      var cs=[].slice.call(l.children).filter(function(e){return e.classList.contains('card')});
+      if(cs.length&&!l.querySelector(':scope>.wgrid')){var g=document.createElement('div');g.className='wgrid';cs[0].before(g);cs.forEach(function(c){g.appendChild(c)})}
+    }catch(e){try{console.error('wn',e)}catch(_){}}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,150);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');
+  st.textContent='@media (min-width:900px){'+
+   'html.pc .hhrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:0 0 14px;align-items:stretch}'+
+   'html.pc .hhrow>.card{margin:0!important}'+
+   'html.pc .hhtb{display:flex!important;gap:8px!important;margin:0 0 12px!important;flex-wrap:wrap}'+
+   'html.pc .hhtb>button{flex:none!important;width:auto!important;min-width:150px;height:38px!important;min-height:0!important;padding:0 22px!important;font-size:14px!important;border-radius:99px!important;margin:0!important}'+
+   'html.pc .hhtbl{width:100%;border-collapse:collapse;background:var(--card,#fff);border:1px solid var(--bd);border-radius:10px;overflow:hidden}'+
+   'html.pc .hhtbl th{text-align:left;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.3px;padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--bd);white-space:nowrap}'+
+   'html.pc .hhtbl th.n,html.pc .hhtbl td.n{text-align:right;white-space:nowrap}'+
+   'html.pc .hhtbl td{padding:9px 14px;border-bottom:1px solid var(--bd);vertical-align:middle}'+
+   'html.pc .hhtbl tr:last-child td{border-bottom:0}html.pc .hhtbl tbody tr:hover td{background:var(--bg)}'+
+   'html.pc .hhtbl .nmc{display:flex;align-items:center;gap:10px;font-weight:700}'+
+   'html.pc .hhtbl .act{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}'+
+   'html.pc .hhtbl .act button.cd{height:32px!important;padding:0 18px!important;min-width:90px!important;flex:none!important;width:auto!important;border-radius:8px}'+
+   '}';
+  document.head.appendChild(st);
+  function pc(){return document.documentElement.classList.contains('pc')&&window.innerWidth>=900}
+  function fix(){
+    try{
+      if(!pc()||view!=='prod')return;
+      var l=document.getElementById('l');if(!l)return;
+      var kids=[].slice.call(l.children);
+      if(!l.querySelector(':scope>.hhrow')){
+        var top=kids.filter(function(e){return e.classList.contains('card')&&!e.querySelector('button.cd')&&/Hàng hóa đặc biệt|Combo hàng hóa/.test(e.textContent||'')});
+        if(top.length){var r=document.createElement('div');r.className='hhrow';top[0].before(r);top.forEach(function(e){r.appendChild(e)});
+          if(top.length===1)r.style.gridTemplateColumns='1fr'}}
+      var tb=kids.filter(function(e){return e.tagName==='DIV'&&/Nhà phân phối/.test(e.textContent||'')&&e.querySelectorAll(':scope>button').length>=2})[0];
+      if(tb)tb.classList.add('hhtb');
+      var cards=[].slice.call(l.children).filter(function(e){return e.classList.contains('card')&&e.querySelector('button.cd')});
+      if(cards.length&&!l.querySelector(':scope>.hhtbl')){
+        var t=document.createElement('table');t.className='hhtbl';
+        var tbd=document.createElement('tbody');
+        cards.forEach(function(c){
+          var row=c.querySelector(':scope>.row'),bt=c.querySelector(':scope>.btns');if(!row)return;
+          var ks=[].slice.call(row.children),nb=ks[0],pr=ks.length>1?ks[ks.length-1]:null,mid=ks.slice(1,-1);
+          var codeEl=nb&&nb.querySelector('.mut'),code=codeEl?codeEl.textContent:'';
+          var nm=nb?nb.cloneNode(true):document.createElement('span');
+          var ce=nm.querySelector('.mut');if(ce){var br=ce.previousSibling;if(br&&br.tagName==='BR')br.remove();ce.remove()}
+          var tr=document.createElement('tr');
+          var td1=document.createElement('td');td1.className='mut';td1.textContent=code;
+          var td2=document.createElement('td');var d=document.createElement('div');d.className='nmc';d.appendChild(nm);mid.forEach(function(m){d.appendChild(m.cloneNode(true))});td2.appendChild(d);
+          var extra=[].slice.call(c.children).filter(function(e){return e!==row&&e!==bt});extra.forEach(function(e){var x=document.createElement('div');x.innerHTML=e.outerHTML;td2.appendChild(x.firstChild)});
+          var td3=document.createElement('td');td3.className='n';td3.style.fontWeight='700';td3.innerHTML=pr?pr.innerHTML:'';
+          var td4=document.createElement('td');td4.className='n';var a=document.createElement('div');a.className='act';
+          if(bt)[].slice.call(bt.children).forEach(function(b){a.appendChild(b)});td4.appendChild(a);
+          [td1,td2,td3,td4].forEach(function(x){tr.appendChild(x)});tbd.appendChild(tr);
+        });
+        t.innerHTML='<thead><tr><th>Mã</th><th>Tên hàng</th><th class="n">Giá bán</th><th class="n">Thao tác</th></tr></thead>';t.appendChild(tbd);
+        cards[0].before(t);cards.forEach(function(c){c.remove()});
+      }
+    }catch(e){try{console.error('hh',e)}catch(_){}}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,150);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  function fix(){
+    try{
+      if(!document.documentElement.classList.contains('pc')||window.innerWidth<900||view!=='prod')return;
+      var l=document.getElementById('l');if(!l)return;
+      var r=l.querySelector(':scope>.hhrow'),t=l.querySelector(':scope>.hhtb');
+      if(r&&t&&(t.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_PRECEDING))r.before(t);
+    }catch(e){try{console.error('hv',e)}catch(_){}}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,150);setTimeout(fix,300);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');
+  st.textContent='@media (min-width:900px){'+
+   'html.pc .odbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}'+
+   'html.pc .odbar>button.pk{width:auto!important;flex:none!important;min-width:0!important;height:38px!important;margin:0!important;padding:0 16px!important;font-size:14px!important;border-radius:10px!important}'+
+   'html.pc .odbar>.odpay{display:flex!important;gap:6px!important;flex:1 1 auto;margin:0!important;flex-wrap:nowrap!important;justify-content:flex-start}'+
+   'html.pc .odbar>.odpay>button{flex:none!important;width:auto!important;height:38px!important;padding:0 18px!important;border-radius:99px!important;font-size:13.5px!important;margin:0!important}'+
+   'html.pc .odbar>button:not(.pk){width:auto!important;flex:none!important;margin:0 0 0 auto!important;height:38px!important;min-height:0!important;padding:0 16px!important;font-size:13.5px!important}'+
+   'html.pc .odbar>button.iob{width:auto!important;flex:none!important;margin:0 0 0 auto!important;height:38px!important;padding:0 16px!important;font-size:13.5px!important}'+
+   'html.pc .ot .oc7{white-space:normal!important;line-height:1.25}html.pc .odbar{margin-bottom:12px!important}'+
+   'html.pc .odsum{display:flex!important;align-items:center;gap:36px;padding:10px 16px!important;margin:0 0 10px!important}'+
+   'html.pc .odsum>.row{display:flex!important;align-items:center;gap:12px;margin:0!important;width:auto!important}'+
+   'html.pc .odsum>.row>b{font-size:16px}'+
+   'html.pc #l .otb:not(.rzd):not(.hh)>.ot,html.pc #l .otb:not(.rzd):not(.hh)>.otH{grid-template-columns:minmax(150px,1.2fr) minmax(120px,1fr) 130px minmax(70px,.9fr) 100px minmax(140px,1.1fr) 135px 290px!important}'+
+   '}';
+  document.head.appendChild(st);
+  function fix(){
+    try{
+      if(!document.documentElement.classList.contains('pc')||window.innerWidth<900||view!=='ord')return;
+      var l=document.getElementById('l');if(!l)return;
+      if(l.querySelector(':scope>.odbar'))return;
+      var k=[].slice.call(l.children);
+      var pks=k.filter(function(e){return e.tagName==='BUTTON'&&e.classList.contains('pk')});
+      var pay=k.filter(function(e){return e.tagName==='DIV'&&/Trả hết/.test(e.textContent||'')&&e.querySelectorAll(':scope>button').length>=3})[0];
+      var ex=k.filter(function(e){return e.tagName==='BUTTON'&&!e.classList.contains('pk')&&/Xuất file/.test(e.textContent||'')})[0];
+      var sum=k.filter(function(e){return e.classList.contains('card')&&/Tổng tiền/.test(e.textContent||'')&&!e.classList.contains('ot')})[0];
+      if(!pks.length||!pay)return;
+      var bar=document.createElement('div');bar.className='odbar';pks[0].before(bar);
+      pks.forEach(function(e){bar.appendChild(e)});
+      pay.classList.add('odpay');bar.appendChild(pay);
+      if(ex)bar.appendChild(ex);
+      if(sum){sum.classList.add('odsum');bar.after(sum)}
+      var dr=k.filter(function(e){return e.tagName==='DIV'&&e.querySelector(':scope>div>input[type=date]')})[0];
+      if(dr)bar.after(dr);
+    }catch(e){try{console.error('od',e)}catch(_){}}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,150);setTimeout(fix,300);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  function fix(){
+    try{
+      if(!document.documentElement.classList.contains('pc')||window.innerWidth<900||(view!=='store'&&view!=='ship'))return;
+      var l=document.getElementById('l');if(!l||l.querySelector(':scope>.odbar'))return;
+      var k=[].slice.call(l.children);
+      var seg=k.filter(function(e){return e.tagName==='DIV'&&!e.classList.contains('card')&&e.querySelectorAll(':scope>button').length>=2})[0];
+      var sum=k.filter(function(e){return e.classList.contains('card')&&!e.classList.contains('ot')&&/Tổng tiền/.test(e.textContent||'')})[0];
+      if(!seg)return;
+      var bar=document.createElement('div');bar.className='odbar';seg.before(bar);
+      seg.classList.add('odpay');bar.appendChild(seg);
+      if(sum){sum.classList.add('odsum');bar.appendChild(sum);sum.style.margin='0 0 0 auto'}
+    }catch(e){try{console.error('sg',e)}catch(_){}}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,150);setTimeout(fix,300);return r};
+  try{render()}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
