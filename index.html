@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-145</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-146</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-145</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-146</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -3885,7 +3885,7 @@ function invPreview(oid){
    (payRows?'<div style="margin-top:6px;font-weight:700">Đã thanh toán</div>'+payRows+ln('Tổng đã thanh toán',fmt(paid)):'')+
    (np?'':'<div style="border-top:1px dashed #888;margin-top:6px;padding-top:4px">'+ln('Còn lại',rem>0?fmt(rem):'Đã thanh toán đủ',true)+'</div>')+
    (t.note?'<div style="margin-top:8px">Ghi chú: '+esc(t.note)+'</div>':'')+
-   '<div style="text-align:center;margin-top:16px;font-style:italic">Cảm ơn quý khách!</div></div>';
+   '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px"><div style="width:46%"><b>Xác nhận bên mua</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div><div style="width:46%"><b>Chữ ký người bán</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div></div></div>';
   var o=document.createElement('div');o.id='pv';o.className='ov';o.style.cssText='z-index:80;align-items:stretch';
   o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
   document.body.appendChild(o);o.querySelector('#pvx').onclick=function(){invCur='';o.remove()};
@@ -4007,7 +4007,7 @@ function invShow(t,c,pays){
    (payRows?'<div style="margin-top:6px;font-weight:700">Đã thanh toán</div>'+payRows+ln('Tổng đã thanh toán',fmt(paid)):'')+
    (np?'':'<div style="border-top:1px dashed #888;margin-top:6px;padding-top:4px">'+ln('Còn lại',rem>0?fmt(rem):'Đã thanh toán đủ',true)+'</div>')+
    words+
-   '<div style="text-align:center;margin-top:16px;font-style:italic">Cảm ơn quý khách!</div></div>';
+   '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px"><div style="width:46%"><b>Xác nhận bên mua</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div><div style="width:46%"><b>Chữ ký người bán</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div></div></div>';
   var o=document.createElement('div');o.id='pv';o.className='ov';o.style.cssText='z-index:80;align-items:stretch';
   o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
   document.body.appendChild(o);o.querySelector('#pvx').onclick=function(){invLast=null;o.remove()};
