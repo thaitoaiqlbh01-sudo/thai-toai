@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-266</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-268</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-266</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-268</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -11509,6 +11509,195 @@ migrate();save();render();
   render=function(){var r=oR.apply(this,arguments);setTimeout(paint,0);setTimeout(paint,300);setTimeout(paint,800);return r};
   setInterval(function(){if(!document.hidden)paint()},4000);
   try{render()}catch(e){}
+})();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.st||!Q.snap||!Q.sync)return;
+  var busy=false;
+  function flag(){try{return sessionStorage.getItem('ql_clean')==='1'}catch(e){return false}}
+  function setFlag(v){try{if(v)sessionStorage.setItem('ql_clean','1');else sessionStorage.removeItem('ql_clean')}catch(e){}}
+  function pending(){
+    var s=Q.st(),m;try{m=Q.snap()}catch(e){return 0}
+    var n=0,b=s.base||{};
+    Object.keys(m).forEach(function(k){if(!b[k]||b[k].h!==m[k].h)n++});
+    Object.keys(b).forEach(function(k){if(!m[k])n++});
+    return n;
+  }
+  var oL=loginScreen;
+  loginScreen=function(){
+    var r=oL.apply(this,arguments);
+    try{
+      var s=Q.st();
+      return r;
+      var lb=document.getElementById('lb');if(!lb)return r;
+      var d=document.createElement('label');d.id='dcbox';d.style.cssText='display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;cursor:pointer;font-size:13px';
+      d.innerHTML='<input type="checkbox" id="dcck" style="width:20px;height:20px;margin:1px 0 0;flex:none"><span style="flex:1;min-width:0"><b>Dọn dữ liệu cũ trên máy này</b><br><span class="mut">Sau khi đăng nhập, xoá dữ liệu và ảnh đang lưu trên máy rồi tải lại bản mới từ Google. Dùng khi không muốn giữ dữ liệu cũ.</span></span>';
+      lb.insertAdjacentElement('afterend',d);
+      var ck=d.querySelector('#dcck');ck.checked=flag();ck.onchange=function(){setFlag(ck.checked)};
+    }catch(e){}
+    return r;
+  };
+  function overlay(t){
+    var o=document.getElementById('dcov');
+    if(!o){o=document.createElement('div');o.id='dcov';o.style.cssText='position:fixed;inset:0;z-index:2000000;background:rgba(15,23,42,.88);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;font-weight:600';document.body.appendChild(o)}
+    o.textContent=t;
+  }
+  function clearImgs(){try{return idb().then(function(d){return new Promise(function(res){var t=d.transaction('i','readwrite');t.objectStore('i').clear();t.oncomplete=res;t.onerror=res})})}catch(e){return Promise.resolve()}}
+  function stop(){var o=document.getElementById('dcov');if(o)o.remove();busy=false}
+  function run(){
+    if(busy)return;busy=true;setFlag(false);
+    var s=Q.st();
+    if(!s.url||!s.key||!navigator.onLine){toast('Cần có mạng và đã cài đồng bộ để dọn dữ liệu máy này');busy=false;return}
+    overlay('Đang gửi nốt dữ liệu lên Google…');
+    var t0=Date.now();
+    Promise.resolve(Q.sync(true)).then(function(){
+      var s1=Q.st();
+      if(s1.bad||!(s1.lastOk>=t0)){stop();toast('Chưa kết nối được Google nên chưa dọn dữ liệu (giữ nguyên dữ liệu trên máy)');return 0}
+      var n=pending();
+      if(n>0&&!confirm('Còn '+n+' thay đổi chưa đồng bộ lên Google và sẽ bị mất nếu dọn. Vẫn dọn dữ liệu máy này?')){stop();return 0}
+      overlay('Đang dọn dữ liệu cũ trên máy…');
+      var keepUser=null;try{keepUser=localStorage.getItem('ql_user')}catch(e){}
+      Object.keys(db).forEach(function(k){
+        var v=db[k];
+        if(Array.isArray(v))db[k]=[];
+        else if(v&&typeof v==='object')db[k]={};
+        else if(typeof v==='number')db[k]=0;
+        else if(typeof v==='string')db[k]='';
+      });
+      db.seq={o:0,c:0,p:0};db.sampleDone=true;db.custSeedDone=true;
+      try{localStorage.removeItem('ql_draft')}catch(e){}
+      var s2=Q.st();
+      s2.base={};s2.dts={};s2.since=0;s2.epoch='';s2.big=0;s2.firstDone=0;s2.iu={};s2.idel={};s2.iclear=0;s2.idirty=1;
+      try{localStorage.setItem('ql_sync',JSON.stringify(s2))}catch(e){}
+      try{save()}catch(e){}
+      s2.base={};s2.dts={};s2.firstDone=0;
+      try{localStorage.setItem('ql_sync',JSON.stringify(s2))}catch(e){}
+      if(keepUser){try{localStorage.setItem('ql_user',keepUser)}catch(e){}}
+      return clearImgs().then(function(){
+        overlay('Đang tải lại dữ liệu mới từ Google…');
+        var t1=Date.now();
+        return Promise.resolve(Q.sync(true)).then(function(){
+          var s3=Q.st();stop();
+          try{render()}catch(e){}
+          if(s3.bad||!(s3.lastOk>=t1))toast('Đã dọn máy nhưng chưa tải lại được dữ liệu, hãy bấm nút đồng bộ khi có mạng');
+          else toast('Đã dọn dữ liệu cũ và tải lại từ Google');
+        });
+      });
+    }).catch(function(){stop();toast('Dọn dữ liệu chưa thành công')});
+  }
+  var oR=render;
+  render=function(){
+    var r=oR.apply(this,arguments);
+    try{if(flag()&&!busy&&!needLogin()&&curUser())setTimeout(run,50)}catch(e){}
+    return r;
+  };
+})();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.st||!Q.snap||!Q.sync)return;
+  var SEP='\u0001',busy=false;
+  var NAMES={'c[]':'Khách hàng','t[]':'Đơn / phiếu','p[]':'Hàng hoá','lots[]':'Phiếu gom','notes[]':'Ghi chú','log[]':'Lịch sử','trash[]':'Thùng rác','users[]':'Tài khoản'};
+  function pendList(){
+    var s=Q.st(),m;try{m=Q.snap()}catch(e){return []}
+    var b=s.base||{},out=[];
+    Object.keys(m).forEach(function(k){if(!b[k]||b[k].h!==m[k].h)out.push({rk:k,del:0})});
+    Object.keys(b).forEach(function(k){if(!m[k])out.push({rk:k,del:1})});
+    return out;
+  }
+  function label(x){
+    var p=x.rk.split(SEP),c=p[0],id=(p[1]||'').replace(/^#/,''),nm=NAMES[c]||c.replace(/\[\]|\{\}/g,''),t='';
+    try{var a=db[c.replace('[]','')];if(Array.isArray(a)&&!x.del){var r=a.filter(function(o){return o&&String(o.id)===id})[0];if(r)t=r.name||r.code||r.nm||r.tx||r.txt||''}}catch(e){}
+    return nm+(t?': '+String(t).slice(0,40):'')+(x.del?' (đã xoá)':'');
+  }
+  function overlay(t){
+    var o=document.getElementById('dnov');
+    if(!o){o=document.createElement('div');o.id='dnov';o.style.cssText='position:fixed;inset:0;z-index:2000000;background:rgba(15,23,42,.88);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;font-weight:600';document.body.appendChild(o)}
+    o.textContent=t;
+  }
+  function stop(){var o=document.getElementById('dnov');if(o)o.remove();busy=false}
+  function dialog(list,again){
+    return new Promise(function(res){
+      var o=document.createElement('div');o.className='ov';o.style.zIndex=2000001;
+      var n=list.length;
+      var lis=list.slice(0,40).map(function(x){return '<div style="padding:5px 0;border-bottom:1px solid var(--bd);font-size:13px">'+esc(label(x))+'</div>'}).join('');
+      o.innerHTML='<div class="box"><h1>Dọn dẹp dữ liệu máy này</h1>'+
+        (n?'<div class="red" style="margin:6px 0"><b>Còn '+n+' mục chưa đồng bộ lên Google</b></div><div style="max-height:34vh;overflow:auto;margin-bottom:8px">'+lis+(n>40?'<div class="mut" style="font-size:13px;padding-top:6px">… và '+(n-40)+' mục nữa</div>':'')+'</div><div class="mut" style="font-size:13px;margin-bottom:8px">Chọn <b>Đồng bộ rồi dọn</b> để gửi các mục này lên Google trước. Chọn <b>Bỏ qua</b> thì các mục này sẽ mất.</div>'
+         :'<div class="grn" style="margin:6px 0"><b>Tất cả dữ liệu đã đồng bộ ✓</b></div><div class="mut" style="font-size:13px;margin-bottom:8px">Sẽ xoá dữ liệu và ảnh đang lưu trên máy này rồi tải lại bản mới từ Google. Xong mới cho đăng nhập.</div>')+
+        '<div style="display:flex;flex-direction:column;gap:8px">'+
+        (n?'<button class="p" id="dns">Đồng bộ rồi dọn</button><button class="d" id="dnk">Bỏ qua, vẫn dọn (mất '+n+' mục)</button>':'<button class="p" id="dng">Dọn dẹp</button>')+
+        '<button id="cl">Huỷ</button></div></div>';
+      document.body.appendChild(o);
+      function done(v){o.remove();res(v)}
+      var q=function(i){return o.querySelector(i)};
+      if(q('#dns'))q('#dns').onclick=function(){done('sync')};
+      if(q('#dnk'))q('#dnk').onclick=function(){done('skip')};
+      if(q('#dng'))q('#dng').onclick=function(){done('go')};
+      q('#cl').onclick=function(){done('cancel')};
+    });
+  }
+  function clearImgs(){try{return idb().then(function(d){return new Promise(function(res){var t=d.transaction('i','readwrite');t.objectStore('i').clear();t.oncomplete=res;t.onerror=res})})}catch(e){return Promise.resolve()}}
+  function okSync(){var t0=Date.now();return Promise.resolve(Q.sync(true)).then(function(){var s=Q.st();return !s.bad&&s.lastOk>=t0})}
+  function wipe(){
+    Object.keys(db).forEach(function(k){
+      var v=db[k];
+      if(Array.isArray(v))db[k]=[];else if(v&&typeof v==='object')db[k]={};else if(typeof v==='number')db[k]=0;else if(typeof v==='string')db[k]='';
+    });
+    db.seq={o:0,c:0,p:0};db.sampleDone=true;db.custSeedDone=true;
+    try{localStorage.removeItem('ql_draft');localStorage.removeItem('ql_user')}catch(e){}
+    var s=Q.st();
+    s.base={};s.dts={};s.since=0;s.epoch='';s.big=0;s.firstDone=0;s.iu={};s.idel={};s.iclear=0;s.idirty=1;
+    try{localStorage.setItem('ql_sync',JSON.stringify(s))}catch(e){}
+    try{save()}catch(e){}
+    s.base={};s.dts={};s.firstDone=0;
+    try{localStorage.setItem('ql_sync',JSON.stringify(s))}catch(e){}
+    return clearImgs();
+  }
+  function start(){
+    if(busy)return;busy=true;
+    var s=Q.st();
+    if(!s.url||!s.key||!navigator.onLine){toast('Cần có mạng và đã cài đồng bộ để dọn dẹp');busy=false;return}
+    overlay('Đang kiểm tra dữ liệu chưa đồng bộ…');
+    okSync().then(function(ok){
+      if(!ok){stop();toast('Chưa kết nối được Google nên chưa dọn (giữ nguyên dữ liệu trên máy)');return 'x'}
+      var step=function(){
+        var l=pendList();
+        document.getElementById('dnov')&&(document.getElementById('dnov').style.display='none');
+        return dialog(l).then(function(c){
+          if(c==='cancel'){stop();return 'x'}
+          if(c==='sync'){
+            document.getElementById('dnov').style.display='flex';overlay('Đang đồng bộ các mục còn lại…');
+            var r=0,loop=function(){return okSync().then(function(g){if(!g)return false;if(pendList().length>0&&r++<5)return new Promise(function(z){setTimeout(z,1200)}).then(loop);return true})};
+            return loop().then(function(g){if(!g){stop();toast('Đồng bộ chưa thành công, chưa dọn (giữ nguyên dữ liệu)');return 'x'}return step()});
+          }
+          document.getElementById('dnov').style.display='flex';return 'go';
+        });
+      };
+      return step();
+    }).then(function(r){
+      if(r!=='go')return;
+      overlay('Đang dọn dữ liệu cũ trên máy…');
+      return wipe().then(function(){
+        overlay('Đang tải lại dữ liệu mới từ Google…');
+        return okSync().then(function(g){
+          stop();try{render()}catch(e){}
+          toast(g?'Đã dọn dẹp xong, mời đăng nhập':'Đã dọn máy nhưng chưa tải lại được dữ liệu, bấm nút đồng bộ khi có mạng');
+        });
+      });
+    }).catch(function(){stop();toast('Dọn dẹp chưa thành công')});
+  }
+  var oL=loginScreen;
+  loginScreen=function(){
+    var r=oL.apply(this,arguments);
+    try{
+      var s=Q.st();
+      if(!s.url||!s.key||document.getElementById('dnbox'))return r;
+      var lb=document.getElementById('lb'),c=lb&&lb.closest('.card');if(!c)return r;
+      var d=document.createElement('div');d.className='card';d.id='dnbox';d.style.cssText='margin-top:10px';
+      d.innerHTML='<button type="button" id="dnbtn" style="width:100%">🧹 Dọn dẹp dữ liệu máy này</button><div class="mut" style="font-size:12px;margin-top:6px;text-align:center">Xoá dữ liệu cũ trên máy, tải lại từ Google, rồi mới đăng nhập.</div>';
+      c.insertAdjacentElement('afterend',d);
+      d.querySelector('#dnbtn').onclick=start;
+    }catch(e){}
+    return r;
+  };
+  try{if(needLogin())render()}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
