@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-268</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-269</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-268</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-269</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -11698,6 +11698,73 @@ migrate();save();render();
     return r;
   };
   try{if(needLogin())render()}catch(e){}
+})();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.st)return;
+  var KEY='ql_syncstat';
+  function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+  function saveL(a){try{localStorage.setItem(KEY,JSON.stringify(a.slice(-20)))}catch(e){}}
+  var t0=0;
+  setInterval(function(){
+    try{
+      var s=Q.st(),run=/^Đang đồng bộ/.test(s.msg||'');
+      if(run&&!t0)t0=Date.now();
+      else if(!run&&t0){var a=load();a.push({t:Date.now(),ms:Date.now()-t0,ok:!s.bad});saveL(a);t0=0}
+    }catch(e){}
+  },600);
+  function fb(n){if(n>=1073741824)return (n/1073741824).toFixed(2)+' GB';if(n>=1048576)return (n/1048576).toFixed(1)+' MB';return Math.round(n/1024)+' KB'}
+  function lv(p){return p>=90?'#dc2626':p>=70?'#d97706':'#16a34a'}
+  function bar(label,txt,p){
+    var c=lv(p);
+    return '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;gap:8px"><span>'+label+'</span><b style="color:'+c+'">'+txt+'</b></div><div style="height:8px;border-radius:99px;background:#e5e7eb;margin-top:3px;overflow:hidden"><div style="height:100%;width:'+Math.max(2,Math.min(100,p))+'%;background:'+c+'"></div></div></div>';
+  }
+  function localInfo(){
+    var n=0,sz=0;try{Object.keys(db).forEach(function(k){if(Array.isArray(db[k]))n+=db[k].length});sz=JSON.stringify(db).length}catch(e){}
+    var a=load(),ok=a.filter(function(x){return x.ok}),bad=a.length-ok.length;
+    var avg=ok.length?ok.reduce(function(s,x){return s+x.ms},0)/ok.length:0,mx=ok.reduce(function(m,x){return Math.max(m,x.ms)},0);
+    return {n:n,sz:sz,runs:a.length,bad:bad,avg:avg,max:mx};
+  }
+  function drawLocal(d){
+    var i=localInfo(),lvl=0;
+    if(i.runs>=5&&i.bad/i.runs>=.3)lvl=2;else if(i.avg>20000||(i.runs>=5&&i.bad/i.runs>=.1))lvl=1;
+    var col=['#16a34a','#d97706','#dc2626'][lvl];
+    d.querySelector('#cploc').innerHTML=
+      '<div style="font-size:13px;margin-bottom:4px">Dữ liệu trên máy: <b>'+i.n.toLocaleString('vi-VN')+'</b> bản ghi · <b>'+fb(i.sz)+'</b></div>'+
+      '<div style="font-size:13px">Đồng bộ '+i.runs+' lần gần nhất: '+(i.runs?('trung bình <b>'+(i.avg/1000).toFixed(1)+' giây</b>, lâu nhất <b>'+(i.max/1000).toFixed(1)+' giây</b>, lỗi <b style="color:'+(i.bad?'#dc2626':'inherit')+'">'+i.bad+'</b>'):'chưa có số liệu')+'</div>'+
+      '<div style="font-size:13px;margin-top:4px;color:'+col+'"><b>'+['Hiệu năng bình thường','Đồng bộ hơi chậm / thỉnh thoảng lỗi','Đồng bộ chậm hoặc lỗi nhiều, nên kiểm tra'][lvl]+'</b></div>';
+  }
+  function check(d){
+    var s=Q.st(),res=d.querySelector('#cpres'),btn=d.querySelector('#cpgo');
+    if(!s.url||!s.key){res.innerHTML='<span class="mut">Chưa cài đặt đồng bộ Google.</span>';return}
+    btn.disabled=true;btn.textContent='Đang kiểm tra…';res.innerHTML='';
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},90000);
+    fetch(s.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:s.key,dev:s.dev,stat:1}),signal:ctl?ctl.signal:undefined})
+      .then(function(r){clearTimeout(tm);return r.json()}).then(function(o){
+        if(!o||!o.ok)throw new Error((o&&o.err)||'Máy chủ không trả lời đúng');
+        if(o.cells==null){res.innerHTML='<div class="red" style="font-size:13px">Apps Script chưa là bản v9 (chưa có lệnh đo sức chứa). Hãy dán Code-dong-bo-v9 và triển khai lại phiên bản mới.</div>';return}
+        var pc=o.cells/o.cellsLimit*100,pd=o.driveLimit?o.driveUsed/o.driveLimit*100:0,worst=Math.max(pc,pd);
+        res.innerHTML=
+          bar('Ô Google Sheet ('+o.sheets+' trang, '+(o.rows||0).toLocaleString('vi-VN')+' dòng nhật ký)',(o.cells/1e6).toFixed(2)+' / 10 triệu ('+pc.toFixed(1)+'%)',pc)+
+          (o.driveLimit?bar('Dung lượng Google Drive (dùng chung Gmail)',fb(o.driveUsed)+' / '+fb(o.driveLimit)+' ('+pd.toFixed(1)+'%)',pd):'')+
+          '<div style="font-size:13px;margin:6px 0">Ảnh trên Drive: <b>'+(o.files||0).toLocaleString('vi-VN')+'</b> file · <b>'+fb(o.bytes||0)+'</b></div>'+
+          '<div style="font-size:13px">Apps Script đọc thống kê mất <b>'+(o.ms/1000).toFixed(1)+' giây</b>'+(o.ms>20000?' <span class="red">(chậm)</span>':'')+'</div>'+
+          '<div style="margin-top:6px;font-size:13px;color:'+lv(worst)+'"><b>'+(worst>=90?'Sắp quá tải: nên dọn / lưu trữ bớt dữ liệu':worst>=70?'Cần chú ý: đã dùng khá nhiều':'Còn rất nhiều chỗ, chưa lo quá tải')+'</b></div>'+
+          '<div class="mut" style="font-size:12px;margin-top:4px">Lúc '+new Date().toLocaleTimeString('vi-VN')+'</div>';
+      }).catch(function(e){clearTimeout(tm);res.innerHTML='<div class="red" style="font-size:13px">Không đo được: '+esc(((e&&e.message)||'').replace(/Failed to fetch|NetworkError|Load failed|abort/i,'không kết nối được')||'lỗi')+'</div>'})
+      .then(function(){btn.disabled=false;btn.textContent='Kiểm tra sức chứa Google';drawLocal(d)});
+  }
+  function inject(ov){
+    var b=ov.querySelector('.box');if(!b||b.querySelector('#capbox'))return;
+    var h=b.querySelector('h1');if(!h)return;
+    var t=(h.textContent||'').trim(),all=b.textContent||'';
+    if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
+    if(!isAdmin())return;
+    var d=document.createElement('div');d.id='capbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
+    d.innerHTML='<div><b>Sức chứa Google &amp; hiệu năng</b></div><div class="mut" style="font-size:13px;margin:2px 0 8px">Cho biết Google Sheet / Drive còn bao nhiêu chỗ và việc đồng bộ có đang chậm không.</div><div id="cploc"></div><button type="button" class="p" style="width:100%;margin-top:8px" id="cpgo">Kiểm tra sức chứa Google</button><div id="cpres"></div>';
+    var a=b.querySelector('#syncbox')||b.querySelector('#bkbox')||h;a.insertAdjacentElement('afterend',d);
+    drawLocal(d);d.querySelector('#cpgo').onclick=function(){check(d)};
+  }
+  try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('ov'))setTimeout(function(){inject(n)},300)})})}).observe(document.body,{childList:true})}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
