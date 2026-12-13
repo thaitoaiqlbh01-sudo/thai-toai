@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-235</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-260</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-235</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-260</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -8292,7 +8292,7 @@ migrate();save();render();
         var cd=b.querySelector('button[onclick^="orderDetail("]'),m=cd&&/orderDetail\('([^']+)'\)/.exec(cd.getAttribute('onclick')||''),t=m&&getT(m[1]),paid=false;
         try{paid=!!t&&t.status!=='cancel'&&t.status!=='draft'&&remOf(t)<=0}catch(e){}
         var k=document.createElement('button');k.type='button';k.disabled=true;k.className='pk'+(paid?'':' sp');
-        k.title=paid?'Đơn đã thanh toán đủ':'';k.innerHTML=paid?'🔒 Thanh toán':'';
+        k.title=paid?'Đơn đã thanh toán đủ':'';k.innerHTML=paid?'Thanh toán':'';
         if(cd)cd.insertAdjacentElement('afterend',k);else b.insertBefore(k,b.firstChild);
       });
     }catch(e){}
@@ -8341,7 +8341,7 @@ migrate();save();render();
     var rl=[];try{rl=relsOf(id)}catch(e){}
     if(rl.length){cr.innerHTML=rl.map(function(r){return '<span style="white-space:nowrap">'+r.t+'</span>'}).join(' · ');cr.style.whiteSpace='normal';cr.style.lineHeight='1.5';cr.style.display='-webkit-box';cr.style.webkitBoxOrient='vertical';cr.style.webkitLineClamp='2';cr.style.overflow='hidden';cr.title=cr.textContent}else cr.textContent='—';
     var man=(c.idc||[]).some(function(x){return x.no&&x.nm&&x.ad});
-    var img=(c.idc||[]).some(function(x){return x.f&&x.b});
+    var img=(c.idc||[]).some(function(x){return x.f||x.b});
     if(man&&img){ci.textContent='✔';ci.title='Đủ thông tin căn cước nhập tay và đủ ảnh 2 mặt';ci.style.cssText='text-align:center;color:#16a34a;font-weight:700;font-size:17px'}
     else if(man){ci.textContent='✔';ci.title='Đủ thông tin căn cước nhập tay (số, họ tên, nơi đăng ký), chưa đủ ảnh';ci.style.cssText='text-align:center;color:var(--tx);font-weight:700;font-size:17px'}
     c4.style.textAlign='left';
@@ -10540,12 +10540,736 @@ migrate();save();render();
         if(cn)cn.after(mk("distQuick('"+id+"')",'','Sửa nhà phân phối',PEN));
         else if(nb)nb.after(mk("distQuick('"+id+"')",'no','Chọn nhà phân phối',PEN+'<span>NPP</span>'));
         var pr=row.lastElementChild;
-        if(pr&&pr.tagName==='SPAN'&&!pr.querySelector('button')&&pr!==row.firstElementChild){
+        if(pr&&pr.tagName==='SPAN'&&!pr.querySelector('button')&&pr!==row.firstElementChild&&/đ\s*$/.test(pr.textContent)){
           pr.classList.add('mpp');pr.appendChild(mk("priceQuick('"+id+"')",'','Sửa giá bán',PEN));
         }
         c.classList.add('mpc');
       });
     }catch(e){console.error('mp',e)}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='mqx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) #l .card.mpk>.btns,html:not(.pc) #l .card.mpd>.mpr{display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important;align-items:center!important;margin-top:8px!important}'+
+   'html:not(.pc) #l .card.mpk>.btns>button,html:not(.pc) #l .card.mpd>.mpr>button{flex:0 0 auto!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0 14px!important;font-size:13.5px!important;border-radius:8px!important;white-space:nowrap}'+
+   'html:not(.pc) #l .card.mpk>.btns>button.mpi,html:not(.pc) #l .card.mpd>.mpr>button.mpi{width:32px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center}'+
+   'html:not(.pc) #l .card.mpk>.btns>button.mpi svg,html:not(.pc) #l .card.mpd>.mpr>button.mpi svg{width:16px!important;height:16px!important}'+
+   'html:not(.pc) #l .card.mpk>.btns>button.mpi{margin:0!important}html:not(.pc) #l .card.mpk>.btns>button.mpi.mpf{margin-left:auto!important}'+
+   '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function icon(b){return !!b.querySelector('svg')&&!(b.textContent||'').trim()}
+  function fix(){
+    try{
+      if(!mob()||view!=='prod')return;
+      document.querySelectorAll('#l .card').forEach(function(c){
+        if(c.classList.contains('mpk')||c.classList.contains('mpd'))return;
+        var imp=c.querySelector(':scope>.btns>button[onclick*="stockImport"]');
+        if(imp){
+          var bs=c.querySelectorAll(':scope>.btns');
+          if(bs.length>1){var f=bs[0];for(var i=1;i<bs.length;i++){[].slice.call(bs[i].children).forEach(function(x){f.appendChild(x)});bs[i].remove()}}
+          var first=true;[].forEach.call(c.querySelector(':scope>.btns').children,function(b){if(icon(b)){b.classList.add('mpi');if(first){b.classList.add('mpf');first=false}}});
+          c.classList.add('mpk');return;
+        }
+        var nd=c.querySelector(':scope>.row>button[onclick*="ndDetail"]');
+        if(nd){
+          var r=nd.parentNode;r.classList.add('mpr');
+          [].forEach.call(r.children,function(b){if(b.tagName==='BUTTON'&&icon(b))b.classList.add('mpi')});
+          c.classList.add('mpd');
+        }
+      });
+    }catch(e){console.error('mq',e)}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='mhx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) .card>.btns.mhb{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:flex-start!important;align-items:center!important;margin-top:8px!important}'+
+   'html:not(.pc) .card>.btns.mhb>button{margin:0!important;align-self:center!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0 14px!important;font-size:13.5px!important;border-radius:8px!important;white-space:nowrap}'+
+   'html:not(.pc) .card>.btns.mhb>button.ib,html:not(.pc) .card>.btns.mhb>button.mhi{width:32px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important}'+
+   'html:not(.pc) .card>.btns.mhb>button.mhi svg{width:16px!important;height:16px!important}'+
+   'html:not(.pc) .card>.btns.mhb>button.pk{background:#eef0f3!important;color:#7b8590!important;border:1px solid #dde1e6!important;cursor:not-allowed!important;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:4px}'+
+   '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function fix(){
+    try{
+      if(!mob())return;
+      document.querySelectorAll('.card>.btns').forEach(function(b){
+        if(b.classList.contains('mhb')||b.closest('.ov'))return;
+        var cd=b.querySelector('button[onclick^="orderDetail("]');if(!cd)return;
+        var m=/orderDetail\('([^']+)'\)/.exec(cd.getAttribute('onclick')||''),t=m&&getT(m[1]);
+        if(!b.querySelector('button[onclick^="payOrder("]')&&!b.querySelector('button.p')&&!b.querySelector('.pk')){
+          var paid=false;try{paid=!!t&&t.type==='sale'&&t.status!=='cancel'&&t.status!=='draft'&&remOf(t)<=0}catch(e){}
+          if(paid){var k=document.createElement('button');k.type='button';k.disabled=true;k.className='pk';k.title='Đơn đã thanh toán đủ';k.innerHTML='Thanh toán';cd.insertAdjacentElement('afterend',k)}
+        }
+        [].forEach.call(b.children,function(x){if(x.tagName==='BUTTON'&&x.querySelector('svg')&&!(x.textContent||'').trim())x.classList.add('mhi')});
+        b.classList.add('mhb');
+      });
+    }catch(e){console.error('mh',e)}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='mzx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) #app #l .card>.mzb,html:not(.pc) #app .card>.mzb{display:flex!important;flex-wrap:wrap!important;gap:8px!important;justify-content:flex-start!important;align-items:center!important;margin-top:8px!important}'+
+   'html:not(.pc) #app #l .card>.mzb>button,html:not(.pc) #app .card>.mzb>button{margin:0!important;align-self:center!important;flex:0 0 auto!important;width:auto!important;max-width:none!important;min-width:0!important;height:32px!important;min-height:0!important;padding:0 14px!important;font-size:13.5px!important;border-radius:8px!important;white-space:nowrap}'+
+   'html:not(.pc) #app #l .card>.mzb>button.mzi,html:not(.pc) #app .card>.mzb>button.mzi{width:32px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center}'+
+   'html:not(.pc) #app #l .card>.mzb>button.mzi svg,html:not(.pc) #app .card>.mzb>button.mzi svg{width:16px!important;height:16px!important}'+
+   'html:not(.pc) #app #l .card>.mzb>button.mzi.mzf,html:not(.pc) #app .card>.mzb>button.mzi.mzf{margin-left:auto!important}'+
+   '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function isIcon(b){return !(b.textContent||'').trim()&&(!!b.querySelector('svg')||b.classList.contains('ib'))}
+  function isDel(b){var o=b.getAttribute('onclick')||'';return b.classList.contains('d')||/(^|[^a-z])(del|remove|drop)/i.test(o)}
+  function isLock(b){var o=(b.getAttribute('onclick')||'')+' '+(b.getAttribute('title')||'');return /lock|khoá|khóa/i.test(o)}
+  function fix(){
+    try{
+      if(!mob())return;
+      document.querySelectorAll('.card>.btns,.card>.row,.card>.wrow').forEach(function(c){
+        if(c.classList.contains('mzb')||c.closest('.ov'))return;
+        var kids=[].slice.call(c.children);
+        if(!kids.length||!kids.every(function(e){return e.tagName==='BUTTON'}))return;
+        var minI=99,first=null;
+        kids.forEach(function(b){
+          if(isIcon(b)){
+            var r=isLock(b)?10:(isDel(b)?12:11);b.classList.add('mzi');b.style.order=r;
+            if(r<minI){minI=r;first=b}
+          }else{
+            var t=(b.textContent||'').trim(),r2=(b.classList.contains('cd')||/^Chi tiết/.test(t))?0:((b.classList.contains('p')||b.classList.contains('pk'))?1:2);
+            b.style.order=r2;
+          }
+        });
+        if(first)first.classList.add('mzf');
+        c.classList.add('mzb');
+      });
+    }catch(e){console.error('mz',e)}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='mwx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) .ov>.box{position:relative}'+
+   'html:not(.pc) .ov>.box>.wcb{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:5}'+
+   'html:not(.pc) .ov>.box>h1{position:relative}html:not(.pc) .ov>.box>h1>.wcb{position:absolute;top:50%;right:0;transform:translateY(-50%);display:flex;gap:6px}'+
+   'html:not(.pc) .ov>.box .wcb>button{width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;flex:none!important;border-radius:50%!important;font-size:18px!important;line-height:1!important;display:inline-flex;align-items:center;justify-content:center;background:#f1f5f9!important;color:#475569!important;border:1px solid #e2e8f0!important;box-shadow:none!important}'+
+   'html:not(.pc) .ov>.box .wcb>button.wcx{color:#b91c1c!important}'+
+   'html:not(.pc) .ov>.box.wch1>h1{padding-right:72px}'+
+   'html:not(.pc) .ov>.box.wcnh{padding-top:44px!important}'+
+   '#mwdock{position:fixed;left:10px;bottom:96px;display:flex;flex-direction:column-reverse;gap:10px;z-index:100000;pointer-events:none}'+
+   '#mwdock>button{pointer-events:auto;width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;flex:none!important;border-radius:50%!important;background:var(--pri,#0f766e)!important;color:#fff!important;border:3px solid #fff!important;box-shadow:0 2px 10px rgba(0,0,0,.4)!important;font-size:19px!important;line-height:1!important;display:flex;align-items:center;justify-content:center;font-weight:700}'+
+   '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  var dock=null,ents=[];
+  function getDock(){if(!dock||!dock.parentNode){dock=document.createElement('div');dock.id='mwdock';document.body.appendChild(dock)}return dock}
+  function closeBox(b,ov){
+    var c=b.querySelector('#mx,#ax,#cl,#lcl2,#sx,#ntcl');
+    if(!c){var bs=[].slice.call(b.querySelectorAll('.btns>button')).filter(function(x){return !x.classList.contains('p')});c=bs[0]}
+    if(c)c.click();else ov.remove();
+  }
+  var GV=['cart','sfId','sfTx','sfW','sfPromo','sfStar','sfLot','sfDraft','invImgs','invRemoved','ivNew','ivLab','lotCart','lotCurC','lotSel'];
+  function gget(n){try{return (0,eval)('typeof '+n+'!=="undefined"?'+n+':undefined')}catch(e){return undefined}}
+  function gset(n,v){try{window.__mwv=v;(0,eval)('if(typeof '+n+'!=="undefined")'+n+'=window.__mwv')}catch(e){}}
+  function snap(){var s={};GV.forEach(function(n){s[n]=gget(n)});return s}
+  function unsnap(s){GV.forEach(function(n){if(n in s)gset(n,s[n])})}
+  function ttl(b){var h=b.querySelector(':scope>h1');var t='';if(h){var c=h.cloneNode(true);var w=c.querySelector('.wcb');if(w)w.remove();t=c.textContent.trim()}if(!t){var l=b.querySelector('label');t=l?l.textContent.trim():''}return (t||'Cửa sổ').slice(0,40)}
+  function ico(t){var n=t.toLowerCase();var M=[['chi tiết','ℹ️'],['giá','🏷️'],['bán','🛒'],['nhập','📦'],['trả','💵'],['thanh toán','💵'],['thu','💵'],['gửi','💰'],['rút','💰'],['khách','👤'],['nhà phân phối','🚚'],['npp','🚚'],['kho','🏭'],['hàng','📦'],['đơn','🧾'],['ghi chú','📝'],['cài','⚙️'],['nhân viên','👥'],['sửa','✏️'],['thêm','➕']];for(var i=0;i<M.length;i++)if(n.indexOf(M[i][0])>=0)return M[i][1];return (t.charAt(0)||'•').toUpperCase()}
+  function minBox(b,ov){
+    if(!ov.parentNode)return;
+    var ent={ov:ov,s:snap()};
+    var d=document.createElement('button');d.type='button';d.title=ttl(b);d.setAttribute('aria-label',ttl(b));d.textContent=ico(ttl(b));
+    ent.chip=d;
+    d.onclick=function(){
+      [].slice.call(document.querySelectorAll('.ov')).forEach(function(o2){var b2=o2.querySelector(':scope>.box');if(b2&&o2!==ent.ov&&b2.__mw)minBox(b2,o2)});
+      document.body.appendChild(ent.ov);unsnap(ent.s);d.remove();ents=ents.filter(function(x){return x!==ent});
+    };
+    ov.parentNode.removeChild(ov);
+    getDock().appendChild(d);ents.push(ent);
+  }
+  function attach(b){
+    if(b.__mw||!mob())return;
+    var ov=b.parentNode;if(!ov||!ov.classList.contains('ov')||ov.id==='pv')return;
+    if(b.querySelector('#ay'))return;
+    b.__mw=1;
+    var w=document.createElement('div');w.className='wcb';
+    var m=document.createElement('button');m.type='button';m.title='Thu nhỏ';m.textContent='–';m.onclick=function(e){e.stopPropagation();minBox(b,ov)};
+    var x=document.createElement('button');x.type='button';x.className='wcx';x.title='Đóng';x.textContent='×';x.onclick=function(e){e.stopPropagation();closeBox(b,ov)};
+    w.appendChild(m);w.appendChild(x);
+    var h1=b.querySelector(':scope>h1');
+    if(h1){h1.appendChild(w);b.classList.add('wch1')}else{b.insertBefore(w,b.firstChild);b.classList.add('wcnh')}
+  }
+  function sweep(){[].forEach.call(document.querySelectorAll('.ov>.box'),attach)}
+  new MutationObserver(sweep).observe(document.body,{childList:true,subtree:true});
+  sweep();
+})();
+(function(){
+  function pc(){return document.documentElement.classList.contains('pc')&&window.innerWidth>=900}
+  function fix(){
+    try{
+      if(!pc())return;
+      [].forEach.call(document.querySelectorAll('#l .card.ot.cu'),function(r){
+        var m=/^cur='?"?([^'";]+)/.exec(r.getAttribute('onclick')||'');if(!m)return;
+        var c=null;try{c=db.c.filter(function(x){return x.id===m[1]})[0]}catch(e){}
+        if(!c)return;
+        var ci=r.lastElementChild;if(!ci||ci.textContent.trim())return;
+        var img=(c.idc||[]).some(function(x){return x.f||x.b});
+        if(img){ci.textContent='✔';ci.title='Có ảnh căn cước, chưa nhập tay đủ thông tin';ci.style.cssText='text-align:center;color:#2563eb;font-weight:700;font-size:17px'}
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='ck2x';
+  st.textContent='@media (max-width:899px){html:not(.pc) #l .card.ckm{position:relative}html:not(.pc) #l .card .ckb{position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid currentColor;background:#fff;line-height:1}}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function fix(){
+    try{
+      if(!mob())return;
+      [].forEach.call(document.querySelectorAll('#l>.card[onclick^="cur="]'),function(r){
+        var m=/^cur=['"]?([^'";]+)/.exec(r.getAttribute('onclick')||'');if(!m)return;
+        var c=null;try{c=db.c.filter(function(x){return x.id===m[1]})[0]}catch(e){}
+        var old=r.querySelector(':scope>.ckb');if(old)old.remove();
+        if(!c)return;
+        var man=(c.idc||[]).some(function(x){return x.no&&x.nm&&x.ad});
+        var img=(c.idc||[]).some(function(x){return x.f||x.b});
+        if(!man&&!img)return;
+        var col=man&&img?'#16a34a':man?'#111827':'#2563eb';
+        var tt=man&&img?'Đủ thông tin nhập tay và có ảnh':man?'Đủ thông tin nhập tay, chưa có ảnh':'Có ảnh, chưa nhập tay đủ';
+        var b=document.createElement('span');b.className='ckb';b.style.color=col;b.title=tt;b.textContent='CCCD ✔';
+        r.classList.add('ckm');r.appendChild(b);
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='tnx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) #app .tabs button.mtab{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:2px}'+
+   'html:not(.pc) #app .tabs button.mtab .mti{order:-1;display:flex;align-items:center;justify-content:center;position:relative;line-height:1}'+
+   'html:not(.pc) #app .tabs button.mtab .mti>.cn,html:not(.pc) #app .tabs button.mtab .mti>.rb{position:static;transform:none;margin:0 0 0 6px}'+
+   'html:not(.pc) #app .tabs button.mtab .mti>svg{flex:none}'+
+   'html:not(.pc) #app .tabs button.mtab .tl{display:block;text-align:center;width:100%}'+
+   'html:not(.pc) #app .tabs button.mtab .cn{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e2e8f0;color:#111827;font-size:12px;font-weight:700;line-height:1}'+
+   'html:not(.pc) #app .tabs button.mtab .cn::after{content:attr(data-n)}'+
+   'html:not(.pc) #app .tabs button.mtab.on .cn{background:var(--pri,#0f766e);color:#fff}'+
+      '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function fix(){
+    try{
+      if(!mob())return;
+      [].forEach.call(document.querySelectorAll('#app .tabs button.mtab'),function(b){
+        var tl=b.querySelector('.tl');if(!tl)return;
+        var ic=b.querySelector(':scope>svg.ti');
+        var row=b.querySelector(':scope>.mti');
+        if(!row&&ic){row=document.createElement('span');row.className='mti';b.appendChild(row);row.appendChild(ic)}
+        if(!row)return;
+        var rb=tl.querySelector('.rb');
+        if(rb){row.appendChild(rb)}
+        else if(!b.classList.contains('wtab')&&!row.querySelector('.rb')&&!row.querySelector('.cn')){
+          var m=/^(.*?)\s*\((\d+)\)\s*$/.exec(tl.textContent);
+          if(m){tl.textContent=m[1];var s=document.createElement('span');s.className='cn';s.setAttribute('data-n',m[2]);row.appendChild(s)}
+        }
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='phx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) #l .card .phl{color:var(--pri,#0f766e);font-weight:600;text-decoration:none;padding:6px 0;display:inline-block}'+
+   'html:not(.pc) #l .card .phe{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;min-width:0;padding:0;margin:0 0 0 6px;border-radius:50%;border:1px solid var(--bd,#e2e8f0);background:#fff;color:var(--mut,#475569);vertical-align:middle;flex:none}'+
+   'html:not(.pc) #l .card .phe svg{width:15px;height:15px}'+
+   'html:not(.pc) #l .card .phw{display:flex;align-items:flex-start}html:not(.pc) #l .card .phc{padding:6px 6px 6px 0;white-space:nowrap}'+
+   '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  var PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  function dg(s){return String(s||'').replace(/[^\d+]/g,'')}
+  function can2(){try{return can('edit')}catch(e){return true}}
+  function quick(id){
+    if(!canEdit())return;
+    var c=db.c.filter(function(x){return x.id===id})[0];if(!c)return;
+    modal('Số điện thoại · '+esc(c.name),
+      '<label>Số điện thoại</label><input id="phq1" type="tel" inputmode="tel" value="'+esc(c.phone||'')+'" placeholder="Nhập số điện thoại">'+
+      '<label>Số điện thoại 2</label><input id="phq2" type="tel" inputmode="tel" value="'+esc(c.phone2||'')+'" placeholder="(không bắt buộc)">',
+      function(o){
+        var oc={name:c.name,phone:c.phone,phone2:c.phone2,group:c.group,note:c.note,rel:JSON.stringify(c.rel||[]),photo:c.photo};
+        c.phone=o.querySelector('#phq1').value.trim();c.phone2=o.querySelector('#phq2').value.trim();
+        try{logCust(c,oc,false)}catch(e){}
+      });
+  }
+  function mk(c){
+    var W=document.createElement('div');W.className='phw';var f=document.createElement('div');f.className='phn';
+    function link(p){var a=document.createElement('a');a.className='phl';a.href='tel:'+dg(p);a.textContent=p;a.addEventListener('click',function(e){e.stopPropagation()});return a}
+    function sep(){f.appendChild(document.createTextNode(' · '))}
+    var cs=document.createElement('span');cs.className='phc';cs.textContent=(c.code||'')+' ·';W.appendChild(cs);W.appendChild(f);
+    if(c.phone){f.appendChild(link(c.phone))}
+    else if(!c.phone2){f.appendChild(document.createTextNode('Chưa có SĐT'))}
+    var d2=null;
+    if(c.phone2&&c.phone){d2=document.createElement('div');d2.appendChild(link(c.phone2))}
+    else if(c.phone2){f.appendChild(link(c.phone2))}
+    if(can2()){
+      var b=document.createElement('button');b.type='button';b.className='phe';
+      b.title=(c.phone||c.phone2)?'Sửa số điện thoại':'Thêm số điện thoại';
+      b.innerHTML=PEN;
+      b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();quick(c.id)});
+      (d2||f).appendChild(b);
+    }
+    if(d2)f.appendChild(d2);
+    return W;
+  }
+  function fix(){
+    try{
+      if(!mob())return;
+      [].forEach.call(document.querySelectorAll('#l>.card[onclick^="cur="]'),function(r){
+        if(r.__ph)return;
+        var m=/^cur=['"]?([^'";]+)/.exec(r.getAttribute('onclick')||'');if(!m)return;
+        var c=db.c.filter(function(x){return x.id===m[1]})[0];if(!c)return;
+        var mut=[].filter.call(r.querySelectorAll(':scope>.mut'),function(d){return d.textContent.indexOf((c.code||'')+' ·')===0})[0];
+        if(!mut)return;
+        r.__ph=1;mut.textContent='';mut.appendChild(mk(c));
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='rlx';
+  st.textContent='@media (max-width:899px){'+
+   'html:not(.pc) #l>.card[onclick^="cur="]{cursor:default}'+
+   'html:not(.pc) #l>.card[onclick^="cur="]>.row{cursor:pointer}'+
+   'html:not(.pc) #l .card .rlw{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}'+
+   'html:not(.pc) #l .card .rlc{display:inline-flex;align-items:center;height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--bd,#e2e8f0);background:#f1f5f9;color:#0f766e;font-size:13px;font-weight:600;line-height:1;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+   '}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function fix(){
+    try{
+      if(!mob())return;
+      [].forEach.call(document.querySelectorAll('#l>.card[onclick^="cur="]'),function(r){
+        if(!r.__rl){
+          r.__rl=1;
+          r.addEventListener('click',function(e){
+            if(!mob())return;
+            if(e.target.closest&&e.target.closest('.row,.rlc,.phl,.phe'))return;
+            e.stopImmediatePropagation();
+          },true);
+        }
+        if(r.querySelector(':scope>.rlw'))return;
+        var m=/^cur=['"]?([^'";]+)/.exec(r.getAttribute('onclick')||'');if(!m)return;
+        var rels=[];try{rels=relsOf(m[1])}catch(e){}
+        if(!rels.length)return;
+        var line=[].filter.call(r.querySelectorAll(':scope>.mut'),function(d){return d.textContent.indexOf('Ghi chú:')!==0&&!d.querySelector('.phl,.phe')&&d.textContent.indexOf(' · ')<0||(d.textContent.indexOf(' · ')>=0&&!d.querySelector('.phl,.phe')&&d.textContent.indexOf('KH')!==0&&d.textContent.indexOf('Ghi chú:')!==0)})[0];
+        if(!line)return;
+        var w=document.createElement('div');w.className='rlw';
+        rels.forEach(function(x){
+          var s=document.createElement('span');s.className='rlc';s.innerHTML=x.t;s.title='Mở '+s.textContent;
+          s.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();openC(x.id)});
+          w.appendChild(s);
+        });
+        line.parentNode.replaceChild(w,line);
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var stack=[],restoring=false;
+  function snap(){
+    var s={cur:cur,view:view,scroll:window.pageYOffset||document.documentElement.scrollTop||0};
+    try{s.dbSub=dbSub}catch(e){}
+    try{s.pSub=pSub}catch(e){}
+    try{s.q=q}catch(e){}
+    return s;
+  }
+  var oO=openC;
+  openC=window.openC=function(id){
+    try{if(id!==cur)stack.push(snap())}catch(e){}
+    return oO.apply(this,arguments);
+  };
+  function restore(){
+    var s=stack.pop();if(!s)return false;
+    restoring=true;
+    try{
+      view=s.view;
+      if('dbSub' in s)dbSub=s.dbSub;
+      if('pSub' in s)pSub=s.pSub;
+      if('q' in s)q=s.q;
+      cur=s.cur;
+      render();
+    }finally{restoring=false}
+    [0,80,250,500].forEach(function(t){setTimeout(function(){window.scrollTo(0,s.scroll)},t)});
+    return true;
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('button'):null;
+    if(!b||b.closest('.ov'))return;
+    var oc=b.getAttribute('onclick')||'';
+    if(oc.indexOf('cur=null')!==0)return;
+    if(!stack.length)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    restore();
+  },true);
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);if(cur==null&&!restoring)stack.length=0;return r};
+})();
+(function(){
+  var st=document.createElement('style');st.id='ocx';
+  st.textContent='@media (max-width:899px){html:not(.pc) #l .card.ocm{position:relative}html:not(.pc) #l .card .ocn{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;background:#eef2f7;color:#111827;font-size:12.5px;font-weight:700;line-height:1}html:not(.pc) #l .card .ocn.z{color:#94a3b8;font-weight:600}}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function fix(){
+    try{
+      if(!mob())return;
+      [].forEach.call(document.querySelectorAll('#l>.card[onclick^="cur="]'),function(r){
+        var m=/^cur=['"]?([^'";]+)/.exec(r.getAttribute('onclick')||'');if(!m)return;
+        var n=0;try{n=db.t.filter(function(x){return x.cid===m[1]&&x.type==='sale'&&x.status!=='cancel'&&x.status!=='draft'}).length}catch(e){}
+        var o=r.querySelector(':scope>.ocn');
+        if(!o){o=document.createElement('span');o.className='ocn';r.classList.add('ocm');r.appendChild(o)}
+        o.textContent=n+' đơn';o.title='Tổng số đơn hàng';o.classList.toggle('z',!n);
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='csx';
+  st.textContent='.cst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}'+
+   '.cst>div{background:var(--card,#fff);border:1px solid var(--bd,#e2e8f0);border-radius:12px;padding:9px 6px;text-align:center;min-width:0}'+
+   '.cst .cn2{font-size:22px;font-weight:800;line-height:1.1;color:#111827}'+
+   '.cst .cl{font-size:12.5px;color:var(--mut,#64748b);margin-top:3px;line-height:1.2}'+
+   '.cst .r .cn2{color:#dc2626}.cst .g .cn2{color:#16a34a}.cst .z .cn2{color:#94a3b8}'+
+   'html.pc .cst{grid-template-columns:repeat(6,1fr);grid-column:1/-1;margin:0}html.pc .cst>div{padding:10px 8px}html.pc .cst .cn2{font-size:26px}';
+  document.head.appendChild(st);
+  function stats(id){
+    var s=[];try{s=db.t.filter(function(x){return x.cid===id&&x.type==='sale'&&x.status!=='cancel'&&x.status!=='draft'})}catch(e){}
+    var owe=0,paid=0,ship=0,store=0;
+    s.forEach(function(x){var r=0;try{r=remOf(x)}catch(e){}if(!x.ign){if(r>0)owe++;else paid++}if(x.status==='shipping')ship++;if(x.status==='processing')store++});
+    var lots=0;try{lots=(db.lots||[]).filter(function(l){return l.cid===id&&!l.done}).length}catch(e){}
+    return [['Tổng đơn mua',s.length,''],['Đơn nợ',owe,'r'],['Đã thanh toán',paid,'g'],['Đang giao',ship,''],['Gửi kho',store,''],['Đang xử lý',lots,'']];
+  }
+  function fix(){
+    try{
+      var old=document.querySelectorAll('.cst');[].forEach.call(old,function(o){o.remove()});
+      if(typeof cur==='undefined'||!cur)return;
+      var big=null;[].forEach.call(document.querySelectorAll('#l .big, #app .big'),function(b){var p=b.previousElementSibling;if(!big&&p&&/Công nợ hiện tại/.test(p.textContent))big=b});
+      if(!big)return;
+      var card=big.closest('.card')||big.parentNode;
+      var g=document.createElement('div');g.className='cst';
+      stats(cur).forEach(function(a){var d=document.createElement('div');if(a[2]&&a[1])d.className=a[2];else if(!a[1])d.className='z';d.innerHTML='<div class="cn2">'+a[1]+'</div><div class="cl">'+a[0]+'</div>';g.appendChild(d)});
+      if(document.documentElement.classList.contains('pc')&&window.innerWidth>=900)card.parentNode.appendChild(g);else card.parentNode.insertBefore(g,card.nextSibling);
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  try{if(typeof LOGK==='object'){LOGK.ord_hide='Ẩn đơn khỏi công nợ';LOGK.ord_show='Hiện lại đơn vào công nợ';if(typeof LOGC==='object'){LOGC.ord_hide='mut';LOGC.ord_show='grn'}}}catch(e){}
+  var st=document.createElement('style');st.id='igx';
+  st.textContent='.card.ign{border-style:dashed}.card.ign>.row,.card.ign>.mut{opacity:.45}'+
+   '.ign>*:not(.oc8):not(.btns){opacity:.45}.ign .igtag{display:inline-block;font-size:12px;font-weight:700;color:#64748b;background:#eef2f7;border-radius:99px;padding:2px 9px;margin-left:6px}'+
+   'button.ige{color:var(--mut,#475569)}button.ige.on{color:#0f766e;border-color:#0f766e}'+
+   'html:not(.pc) #l .card .btns>button.ige{order:10!important}'+
+   'html.pc .otb.hh.igw>.ot,html.pc .otb.hh.igw>.otH{grid-template-columns:minmax(170px,1.4fr) 130px minmax(70px,1fr) 92px 96px minmax(150px,1.1fr) 96px 348px}'+
+   '@media (max-width:899px){html:not(.pc) #app .card>.btns.mhb.mzb{flex-wrap:nowrap!important;gap:6px!important}html:not(.pc) #app .card>.btns.mhb.mzb>button:not(.mzi){padding:0 10px!important;font-size:13px!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap}html:not(.pc) #app .card>.btns.mhb.mzb>button.mzi{width:30px!important;height:30px!important;flex:none!important}}'+
+   'html.pc button.ige{width:34px!important;height:34px!important;min-width:0!important;padding:0!important;border-radius:8px!important}';
+  document.head.appendChild(st);
+  var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYEOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5.6 19 2 12 2 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M1 1l22 22"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/></svg>';
+  function ignIds(){var s={};try{db.t.forEach(function(x){if(x.type==='sale'&&x.ign)s[x.id]=1})}catch(e){}return s}
+  var oRem=remOf;
+  remOf=window.remOf=function(t){return t&&t.ign?0:oRem.apply(this,arguments)};
+  debt=window.debt=function(id){
+    var ig=ignIds();
+    return db.t.filter(function(x){return x.cid===id}).reduce(function(s,x){return s+(x.type==='sale'?((x.status==='cancel'||x.status==='draft'||x.ign)?0:x.amount-x.paid):(x.oid&&ig[x.oid]?0:-x.amount))},0);
+  };
+  var oDS=debtStat;
+  debtStat=window.debtStat=function(){
+    var ig=ignIds(),keep=db.t;
+    if(!Object.keys(ig).length)return oDS.apply(this,arguments);
+    db.t=keep.filter(function(x){return !(x.type==='sale'&&x.ign)&&!(x.oid&&ig[x.oid])});
+    try{return oDS.apply(this,arguments)}finally{db.t=keep}
+  };
+  function admin(){try{return isAdmin()}catch(e){return false}}
+  window.ordIgn=function(id){
+    var t=null;try{t=getT(id)}catch(e){}
+    if(!t||t.type!=='sale')return;
+    if(!admin()){toast('Chỉ quản trị viên mới ẩn/hiện đơn');return}
+    if(!t.ign&&oRem(t)>0){toast('Chỉ ẩn được đơn đã thanh toán đủ');return}
+    var on=!t.ign;
+    if(on)t.ign=1;else delete t.ign;
+    try{logAdd(on?'ord_hide':'ord_show',t.cid,t.amount,(on?'Ẩn đơn ':'Hiện lại đơn ')+(t.code||'')+(on?' khỏi công nợ':' vào công nợ'),t.id)}catch(e){}
+    save();render();
+    toast(on?'Đã ẩn đơn, không tính vào công nợ':'Đã tính lại đơn vào công nợ');
+  };
+  function oid(btn){var m=/^orderDetail\('([^']+)'\)/.exec(btn.getAttribute('onclick')||'');return m?m[1]:null}
+  function fix(){
+    try{
+      if(typeof cur==='undefined'||!cur)return;
+      var A=admin();
+      [].forEach.call(document.querySelectorAll('#app button.cd'),function(cd){
+        var id=oid(cd);if(!id)return;
+        var t=getT(id);if(!t||t.type!=='sale'||t.status==='cancel'||t.status==='draft')return;
+        var bar=cd.parentNode;
+        var row=bar.closest('.card');
+        if(!row){var o8=bar.closest('.oc8');row=o8?o8.parentNode:null}
+        if(row)row.classList.toggle('ign',!!t.ign);
+        var e=bar.querySelector(':scope>button.ige');
+        if(A){var tb=bar.closest('.otb');if(tb)tb.classList.add('igw')}
+        var paidOK=!!t.ign||oRem(t)<=0;
+        if(e&&!paidOK){e.remove();e=null}
+        if(A&&!e&&paidOK){
+          e=document.createElement('button');e.type='button';e.className='ib ige';
+          e.addEventListener('click',function(ev){ev.stopPropagation();ordIgn(id)});
+          var edit=bar.querySelector(':scope>button[title="Sửa"]');
+          if(edit)bar.insertBefore(e,edit);else bar.appendChild(e);
+          if(bar.classList.contains('mzb')){e.classList.add('mhi','mzi');e.style.order='10';
+            [].forEach.call(bar.querySelectorAll('.mzf'),function(x){x.classList.remove('mzf')});e.classList.add('mzf')}
+        }
+        if(e){e.classList.toggle('on',!!t.ign);e.innerHTML=t.ign?EYEOFF:EYE;e.title=t.ign?'Hiện lại đơn vào công nợ':'Ẩn đơn khỏi công nợ';e.setAttribute('aria-label',e.title)}
+        if(row&&t.ign&&!row.querySelector('.igtag')){
+          var leaf=[].filter.call(row.querySelectorAll('span,b,div'),function(x){return !x.children.length&&/^(Đã thanh toán|Còn nợ)/.test(x.textContent.trim())})[0];
+          if(leaf){leaf.textContent='';var g=document.createElement('span');g.className='igtag';g.textContent='Đã ẩn · không tính nợ';leaf.appendChild(g)}
+        }
+      });
+    }catch(er){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='cvx';
+  st.textContent='@media (max-width:899px){html:not(.pc) #l .card .ckb{cursor:pointer;min-height:28px;height:28px!important}'+
+   '.cvb .cvi{margin-top:10px;padding:10px;border:1px solid var(--bd,#e2e8f0);border-radius:12px}.cvb .cvi .t{font-size:12px;color:var(--mut,#64748b);margin-bottom:4px}'+
+   '.cvb .cvp{display:flex;gap:8px;margin-top:8px}.cvb .cvp>div{flex:1;min-width:0}.cvb .cvp img{width:100%;border-radius:8px;border:1px solid var(--bd,#e2e8f0);display:block;background:#f1f5f9;min-height:70px;object-fit:cover}'+
+   '.cvb .cvp .lb{font-size:12px;color:var(--mut,#64748b);margin-bottom:3px}}';
+  document.head.appendChild(st);
+  function mob(){return !document.documentElement.classList.contains('pc')&&window.innerWidth<900}
+  function show(id){
+    var c=cust(id);if(!c)return;
+    var a=c.idc||[];
+    var h='<h1>Căn cước · '+esc(c.name)+'</h1>';
+    if(!a.length)h+='<div class="mut">Chưa có thông tin căn cước.</div>';
+    a.forEach(function(x,k){
+      h+='<div class="cvi"><div class="t">Căn cước'+(a.length>1?' '+(k+1):'')+'</div>'+
+        (x.no||x.nm||x.ad?((x.no?'<div>Số CCCD: <b>'+esc(x.no)+'</b></div>':'')+(x.nm?'<div>Họ và tên: <b>'+esc(x.nm)+'</b></div>':'')+(x.ad?'<div>Nơi đăng ký: '+esc(x.ad)+'</div>':'')):'<div class="mut">Chưa nhập thông tin</div>');
+      if(x.f||x.b){
+        h+='<div class="cvp">'+['f','b'].map(function(s,i){return x[s]?'<div><div class="lb">'+(i?'Mặt sau':'Mặt trước')+'</div><img id="cvi_'+k+'_'+s+'" alt=""></div>':''}).join('')+'</div>';
+      }else h+='<div class="mut" style="margin-top:6px">Chưa có ảnh</div>';
+      h+='</div>';
+    });
+    var o=document.createElement('div');o.className='ov';o.style.zIndex=60;
+    o.innerHTML='<div class="box cvb">'+h+'<div class="btns"><button id="cl">Đóng</button><button class="p" id="cvo">Mở hồ sơ</button></div></div>';
+    document.body.appendChild(o);
+    o.querySelector('#cl').onclick=function(){o.remove()};
+    o.querySelector('#cvo').onclick=function(){o.remove();openC(id)};
+    a.forEach(function(x,k){['f','b'].forEach(function(s,i){
+      if(!x[s])return;
+      try{idbGet(idKey(id,x.n,s)).then(function(v){
+        var el=o.querySelector('#cvi_'+k+'_'+s);if(!el)return;
+        if(v){el.src=v;el.onclick=function(){bigImg(v,'CCCD '+(k+1)+(i?' - mặt sau':' - mặt trước'))}}
+        else el.alt='Không tải được ảnh';
+      })}catch(e){}
+    })});
+  }
+  document.addEventListener('click',function(e){
+    if(!mob())return;
+    var b=e.target&&e.target.closest?e.target.closest('.ckb'):null;if(!b)return;
+    var card=b.closest('.card');var m=card&&/^cur=['"]?([^'";]+)/.exec(card.getAttribute('onclick')||'');if(!m)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    show(m[1]);
+  },true);
+})();
+(function(){
+  var st=document.createElement('style');st.id='pux';
+  st.textContent='html.pc{--pu-bd:#e2e5ea;--pu-mut:#64748b;--pu-hd:#f6f7f9}'+
+  'html.pc .sw{margin:0 0 12px!important;box-shadow:none!important}'+
+  'html.pc .sw input#s{height:40px!important;font-size:14px!important;padding-top:0!important;padding-bottom:0!important;border-radius:10px!important;box-shadow:none!important}'+
+  'html.pc .dbtabs,html.pc .hhtb,html.pc .odbar,html.pc .lgbar,html.pc .stbar,html.pc .dbtools{gap:8px!important;margin-bottom:12px!important}'+
+  'html.pc .odbar{padding-top:0!important}'+
+  'html.pc .odpay{margin:0!important}'+
+  'html.pc .lgbar{display:flex!important;align-items:center;flex-wrap:wrap}'+
+  'html.pc .lgbar>.pk{flex:0 0 auto!important;width:auto!important;height:36px!important;padding:0 14px!important;font-size:13.5px!important}'+
+  'html.pc .lgbar .lgdt{margin:0!important;gap:8px}'+
+  'html.pc .lgbar input[type=date]{height:36px!important;padding:0 10px!important;font-size:13.5px!important;border-radius:8px!important;min-width:140px!important;flex:0 0 auto!important;width:auto!important}'+
+  'html.pc .pk{height:36px!important;font-size:13.5px!important;padding:0 14px!important;border-radius:8px!important}'+
+  'html.pc .dbtools{display:flex!important;justify-content:space-between;align-items:center}'+
+  'html.pc .dbtools>button{width:auto!important;margin:0!important;height:36px!important;font-size:13.5px!important;padding:0 14px!important;border-radius:8px!important}'+
+  'html.pc .pua{height:36px!important;font-size:13.5px!important;border-radius:8px!important;padding:0 16px!important}'+
+  'html.pc .dbkp>div,html.pc .stk>.card,html.pc .cst>div{border:1px solid var(--pu-bd)!important;border-radius:12px!important;padding:12px 16px!important;background:#fff!important;margin:0!important}'+
+  'html.pc .dbkp>div small,html.pc .stk>.card>.mut,html.pc .cst>div .cl{font-size:12px!important;font-weight:600!important;color:var(--pu-mut)!important}'+
+  'html.pc .dbkp>div b,html.pc .stk>.card>div:last-child{font-size:20px!important;font-weight:700!important;line-height:1.3}'+
+  'html.pc .dbkp,html.pc .stk{gap:12px!important}'+
+  'html.pc .otb>.otH,html.pc .otb .otH{background:var(--pu-hd)!important;border-bottom:1px solid var(--pu-bd)!important;column-gap:12px}'+
+  'html.pc .otH>div,html.pc .dbtb th,html.pc table.tb th{font-size:12px!important;font-weight:700!important;letter-spacing:.04em;text-transform:uppercase;color:var(--pu-mut)!important}'+
+  'html.pc .dbtb th,html.pc table.tb th{height:38px;padding:0 14px!important;background:var(--pu-hd)!important}'+
+  'html.pc .otb .ot{column-gap:12px}'+
+  'html.pc table.tb td,html.pc .dbtb td{padding:10px 14px!important;font-size:14px}'+
+  'html.pc table.tb,html.pc .dbtb{border:1px solid var(--pu-bd);border-radius:12px;overflow:hidden;background:#fff;border-collapse:separate;border-spacing:0}'+
+  'html.pc #app .card{border-radius:12px!important;border-color:var(--pu-bd)!important}'+
+  'html.pc .odsum{min-height:44px;padding:8px 16px!important;margin-bottom:12px!important}';
+  document.head.appendChild(st);
+  function fix(){
+    try{
+      if(!document.documentElement.classList.contains('pc'))return;
+      document.querySelectorAll('#app button').forEach(function(b){
+        var t=(b.textContent||'').trim();
+        if(/^[+＋]/.test(t)&&!b.closest('.ov')&&!b.classList.contains('fab'))b.classList.add('pua');
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='ptx';
+  st.textContent='html.pc .tabw .tabs>button.mtab{flex-direction:column!important;flex-wrap:nowrap!important;justify-content:center;align-items:center;gap:3px!important;min-height:58px;padding-top:6px!important;padding-bottom:6px!important}'+
+  'html.pc .tabw .tabs>button.mtab .pcn{order:-1;display:flex;justify-content:center;align-items:center;height:22px;gap:5px;line-height:1}'+
+  'html.pc .tabw .tabs>button.mtab .pcn>svg{margin:0!important}'+
+  'html.pc .tabw .tabs>button.mtab .pcn i{font-style:normal;font-size:11.5px;font-weight:700;min-width:20px;height:18px;padding:0 6px;border-radius:99px;background:#e7f1ef;color:#0f766e;display:inline-flex;align-items:center;justify-content:center}'+
+  'html.pc .tabw .tabs>button.mtab.on .pcn i{background:#0f766e;color:#fff}'+
+  'html.pc .tabw .tabs>button.mtab .pcn .rb{position:static!important;margin:0!important;transform:none!important}';
+  document.head.appendChild(st);
+  function fix(){
+    try{
+      if(!document.documentElement.classList.contains('pc'))return;
+      document.querySelectorAll('.tabw .tabs>button.mtab').forEach(function(b){
+        var tl=b.querySelector('.tl');if(!tl)return;
+        var n=b.getAttribute('data-pcn');
+        var m=/\s*\((\d+)\)\s*$/.exec(tl.textContent);
+        if(m){tl.textContent=tl.textContent.replace(/\s*\(\d+\)\s*$/,'');n=m[1];b.setAttribute('data-pcn',n)}
+        var row=b.querySelector('.pcn');
+        if(!row){row=document.createElement('span');row.className='pcn';b.appendChild(row)}
+        var ic=b.querySelector(':scope>svg.ti');if(ic)row.insertBefore(ic,row.firstChild);
+        var rb=b.querySelector('.rb');if(rb&&rb.parentNode!==row)row.appendChild(rb);
+        var i=row.querySelector('i');
+        if(m||n){if(!i){i=document.createElement('i');row.appendChild(i);if(rb)row.appendChild(rb)}if(m)i.textContent=m[1]}
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  var st=document.createElement('style');st.id='dnx';
+  st.textContent='#mwdock>button{position:relative!important;overflow:visible!important}'+
+   '#mwdock>button .dnn{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;line-height:15px;text-align:center;box-sizing:border-box;font-family:inherit}';
+  document.head.appendChild(st);
+  function num(dock,mobile){
+    var bs=[].slice.call(dock.children).filter(function(b){return b.tagName==='BUTTON'});
+    var cnt={};
+    bs.forEach(function(b){
+      if(b.dataset.dnb==null)b.dataset.dnb=mobile?b.textContent:(b.textContent||'');
+      if(b.dataset.dnt==null)b.dataset.dnt=b.title||'';
+      var k=b.dataset.dnb;cnt[k]=(cnt[k]||0)+1;
+    });
+    var seen={};
+    bs.forEach(function(b){
+      var k=b.dataset.dnb;seen[k]=(seen[k]||0)+1;var n=seen[k],multi=cnt[k]>1;
+      if(mobile){
+        var s=b.querySelector('.dnn');
+        if(multi){
+          if(!s){s=document.createElement('span');s.className='dnn';b.appendChild(s)}
+          if(s.textContent!=String(n))s.textContent=n;
+          b.title=b.dataset.dnt+' (mở thứ '+n+')';
+        }else{if(s)s.remove();b.title=b.dataset.dnt}
+      }else{
+        var t=multi?k+' · '+n:k;
+        if(b.textContent!==t)b.textContent=t;
+      }
+    });
+  }
+  function watch(id,mobile){
+    var d=document.getElementById(id);if(!d||d.__dn)return;d.__dn=1;
+    new MutationObserver(function(){num(d,mobile)}).observe(d,{childList:true});
+    num(d,mobile);
+  }
+  function scan(){watch('mwdock',true);watch('wcdock',false)}
+  new MutationObserver(scan).observe(document.body,{childList:true});
+  scan();
+})();
+(function(){
+  var st=document.createElement('style');st.id='pmx';
+  st.textContent='#pgdock{position:fixed;right:10px;bottom:96px;display:flex;flex-direction:column-reverse;gap:10px;z-index:100000;pointer-events:none}'+
+   'html.pc #pgdock{right:16px;bottom:84px}'+
+   '#pgdock>button{pointer-events:auto;position:relative;width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;flex:none!important;border-radius:10px!important;background:#334155!important;color:#fff!important;border:3px solid #fff!important;box-shadow:0 2px 10px rgba(0,0,0,.4)!important;font-size:18px!important;line-height:1!important;display:flex;align-items:center;justify-content:center;font-weight:800}'+
+   '#pgdock>button .dnn{position:absolute;top:-8px;right:-8px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:#dc2626;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;line-height:15px;text-align:center;box-sizing:border-box}'+
+   '.pgminb{line-height:1}html.pc .clhdr .pgminb{width:34px!important;height:34px!important;min-width:0!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center;justify-content:center;flex:none!important}';
+  document.head.appendChild(st);
+  var ents=[],dock=null;
+  function getDock(){if(!dock||!dock.parentNode){dock=document.createElement('div');dock.id='pgdock';document.body.appendChild(dock)}return dock}
+  function paint(){
+    var d=getDock(),cnt={},seen={};
+    ents.forEach(function(e){cnt[e.k]=(cnt[e.k]||0)+1});
+    ents.forEach(function(e){
+      seen[e.k]=(seen[e.k]||0)+1;
+      e.b.innerHTML=esc(e.k)+(cnt[e.k]>1?'<span class="dnn">'+seen[e.k]+'</span>':'');
+      e.b.title=e.name+(cnt[e.k]>1?' (thu nhỏ thứ '+seen[e.k]+')':'');
+    });
+    d.style.display=ents.length?'flex':'none';
+  }
+  function add(id){
+    var c=cust(id);if(!c)return;
+    if(ents.some(function(e){return e.id===id}))return;
+    var e={id:id,name:c.name||'Khách',k:((c.name||'?').trim().charAt(0)||'?').toUpperCase(),view:view,dbSub:typeof dbSub!=='undefined'?dbSub:null,pSub:typeof pSub!=='undefined'?pSub:null};
+    var b=document.createElement('button');b.type='button';e.b=b;
+    b.onclick=function(){
+      ents=ents.filter(function(x){return x!==e});b.remove();paint();
+      if(!cust(e.id)){toast('Khách này đã bị xoá');return}
+      view=e.view;if(e.dbSub!=null)dbSub=e.dbSub;if(e.pSub!=null)pSub=e.pSub;
+      openC(e.id);setTimeout(function(){window.scrollTo(0,0)},50);
+    };
+    getDock().appendChild(b);ents.push(e);paint();
+  }
+  function fix(){
+    try{
+      var g=document.querySelector('#app button[title="Sửa thông tin"]');
+      if(!g||cur==null)return;
+      if(g.parentNode.querySelector('.pgminb'))return;
+      var m=document.createElement('button');m.type='button';m.className='pgminb';m.title='Thu nhỏ trang';m.setAttribute('aria-label','Thu nhỏ trang');m.textContent='–';m.style.cssText=g.style.cssText;if(g.className)m.className+=' '+g.className;m.style.fontSize='22px';m.style.fontWeight='700';
+      m.onclick=function(ev){
+        ev.stopPropagation();
+        var id=cur;add(id);
+        var back=[].filter.call(document.querySelectorAll('#app button'),function(x){return /^\s*cur\s*=\s*null/.test(x.getAttribute('onclick')||'')})[0];
+        if(back)back.click();else{cur=null;render()}
+      };
+      g.parentNode.insertBefore(m,g);
+    }catch(er){}
   }
   var oR=render;
   render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
