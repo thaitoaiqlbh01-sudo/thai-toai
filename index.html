@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-260</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-263</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-260</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-263</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -11274,6 +11274,97 @@ migrate();save();render();
   var oR=render;
   render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);return r};
   try{render()}catch(e){}
+})();
+(function(){
+  function fix(){
+    try{
+      if(!document.documentElement.classList.contains('pc'))return;
+      document.querySelectorAll('#app .otb.hh').forEach(function(tb){
+        var eyes=tb.querySelectorAll('.btns>button.ige');
+        var spc=tb.querySelectorAll('.btns>.igph');
+        if(!eyes.length){spc.forEach(function(s){s.remove()});return}
+        var w=Math.round(eyes[0].getBoundingClientRect().width)||34;
+        tb.querySelectorAll('.btns').forEach(function(bx){
+          if(bx.querySelector('.ige')){var s0=bx.querySelector('.igph');if(s0)s0.remove();return}
+          var sp=bx.querySelector('button.sp');
+          if(sp){sp.style.display='none';[].forEach.call(bx.children,function(c){if(c.tagName==='BUTTON'&&!c.classList.contains('cd')&&!c.classList.contains('ib')&&!c.classList.contains('sp'))c.style.cssText+=';width:'+Math.round(sp.getBoundingClientRect().width||120)+'px;flex:none'})}
+          var ed=bx.querySelector('button[title="Sửa"]');if(!ed)return;
+          var s=bx.querySelector('.igph');
+          if(!s){s=document.createElement('span');s.className='igph';s.setAttribute('aria-hidden','true');s.style.cssText='flex:none;height:1px;visibility:hidden;order:'+(ed.style.order||0);bx.insertBefore(s,ed)}
+          s.style.width=w+'px';
+        });
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,200);setTimeout(fix,500);setTimeout(fix,900);return r};
+  try{render()}catch(e){}
+})();
+(function(){
+  function fix(){
+    try{
+      var n=(db&&db.trash&&db.trash.length)||0;
+      document.querySelectorAll('.trb').forEach(function(b){
+        var i=b.querySelector('i');
+        if(n){
+          if(!i){i=document.createElement('i');b.appendChild(i)}
+          var t=String(Math.min(99,n));if(i.textContent!==t)i.textContent=t;
+        }else if(i)i.remove();
+      });
+    }catch(e){}
+  }
+  var oR=render;
+  render=function(){var r=oR.apply(this,arguments);fix();setTimeout(fix,0);setTimeout(fix,300);return r};
+  setInterval(fix,2000);
+  try{render()}catch(e){}
+})();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.st||!Q.sync)return;
+  function skipped(){try{return !!localStorage.getItem('ql_nosync')}catch(e){return false}}
+  function need(){var s=Q.st();return !s.url&&!skipped()}
+  var oN=needLogin;
+  needLogin=function(){return oN.apply(this,arguments)||(need()&&!users().length)};
+  var oL=loginScreen;
+  loginScreen=function(){
+    var r=oL.apply(this,arguments);
+    try{
+      if(!need()||document.getElementById('sucard'))return r;
+      var app=document.getElementById('app'),lu=document.getElementById('lu');
+      var lc=lu&&lu.closest('.card');
+      var c=document.createElement('div');c.className='card';c.id='sucard';
+      c.innerHTML='<h1 style="margin:0 0 4px;font-size:20px">Thiết lập lần đầu</h1>'+
+        '<div class="mut" style="font-size:13px;margin-bottom:8px">Nhập link đồng bộ để lấy dữ liệu và tài khoản từ Google. Kết nối đúng thì mới mở phần đăng nhập.</div>'+
+        '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="suurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
+        '<label>Mật khẩu đồng bộ</label><input id="sukey" type="password" autocomplete="off">'+
+        '<div id="sue" class="red" style="min-height:20px;margin:6px 0;font-size:13px"></div>'+
+        '<button class="p" style="width:100%" id="sugo">Kết nối đồng bộ</button>'+
+        '<div style="text-align:center;margin-top:12px"><a href="#" id="susk" style="color:var(--mut);font-size:13px">Dùng riêng máy này, không đồng bộ</a></div>';
+      var h=app.querySelector('h1');
+      if(lc){lc.style.display='none';lc.insertAdjacentElement('beforebegin',c)}else app.insertBefore(c,app.firstChild);
+      if(h)h.textContent='Chào mừng';
+      var e=c.querySelector('#sue'),go=c.querySelector('#sugo');
+      go.onclick=function(){
+        var u=c.querySelector('#suurl').value.trim(),k=c.querySelector('#sukey').value;
+        if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){e.textContent='Địa chỉ phải bắt đầu bằng https://script.google.com/';return}
+        if(!k){e.textContent='Nhập mật khẩu đồng bộ';return}
+        var s=Q.st();e.textContent='';go.disabled=true;go.textContent='Đang kết nối…';
+        s.since=0;s.epoch='';s.base={};s.dts={};s.big=0;s.firstDone=0;s.url=u;s.key=k;
+        var t0=Date.now();
+        Promise.resolve(Q.sync(true)).then(function(){
+          var s2=Q.st();
+          if(!s2.bad&&s2.lastOk>=t0){try{toast('Đã kết nối đồng bộ')}catch(x){}render();return}
+          s2.url='';s2.key='';s2.since=0;s2.epoch='';s2.base={};s2.dts={};s2.firstDone=0;
+          var m=s2.msg||'';s2.msg='';s2.bad=false;
+          try{localStorage.setItem('ql_sync',JSON.stringify(s2))}catch(x){}
+          e.textContent='Chưa kết nối được: '+(m.replace(/^Chưa đồng bộ được:\s*/,'')||'kiểm tra lại địa chỉ, mật khẩu và mạng');
+          go.disabled=false;go.textContent='Kết nối đồng bộ';
+        });
+      };
+      c.querySelector('#susk').onclick=function(ev){ev.preventDefault();try{localStorage.setItem('ql_nosync','1')}catch(x){}render()};
+    }catch(er){}
+    return r;
+  };
+  try{if(needLogin())render()}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
