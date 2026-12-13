@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-279</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-280</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2550,7 +2550,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-279</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-280</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -11886,6 +11886,42 @@ migrate();save();render();
     return r;
   };
   try{if(needLogin())render()}catch(e){}
+})();
+(function(){
+  /* Khôi phục: tải lại toàn bộ dữ liệu từ Google (đổi mã máy để Google gửi lại cả phần do chính máy này từng gửi) */
+  var Q=window.__qs;if(!Q||!Q.st||!Q.sync)return;
+  var busy=false;
+  function isFix(p){try{return ['Tiền Vay','Nợ Cũ','Mua Lẻ','Bù Tiền'].map(function(n){return norm(n)}).indexOf(norm(p.name||''))>-1}catch(e){return false}}
+  function emptyLocal(){return !(db.c||[]).length&&!(db.t||[]).length&&!(db.p||[]).filter(function(p){return !isFix(p)}).length&&!(db.lots||[]).length&&!(db.notes||[]).length}
+  function reload(){
+    if(busy)return Promise.resolve(false);busy=true;
+    var s=Q.st();
+    s.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    s.since=0;s.epoch='';s.big=0;s.firstDone=1;
+    try{localStorage.setItem('ql_sync',JSON.stringify(s))}catch(e){}
+    var t0=Date.now();
+    return Promise.resolve(Q.sync(true)).then(function(){var r=Q.st();busy=false;try{render()}catch(e){}return !r.bad&&r.lastOk>=t0},function(){busy=false;return false});
+  }
+  window.__rcReload=reload;
+  function auto(){
+    try{
+      var s=Q.st();if(!s.url||!s.key||!navigator.onLine)return;
+      if(sessionStorage.getItem('ql_rc'))return;
+      if(!emptyLocal())return;
+      sessionStorage.setItem('ql_rc','1');
+      reload().then(function(ok){if(ok&&!emptyLocal())toast('Đã tải lại dữ liệu từ Google')});
+    }catch(e){}
+  }
+  window.__rcAuto=auto;
+  setTimeout(auto,3500);
+  function inject(ov){
+    var b=ov.querySelector('.box');if(!b||b.querySelector('#syre'))return;
+    var g=b.querySelector('#sygo');if(!g)return;
+    var d=document.createElement('button');d.type='button';d.id='syre';d.style.cssText='width:100%;margin-top:8px';d.textContent='⟳ Tải lại toàn bộ dữ liệu từ Google';
+    g.parentNode.insertAdjacentElement('afterend',d);
+    d.onclick=function(){d.disabled=true;d.textContent='Đang tải lại…';reload().then(function(ok){d.disabled=false;d.textContent='⟳ Tải lại toàn bộ dữ liệu từ Google';toast(ok?'Đã tải lại xong từ Google':'Chưa tải lại được, thử lại khi có mạng')})};
+  }
+  try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('ov'))setTimeout(function(){inject(n)},500)})})}).observe(document.body,{childList:true})}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
