@@ -593,6 +593,7 @@ function priceHist(id){
    '<button id="cl" style="width:100%">Đóng</button></div>';
   document.body.appendChild(o);o.querySelector('#cl').onclick=function(){o.remove()};
 }
+function nOrd(){return db.t.filter(function(x){return x.type==='sale'&&x.status!=='draft'&&cust(x.cid)}).length}
 function nDraft(){return db.t.filter(function(x){return x.type==='sale'&&x.status==='draft'}).length+Object.keys(db.w).filter(function(id){return cust(id)}).length}
 function dropW(cid){ask('Bỏ đơn đang giữ tạm của khách này?',function(){delete db.w[cid];save();render()})}
 function draftList(){
@@ -662,7 +663,7 @@ function opRange(){
   return [t0,t1];
 }
 function menuOP(){popPick(ks.map(function(k,i){return [k,PL[i]]}),op,function(k){op=k;pgs={};render()})}
-function viewItems(){return [['list','Khách hàng ('+db.c.length+')'],['debt','Công nợ'],['prod','Hàng hóa ('+db.p.length+')'],['stat','Thống kê'],['draft','Lưu nháp'+(nDraft()?' ('+nDraft()+')':'')],['ord','Đơn hàng']]}
+function viewItems(){return [['list','Khách hàng ('+db.c.length+')'],['debt','Công nợ'],['prod','Hàng hóa ('+db.p.length+')'],['stat','Thống kê'],['draft','Lưu nháp'+(nDraft()?' ('+nDraft()+')':'')],['ord','Đơn hàng'+(nOrd()?' ('+nOrd()+')':'')]]}
 function viewLabel(){var r=viewItems().filter(function(k){return k[0]===view})[0];return r?r[1]:''}
 function popPick(items,curK,fn){
   var o=document.createElement('div');o.className='ov';o.style.zIndex=40;
@@ -1042,7 +1043,7 @@ function render(){
     var owing=db.c.filter(function(c){return debt(c.id)>0}).length;
     h='<h1 style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>Quản lý bán hàng & công nợ</span><button type="button" onclick="settingsForm()" title="Cài đặt" aria-label="Cài đặt" class="ib" style="background:transparent;border:1px solid var(--bd);color:var(--mut)">'+ICE+'</button></h1>'+userBar()+
       
-      '<div class="tabs"><button class="'+(view==='list'?'on':'')+'" onclick="view=\'list\';render()">Khách hàng ('+db.c.length+')</button>'+(can('debt')?'<button class="'+(view==='debt'?'on':'')+'" onclick="view=\'debt\';render()">Công nợ</button>':'')+'<button class="'+(view==='prod'?'on':'')+'" onclick="view=\'prod\';render()">Hàng hóa ('+db.p.length+')</button>'+(can('stat')?'<button class="'+(view==='stat'?'on':'')+'" onclick="view=\'stat\';render()">Thống kê</button>':'')+''+(can('hist')?'<button class="'+(view==='log'?'on':'')+'" onclick="view=\'log\';render()">Lịch sử</button>':'')+'<button class="'+(view==='draft'?'on':'')+'" onclick="view=\'draft\';render()">Lưu nháp'+(nDraft()?' ('+nDraft()+')':'')+'</button><button class="'+(view==='lot'?'on':'')+'" onclick="view=\'lot\';render()">Đang xử lý'+(nLot()?' ('+nLot()+')':'')+'</button><button class="'+(view==='ord'?'on':'')+'" onclick="view=\'ord\';render()">Đơn hàng</button><button class="'+(view==='store'?'on':'')+'" onclick="view=\'store\';render()">Gửi kho'+(nStore()?' ('+nStore()+')':'')+'</button><button class="'+(view==='ship'?'on':'')+'" onclick="view=\'ship\';render()">Đang giao'+(nShip()?' ('+nShip()+')':'')+'</button>'+'</div>'+
+      '<div class="tabs"><button class="'+(view==='list'?'on':'')+'" onclick="view=\'list\';render()">Khách hàng ('+db.c.length+')</button>'+(can('debt')?'<button class="'+(view==='debt'?'on':'')+'" onclick="view=\'debt\';render()">Công nợ</button>':'')+'<button class="'+(view==='prod'?'on':'')+'" onclick="view=\'prod\';render()">Hàng hóa ('+db.p.length+')</button>'+(can('stat')?'<button class="'+(view==='stat'?'on':'')+'" onclick="view=\'stat\';render()">Thống kê</button>':'')+''+(can('hist')?'<button class="'+(view==='log'?'on':'')+'" onclick="view=\'log\';render()">Lịch sử</button>':'')+'<button class="'+(view==='draft'?'on':'')+'" onclick="view=\'draft\';render()">Lưu nháp'+(nDraft()?' ('+nDraft()+')':'')+'</button><button class="'+(view==='lot'?'on':'')+'" onclick="view=\'lot\';render()">Đang xử lý'+(nLot()?' ('+nLot()+')':'')+'</button><button class="'+(view==='ord'?'on':'')+'" onclick="view=\'ord\';render()">Đơn hàng'+(nOrd()?' ('+nOrd()+')':'')+'</button><button class="'+(view==='store'?'on':'')+'" onclick="view=\'store\';render()">Gửi kho'+(nStore()?' ('+nStore()+')':'')+'</button><button class="'+(view==='ship'?'on':'')+'" onclick="view=\'ship\';render()">Đang giao'+(nShip()?' ('+nShip()+')':'')+'</button>'+'</div>'+
       '<input id="s" placeholder="Tìm tên hoặc số điện thoại…" value="'+esc(q)+'" oninput="q=this.value;clist()">'+
       '<div id="l"></div><button class="p fab2" onclick="saleForm(\'\')">Bán hàng</button><button class="p fab"'+(view==='debt'?' style="display:none"':'')+' onclick="view===\'lot\'?lotAddCust():view===\'prod\'?(pSub===\'dist\'?distForm():prodForm()):custForm()">'+(view==='lot'?'+ Khách':view==='prod'?(pSub==='dist'?'+ Nhà P. Phối':'+ Thêm hàng'):'+ Thêm khách')+'</button>';
   }
@@ -1838,7 +1839,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-284</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-285</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2612,7 +2613,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-284</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-285</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -2980,7 +2981,7 @@ function bkPick(){
     var tabs=document.querySelectorAll('#app .tabs button');if(!tabs.length)return;
     p.innerHTML='<div class="g"></div><button type="button" class="h">Chạm ra ngoài để ẩn menu</button>';
     var g=p.firstChild;
-    tabs.forEach(function(t){var x=document.createElement('button');x.type='button';x.textContent=t.textContent;if(t.classList.contains('on'))x.className='on';x.onclick=function(){closeP();t.click();window.scrollTo(0,0)};g.appendChild(x)});
+    tabs.forEach(function(t){var x=document.createElement('button');x.type='button';(function(){var k=t.cloneNode(true),n='',c=k.querySelector('.cn'),r=k.querySelector('.rb');if(c)n=c.getAttribute('data-n');else if(r)n=r.textContent;[].forEach.call(k.querySelectorAll('.cn,.rb,svg'),function(z){z.remove()});var tx=k.textContent.replace(/\s*\(\d+\)\s*$/,'').trim();if(!n){var m=/\((\d+)\)\s*$/.exec(t.textContent);if(m)n=m[1]}x.textContent=tx+(n?' ('+n+')':'')})();if(t.classList.contains('on'))x.className='on';x.onclick=function(){closeP();t.click();window.scrollTo(0,0)};g.appendChild(x)});
     p.lastChild.onclick=closeP;if(window.trashOpen&&can('del')){var tb=document.createElement('button');tb.type='button';tb.className='h';tb.style.cssText='border:1px solid var(--bd);color:var(--tx);margin-top:8px';tb.textContent='🗑 Thùng rác'+((db.trash||[]).length?' ('+db.trash.length+')':'');tb.onclick=function(){closeP();window.trashOpen()};p.insertBefore(tb,p.lastChild)}
     p.style.display=o.style.display='block';
     var r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,L=pos.side==='l'?r.right+8:r.left-w-8;
