@@ -1839,7 +1839,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-291</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-292</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2288,7 +2288,7 @@ function bkPick(){
       st.since=o.seq;pt();return o;
     });
   }
-  var MYV=291,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=292,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2596,6 +2596,7 @@ function bkPick(){
   }
   function pendingN(){try{return dirtyList(snap()).length}catch(e){return 0}}
   function sync(manual){
+    try{if(localStorage.getItem('ql_off')==='1'){status('Chế độ ngoại tuyến: không đồng bộ',0);return Promise.resolve()}}catch(e){}
     if(!st.url||!st.key){if(manual)status('Chưa nhập địa chỉ và mật khẩu đồng bộ',1);return Promise.resolve()}
     if(busy){again=true;return Promise.resolve()}
     if(!navigator.onLine&&!manual){status('Đang offline, sẽ đồng bộ khi có mạng',0);return Promise.resolve()}
@@ -2641,7 +2642,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-291</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-292</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -7733,7 +7734,7 @@ migrate();save();render();
 (function(){
   /* Sao lưu / khôi phục: chỉ tài khoản ẩn (admin gốc) */
   var MSG='Chỉ tài khoản admin gốc được sao lưu / khôi phục';
-  function isM(){try{if(!users().length)return true;var u=curUser();return !!u&&u.id==='__master'}catch(e){return false}}
+  function isM(){try{if(window.__offPending||!users().length)return true;var u=curUser();return !!u&&u.id==='__master'}catch(e){return false}}
   function deny(){try{toast(MSG)}catch(e){}}
   function guard(name,useWin){
     var o=useWin?window[name]:(typeof window[name]==='function'?window[name]:null);
@@ -12129,7 +12130,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=291;
+  var MYV=292;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -12200,6 +12201,99 @@ migrate();save();render();
   };
   try{if(needLogin())render()}catch(e){}
 })();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.st)return;
+  function isOff(){try{return localStorage.getItem('ql_off')==='1'}catch(e){return false}}
+  /* chặn mọi liên lạc với Google khi đang ở chế độ ngoại tuyến */
+  var oF=window.fetch;
+  window.fetch=function(u){
+    try{if(isOff()&&/script\.google(usercontent)?\.com/.test(String(u&&u.url||u)))return Promise.reject(new TypeError('Chế độ ngoại tuyến'))}catch(e){}
+    return oF.apply(this,arguments);
+  };
+  function resetSync(){
+    var s=Q.st();
+    s.base={};s.dts={};s.dh={};s.tomb={};s.since=0;s.epoch='';s.big=0;s.firstDone=1;s.iu={};s.idel={};s.iclear=0;s.idirty=1;s.conf=[];
+    s.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    try{localStorage.setItem('ql_sync',JSON.stringify(s))}catch(e){}
+  }
+  /* vào chế độ: gọi ngay trước khi file sao lưu được ghi vào máy */
+  var oB=bkApply;
+  bkApply=function(o){
+    if(window.__offPending){
+      window.__offPending=0;
+      try{resetSync();localStorage.setItem('ql_off','1');localStorage.removeItem('ql_user');localStorage.removeItem('ql_draft');sessionStorage.removeItem('ql_rc')}catch(e){}
+    }
+    return oB.apply(this,arguments);
+  };
+  function clearImgs(){try{return idb().then(function(d){return new Promise(function(res){var t=d.transaction('i','readwrite');t.objectStore('i').clear();t.oncomplete=res;t.onerror=res})})}catch(e){return Promise.resolve()}}
+  function wipeAll(){
+    window.__noDel=Date.now()+60000;
+    var seqp=0;
+    Object.keys(db).forEach(function(k){var v=db[k];if(Array.isArray(v))db[k]=[];else if(v&&typeof v==='object')db[k]={};else if(typeof v==='number')db[k]=0;else if(typeof v==='string')db[k]=''});
+    db.seq={o:0,c:0,p:seqp};db.sampleDone=true;db.custSeedDone=true;db.spSeed=1;
+    try{localStorage.removeItem('ql_off');localStorage.removeItem('ql_user');localStorage.removeItem('ql_draft')}catch(e){}
+    resetSync();
+    try{save()}catch(e){}
+    db.trash=[];try{save()}catch(e){}
+    var s=Q.st();s.base={};s.dts={};s.dh={};s.tomb={};
+    try{localStorage.setItem('ql_sync',JSON.stringify(s))}catch(e){}
+    return clearImgs();
+  }
+  /* đăng xuất khi đang ngoại tuyến: xoá sạch máy */
+  var oLo=logout;
+  logout=function(){
+    if(!isOff())return oLo.apply(this,arguments);
+    ask('Đang ở chế độ ngoại tuyến. Đăng xuất sẽ XOÁ TOÀN BỘ dữ liệu trên máy này (dữ liệu từ file sao lưu), để tránh nhầm với dữ liệu thật. Dữ liệu trên Google không bị ảnh hưởng.',function(){
+      wipeAll().then(function(){
+        var b=document.getElementById('offbn');if(b)b.remove();
+        try{cur=null;view='list'}catch(e){}
+        try{render()}catch(e){}
+        toast('Đã xoá dữ liệu ngoại tuyến. Mời đăng nhập, app sẽ tự đồng bộ lại');
+        setTimeout(function(){window.__noDel=Date.now()+10000;try{Q.sync(true)}catch(e){}},300);
+      });
+    },'Đăng xuất & xoá');
+  };
+  function pick(){
+    var i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
+    i.onchange=function(){
+      var fs=[].slice.call(i.files||[]);i.remove();if(!fs.length)return;
+      window.__offPending=1;
+      try{bkRestoreFiles(fs)}catch(e){window.__offPending=0;toast('Không đọc được file')}
+    };
+    i.click();
+  }
+  function intro(){
+    var o=document.createElement('div');o.className='ov';o.style.zIndex=60;
+    o.innerHTML='<div class="box"><h1>Đăng nhập ngoại tuyến</h1><div style="font-size:14px;line-height:1.5;margin:6px 0">Dùng để <b>xem lại</b> dữ liệu từ một file sao lưu, không cần mạng.</div><ul style="font-size:13.5px;line-height:1.6;padding-left:18px;margin:6px 0"><li>Máy này sẽ <b>không đồng bộ</b> với Google.</li><li>Dữ liệu hiện có trên máy sẽ bị thay bằng nội dung file.</li><li>Sau khi nạp, đăng nhập bằng tài khoản có trong file.</li><li>Khi <b>đăng xuất</b>, toàn bộ dữ liệu trên máy bị xoá để tránh nhầm lẫn.</li></ul><div class="btns"><button id="cl">Huỷ</button><button class="p" id="offgo">Chọn file sao lưu</button></div></div>';
+    document.body.appendChild(o);
+    o.querySelector('#cl').onclick=function(){o.remove()};
+    o.querySelector('#offgo').onclick=function(){o.remove();pick()};
+  }
+  var oL=loginScreen;
+  loginScreen=function(){
+    var r=oL.apply(this,arguments);
+    try{
+      if(isOff()||document.getElementById('offbtn'))return r;
+      var a=document.getElementById('dnbtn'),host=a&&a.parentNode;
+      var b=document.createElement('button');b.type='button';b.id='offbtn';b.style.cssText='width:100%;margin-top:10px';b.textContent='📂 Đăng nhập ngoại tuyến (xem file sao lưu)';
+      b.onclick=intro;
+      var app=document.getElementById('app');
+      if(host)host.insertAdjacentElement('beforebegin',b);else if(app)app.appendChild(b);
+    }catch(e){}
+    return r;
+  };
+  /* dải báo chế độ ngoại tuyến */
+  function banner(){
+    try{
+      var on=isOff(),b=document.getElementById('offbn');
+      if(!on){if(b)b.remove();return}
+      if(!b){b=document.createElement('div');b.id='offbn';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:9000;background:#b45309;color:#fff;font-size:12.5px;font-weight:600;text-align:center;padding:5px 8px;pointer-events:none';b.textContent='CHẾ ĐỘ NGOẠI TUYẾN · dữ liệu từ file, không đồng bộ · đăng xuất sẽ xoá dữ liệu máy này';document.body.appendChild(b)}
+    }catch(e){}
+  }
+  setInterval(banner,1500);banner();
+  try{if(needLogin())render()}catch(e){}
+})();
+
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
