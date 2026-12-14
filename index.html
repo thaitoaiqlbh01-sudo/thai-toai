@@ -1838,7 +1838,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-283</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-284</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2287,11 +2287,58 @@ function bkPick(){
       st.since=o.seq;pt();return o;
     });
   }
+  var MYV=284,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
+  function chgAdd(list){
+    try{
+      if(!list.length)return;var L=[];try{L=JSON.parse(localStorage.getItem('ql_chg')||'[]')}catch(e){}
+      var t=Date.now();
+      if(list.length>40){L.push({t:t,w:list[0].w,a:'bulk',c:'',n:list.length+' mục (đồng bộ hàng loạt)'})}
+      else list.forEach(function(x){x.t=t;L.push(x)});
+      if(L.length>300)L=L.slice(-300);
+      localStorage.setItem('ql_chg',JSON.stringify(L));
+    }catch(e){}
+  }
+  function chgLocal(batch){
+    var out=[];
+    batch.forEach(function(x){
+      if(!CHR.test(x.c))return;
+      var a=x.del?'del':(st.base[x.rk]?'edit':'add'),n;
+      if(x.del){var id=String(x.i).replace(/^#/,''),k=x.c.slice(0,-2),e=(db.trash||[]).filter(function(q){return q.id==='tr_'+k+'_'+id})[0];n=e&&e.nm?e.nm:id}
+      else n=lab(x.i,x.j);
+      out.push({w:'l',a:a,c:x.c.slice(0,-2),n:n});
+    });
+    chgAdd(out);
+  }
+  function addConf(rk,c,l,win){
+    try{
+      if(!CHR.test(c.c))return;
+      st.conf=(st.conf||[]).filter(function(q){return q.rk!==rk});
+      st.conf.push({rk:rk,c:c.c,i:c.i,mine:l.j,theirs:c.j,win:win,n:lab(c.i,c.j),t:Date.now()});
+      if(st.conf.length>40)st.conf=st.conf.slice(-40);
+      st.confNew=1;
+    }catch(e){}
+  }
+  function chkVer(){
+    if((+db.minV||0)>MYV){window.__qsOld=1;throw new Error('Bản app trên máy này cũ hơn bản đang dùng ở máy khác. Hãy tải lại trang bản mới (Ctrl+F5)')}
+    if((+db.minV||0)<MYV){db.minV=MYV;_save()}
+  }
+  function cfUse(ix,which){
+    var q=(st.conf||[])[ix];if(!q)return;
+    st.conf.splice(ix,1);
+    if(q.win!==which){
+      var j=which==='mine'?q.mine:q.theirs;
+      writeLocal({c:q.c,i:q.i,d:0,j:j});
+      st.dh=st.dh||{};st.dts=st.dts||{};st.dh[q.rk]=hs(j);st.dts[q.rk]=Date.now()+(+st.off||0);
+      chgAdd([{w:'l',a:'edit',c:q.c.slice(0,-2),n:q.n+' (chọn bản '+(which==='mine'?'máy này':'máy kia')+')'}]);
+      pt();_save();try{render()}catch(e){}sched();
+    }else pt();
+  }
   function applyChanges(ch){
     if(!ch.length)return;
     applying=true;
     try{
-      var m=snap(),now=Date.now(),touched=false;
+      var m=snap(),now=Date.now(),touched=false,rec=[];
       ch.forEach(function(c){
         var rk=c.c+SEP+c.i,b=st.base[rk],l=m[rk];
         if(c.c==='seq{}'&&!c.d){
@@ -2306,14 +2353,17 @@ function bkPick(){
         if(b&&b.ts>c.ts)return;
         var newH=c.d?null:hs(c.j);
         if(!c.d&&l&&l.h===newH){st.base[rk]={h:newH,ts:c.ts};delete st.dts[rk];return}
+        try{if(!c.d&&l&&b&&b.p&&c.ts>b.ts&&c.ts<b.p&&l.h===b.h&&l.h!==newH&&CHR.test(c.c))addConf(rk,c,l,'theirs')}catch(e){}
         var localDirty=l?(!b||b.h!==l.h):!!b&&!c.d;
         if(c.d&&!l){st.tomb[rk]=Math.max(st.tomb[rk]||0,c.ts);delete st.base[rk];delete st.dts[rk];return}
-        if(localDirty){var lts=st.dts[rk]||(b?now:(st.rebase!==undefined?st.rebase:now));if(lts>c.ts)return}
+        if(localDirty){var lts=st.dts[rk]||(b?now:(st.rebase!==undefined?st.rebase:now));var cf=(!c.d&&l&&b&&st.dts[rk]>b.ts)?1:0;if(lts>c.ts){if(cf)addConf(rk,c,l,'mine');return}if(cf)addConf(rk,c,l,'theirs')}
+        try{if(CHR.test(c.c))rec.push({w:'r',a:c.d?'del':(l?'edit':'add'),c:c.c.slice(0,-2),n:lab(c.i,c.d&&l?l.j:c.j)})}catch(e){}
         writeLocal(c);touched=true;
         if(c.d){delete st.base[rk];st.tomb[rk]=Math.max(st.tomb[rk]||0,c.ts)}else st.base[rk]={h:newH,ts:c.ts};
         delete st.dts[rk];
         m=null;m=snap();
       });
+      chgAdd(rec);
       try{var tk=Object.keys(st.tomb||{});if(tk.length>4000){tk.sort(function(x,y){return st.tomb[x]-st.tomb[y]}).slice(0,1000).forEach(function(k){delete st.tomb[k]})}}catch(e){}
       if(touched){
         if(Array.isArray(db.log)){db.log.sort(function(a,b){return (a.ts||0)-(b.ts||0)});if(db.log.length>600)db.log=db.log.slice(-500)}
@@ -2428,6 +2478,12 @@ function bkPick(){
     return post({push:[]}).then(function(o){applyChanges(o.changes);return o.more?pullAll():o});
   }
   function pushAll(){
+    var stale=!window.__pulled0||(Date.now()-(st.lastOk||0)>1200000);
+    var pre=(stale&&Object.keys(st.base).length)?pullAll().then(function(){window.__pulled0=1}):Promise.resolve();
+    return pre.then(pushAll2);
+  }
+  function pushAll2(){
+    chkVer();
     if(dedupe())_save();
     var d=dirtyList(snap());pt();
     var big=0,list=[];
@@ -2440,7 +2496,8 @@ function bkPick(){
       var batch=[],sz=0;
       while(list.length&&batch.length<300&&sz<1200000){var x=list.shift();batch.push(x);sz+=x.j.length+80}
       return post({push:batch.map(function(x){return{c:x.c,i:x.i,ts:x.ts,d:x.del,j:x.j}})}).then(function(o){
-        batch.forEach(function(x){if(x.del)delete st.base[x.rk];else st.base[x.rk]={h:hs(x.j),ts:x.ts};delete st.dts[x.rk]});
+        try{chgLocal(batch)}catch(e){}
+        batch.forEach(function(x){if(x.del)delete st.base[x.rk];else st.base[x.rk]={h:hs(x.j),ts:x.ts,p:Date.now()+(+st.off||0)};delete st.dts[x.rk]});
         sent+=batch.length;lastMore=!!o.more;pt();applyChanges(o.changes);return nxt();
       });
     }
@@ -2555,7 +2612,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-283</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-284</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -2621,7 +2678,7 @@ function bkPick(){
     idbPut=function(k){delete st.idel[k];var r=op.apply(this,arguments);Promise.resolve(r).then(function(){st.idirty=1});return r};
     idbDel=function(k){if(st.url){st.idel[k]=1;st.idirty=1;pt()}return od.apply(this,arguments)};
   })();
-  window.__qs={sync:sync,st:function(){return st},snap:snap,img:imgSync,imgWipe:function(){st.iclear=1;st.iu={};st.idel={};st.idirty=1;pt();sched()}};
+  window.__qs={conf:function(){return st.conf||[]},cfUse:cfUse,sched:sched,sync:sync,st:function(){return st},snap:snap,img:imgSync,imgWipe:function(){st.iclear=1;st.iu={};st.idel={};st.idirty=1;pt();sched()}};
 })();
 (function(){
   var KEEP=['users','sampleDone','custSeedDone','logInit','bfp','bfp2'];
@@ -11982,6 +12039,64 @@ migrate();save();render();
   }
   try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('ov'))setTimeout(inject,700)})})}).observe(document.body,{childList:true})}catch(e){}
 })();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.conf)return;
+  var LB={c:'Khách hàng',t:'Đơn/thanh toán',p:'Hàng hoá',ph:'Hàng ẩn',dl:'Sổ nợ NPP',lots:'Phiếu gom',rcp:'Phiếu thu',kdp:'Trả kho NPP',ks:'Kho',notes:'Ghi chú',combo:'Combo',users:'Tài khoản',bulk:''};
+  var AC={add:'thêm',edit:'sửa',del:'xoá',bulk:'đồng bộ'};
+  function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
+  function sum(j){try{var o=JSON.parse(j);if(!o||typeof o!=='object')return String(o);var a=[];['name','code','amount','paid','amt','price','qty','phone','note','status','d','k'].forEach(function(k){if(o[k]!=null&&o[k]!=='')a.push(k+': '+(typeof o[k]==='object'?JSON.stringify(o[k]):o[k]))});return a.slice(0,6).join(' · ')||j.slice(0,80)}catch(e){return String(j).slice(0,80)}}
+  function showConf(){
+    var l=Q.conf();
+    var o=document.createElement('div');o.className='ov';
+    o.innerHTML='<div class="box"><h1>Hai máy cùng sửa ('+l.length+')</h1><div class="mut" style="margin-bottom:8px;font-size:13px">App đã tự giữ bản mới hơn. Nếu muốn, chọn lại bản khác cho từng mục.</div>'+
+      (l.length?l.map(function(q,i){return '<div class="card"><b>'+esc(q.n)+'</b><div class="mut" style="font-size:12.5px;margin:2px 0 6px">'+(LB[q.c.slice(0,-2)]||'')+' · '+hm(q.t)+' · đang dùng bản '+(q.win==='mine'?'của máy này':'của máy kia')+'</div>'+
+        '<div style="font-size:12.5px;margin-bottom:4px"><b>Máy này:</b> '+esc(sum(q.mine))+'</div><div style="font-size:12.5px;margin-bottom:8px"><b>Máy kia:</b> '+esc(sum(q.theirs))+'</div>'+
+        '<div class="btns"><button data-i="'+i+'" data-w="mine">Dùng bản máy này</button><button data-i="'+i+'" data-w="theirs">Dùng bản máy kia</button></div></div>'}).join(''):'<div class="mut" style="padding:16px 0;text-align:center">Không có mục nào cần chọn</div>')+
+      '<div class="btns"><button id="cl">Đóng</button></div></div>';
+    document.body.appendChild(o);
+    o.querySelector('#cl').onclick=function(){o.remove()};
+    o.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){Q.cfUse(+b.getAttribute('data-i'),b.getAttribute('data-w'));o.remove();toast('Đã chọn');setTimeout(function(){if(Q.conf().length)showConf()},50)}});
+    var bt=document.getElementById('cfbtn');if(bt)bt.textContent=lb();
+  }
+  function lb(){return 'Mục hai máy cùng sửa ('+Q.conf().length+')'}
+  function showChg(){
+    var L=[];try{L=JSON.parse(localStorage.getItem('ql_chg')||'[]')}catch(e){}
+    L=L.slice().reverse().slice(0,150);
+    var o=document.createElement('div');o.className='ov';
+    o.innerHTML='<div class="box"><h1>Nhật ký thay đổi</h1><div class="mut" style="margin-bottom:8px;font-size:13px">Những gì máy này đã gửi đi và đã nhận về từ máy khác (lưu riêng trên máy này, 300 dòng gần nhất).</div>'+
+      (L.length?L.map(function(x){return '<div style="padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px"><span class="mut">'+hm(x.t)+'</span> · '+(x.w==='r'?'<b>máy khác</b>':'<b>máy này</b>')+' '+(AC[x.a]||x.a)+' '+esc(LB[x.c]||'')+(x.c&&x.a!=='bulk'?': ':' ')+'<b>'+esc(x.n||'')+'</b></div>'}).join(''):'<div class="mut" style="padding:16px 0;text-align:center">Chưa có thay đổi nào được ghi lại</div>')+
+      '<div class="btns"><button id="cl">Đóng</button></div></div>';
+    document.body.appendChild(o);o.querySelector('#cl').onclick=function(){o.remove()};
+  }
+  function inject(){
+    var c=document.getElementById('capbox');if(!c||c.querySelector('#cfbtn'))return;
+    var a=c.querySelector('#dgbtn')||c.querySelector('#cpgo'),b1=document.createElement('button'),b2=document.createElement('button');
+    b1.type=b2.type='button';b1.id='cfbtn';b2.id='chbtn';b1.style.cssText=b2.style.cssText='width:100%;margin-top:8px';
+    b1.textContent=lb();b2.textContent='Xem nhật ký thay đổi';
+    if(a){a.insertAdjacentElement('afterend',b2);a.insertAdjacentElement('afterend',b1)}else{c.appendChild(b1);c.appendChild(b2)}
+    b1.onclick=showConf;b2.onclick=showChg;
+  }
+  try{new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('ov'))setTimeout(inject,900)})})}).observe(document.body,{childList:true})}catch(e){}
+  function oldBlock(){
+    if(document.getElementById('oldv'))return;
+    var d=document.createElement('div');d.id='oldv';
+    d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.85);display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML='<div style="background:var(--card,#fff);color:var(--tx,#111);border-radius:14px;padding:20px;max-width:380px;width:100%"><h2 style="margin:0 0 8px">Cần cập nhật app</h2><p style="font-size:14px">Máy khác đang dùng bản mới hơn. Để tránh ghi đè dữ liệu, máy này tạm ngừng đồng bộ cho tới khi tải bản mới.</p><button id="oldgo" style="width:100%;padding:12px;font-size:15px">Tải lại bản mới</button></div>';
+    document.body.appendChild(d);
+    d.querySelector('#oldgo').onclick=function(){
+      var done=function(){location.reload()};
+      try{(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():Promise.resolve([])).then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0}).then(done,done)}catch(e){done()}
+    };
+  }
+  setInterval(function(){
+    try{
+      if(window.__qsOld)oldBlock();
+      var s=Q.st();
+      if(s.confNew){s.confNew=0;try{localStorage.setItem('ql_sync',JSON.stringify(s))}catch(e){}toast('Có '+Q.conf().length+' mục hai máy cùng sửa. Vào Cài đặt để xem và chọn lại')}
+    }catch(e){}
+  },3000);
+})();
+
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
