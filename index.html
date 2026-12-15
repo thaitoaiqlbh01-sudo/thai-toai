@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-319</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-320</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2289,7 +2289,7 @@ function bkPick(){
       st.since=o.seq;pt();return o;
     });
   }
-  var MYV=319,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=320,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2708,7 +2708,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-319</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-320</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -2754,10 +2754,11 @@ function bkPick(){
       var lk=r[0],o=r[1];
       if(!o.keys)throw new Error('Apps Script chưa là bản có đồng bộ ảnh, hãy dán mã mới và triển khai lại');
       var rs={},ls={};o.keys.forEach(function(k){rs[k]=1});lk.forEach(function(k){ls[k]=1});
+      st.lost=Object.keys(st.iu).filter(function(k){return !rs[k]&&!ls[k]&&!st.idel[k]}).slice(0,500);
       var gone=lk.filter(function(k){return st.iu[k]&&!rs[k]&&!st.idel[k]});
       /* an toàn: nếu Drive bỗng thiếu nhiều ảnh (thư mục bị xoá/lỗi), KHÔNG xoá ảnh trên máy mà gửi lại lên Drive */
       if(gone.length&&(o.keys.length===0||(gone.length>3&&gone.length>=lk.length*0.25))){gone.forEach(function(k){delete st.iu[k]});gone=[]}
-      var upl=lk.filter(function(k){return !rs[k]&&!st.iu[k]&&!st.idel[k]});
+      var upl=lk.filter(function(k){return !rs[k]&&!st.iu[k]&&!st.idel[k]&&!(window.__upl&&window.__upl[k])});
       var dlk=st.iauto?o.keys.filter(function(k){return !ls[k]&&!st.idel[k]}):[];
       more=upl.length>IMAX||dlk.length>IMAX;
       return seqRun(gone,function(k){delete st.iu[k];rm++;return rawDel(k)})
@@ -8131,7 +8132,7 @@ migrate();save();render();
       var b=document.querySelector('.tabs .wtab');if(!b)return;
       if(window.__idCheck)window.__idCheck();
       if(b.dataset.base===undefined){var m=/\((\d+)\)\s*$/.exec(b.textContent.trim());b.dataset.base=m?m[1]:'0'}
-      var ex=+b.dataset.base,n=ex+infoN();
+      var ex=+b.dataset.base,n=ex+infoN()+((window.__lostImgs&&window.__lostImgs().length)||0);
       if(b.dataset.ic===String(n))return;
       b.dataset.ic=String(n);
       var lb=n?'Cảnh báo ('+n+')':'Cảnh báo',sp=b.querySelector('.tl');
@@ -12263,7 +12264,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=319;
+  var MYV=320;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -12553,6 +12554,85 @@ migrate();save();render();
     var t=e.target;if(!isT(t))return;
     up(t);try{t.dispatchEvent(new Event('input',{bubbles:true}))}catch(x){}
   },true)});
+})();
+(function(){
+  var Q=window.__qs;if(!Q||!Q.st)return;
+  var T={},box=null,hideT=0,retryT=0;window.__upl=window.__upl||{};
+  function isImg(k,v){return typeof k==='string'&&typeof v==='string'&&v.indexOf('data:')===0&&k.indexOf(':')>0}
+  function panel(){
+    if(box&&document.body.contains(box))return box;
+    box=document.createElement('div');box.id='upx';
+    box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:84px;width:min(92vw,360px);background:#111827;color:#fff;border-radius:14px;padding:10px 12px;font-size:13px;z-index:200000;box-shadow:0 4px 18px rgba(0,0,0,.35);display:none';
+    document.body.appendChild(box);return box;
+  }
+  function draw(){
+    var ks=Object.keys(T);if(!ks.length){if(box)box.style.display='none';return}
+    var run=0,err=0,ok=0,ps=0;
+    ks.forEach(function(k){var t=T[k];if(t.err)err++;else if(t.ok)ok++;else{run++;ps+=t.p||0}});
+    var b=panel(),tot=ks.length,p=Math.round((ok*100+ps+err*0)/tot);
+    var col=err?'#ef4444':(run?'#34d399':'#34d399');
+    var msg=run?'Đang tải ảnh lên Drive… '+(ok)+'/'+tot+' ảnh':(err?err+' ảnh chưa tải lên được, đang tự thử lại (bấm để thử ngay)':'Đã tải '+ok+' ảnh lên Drive ✓');
+    b.innerHTML='<div>'+msg+'</div><div style="height:6px;border-radius:3px;background:#374151;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+(err&&!run?100:p)+'%;background:'+col+';transition:width .2s"></div></div>';
+    b.style.display='block';b.style.pointerEvents=err?'auto':'none';b.onclick=err?retryAll:null;
+    clearTimeout(hideT);
+    if(!run&&!err)hideT=setTimeout(function(){T={};draw()},3500);
+  }
+  function start(k,v){
+    var t=T[k]={p:2,v:v};window.__upl[k]=1;draw();
+    window.__imgUp(k,v,function(p){if(T[k]===t&&p-(t.lp||0)>=4){t.lp=p;t.p=p;draw()}}).then(function(){
+      delete window.__upl[k];if(T[k]===t){t.ok=1;t.p=100;t.v=null;draw()}
+    },function(){delete window.__upl[k];if(T[k]===t){t.err=1;draw();schedRetry()}});
+  }
+  function retryAll(){
+    Object.keys(T).forEach(function(k){var t=T[k];if(t&&t.err&&t.v&&!window.__upl[k]){var v=t.v;delete T[k];start(k,v)}});
+  }
+  function schedRetry(){clearTimeout(retryT);retryT=setTimeout(function(){if(navigator.onLine)retryAll();else schedRetry()},30000)}
+  var oPut=idbPut;
+  idbPut=window.idbPut=function(k,v){
+    var r=oPut.apply(this,arguments);
+    try{if(isImg(k,v)&&window.__imgUp&&Q.st().url&&!Q.st().iu[k]&&!window.__upl[k]&&!(T[k]&&!T[k].err))start(k,v)}catch(e){}
+    return r;
+  };
+})();
+(function(){
+  var KIND={inv:'Ảnh đơn hàng',wip:'Ảnh đơn đang soạn',rc:'Ảnh phiếu thu',dl:'Ảnh giao hàng',lot:'Ảnh nhập hàng',tk:'Ảnh phiếu',kp:'Ảnh phiếu',nt:'Ảnh ghi chú',id:'Ảnh căn cước'};
+  function lostList(){
+    var Q=window.__qs;if(!Q||!Q.st)return [];
+    var L=(Q.st().lost||[]);if(!L.length)return [];
+    var js;try{js=JSON.stringify(db)}catch(e){return []}
+    var out=[];
+    L.forEach(function(k){
+      var p=k.split(':');if(!KIND[p[0]]||p[0]==='id')return;
+      var im=p.slice(2).join(':');if(!im||js.indexOf('"'+im+'"')<0)return;
+      out.push({k:k,kind:KIND[p[0]],id:p[1]});
+    });
+    return out;
+  }
+  window.__lostImgs=lostList;
+  function ref(x){
+    var t=(db.t||[]).filter(function(o){return o.id===x.id||('#'+o.id)===x.id||o.id==='#'+x.id})[0];
+    if(t)return (t.code||'')+(t.cid&&cust(t.cid)?' · '+cust(t.cid).name:'');
+    var w=(db.lots||[]).filter(function(o){return o.id===x.id})[0];if(w)return 'Lô nhập '+(w.d||'');
+    return '';
+  }
+  var oW=window.warnList;
+  window.warnList=function(){
+    oW.apply(this,arguments);
+    try{
+      var l=document.getElementById('l');if(!l)return;var bar=l.querySelector('.wrow');if(!bar)return;
+      var a=lostList(),b=document.createElement('button');
+      b.type='button';b.id='lsb';b.textContent='Ảnh đã mất'+(a.length?' ('+a.length+')':'');b.setAttribute('onclick',"warnSub='lost';render()");
+      bar.appendChild(b);
+      if(window.warnSub==='lost'){
+        [].forEach.call(bar.children,function(x){x.classList.remove('p')});b.className='p';
+        while(bar.nextSibling)l.removeChild(bar.nextSibling);
+        l.insertAdjacentHTML('beforeend','<div class="mut" style="margin-bottom:6px">Ảnh đính kèm từng được tải lên Drive nhưng nay không còn trên Drive và cũng không còn trên máy này. Cần chụp lại hoặc khôi phục từ Thùng rác Drive:</div>'+
+          (a.length?'<div style="font-weight:700;margin-bottom:6px">'+a.length+' ảnh đã mất</div>'+a.slice(0,200).map(function(x){return '<div class="card" style="padding:10px;margin-bottom:8px"><b>'+esc(x.kind)+'</b><div class="mut">'+esc(ref(x)||('Mã '+x.id))+'</div></div>'}).join(''):'<div class="card mut" style="padding:14px;text-align:center">Không có ảnh nào bị mất 🎉</div>'));
+      }
+    }catch(e){}
+  };
+  var lastN=-1;
+  setInterval(function(){try{var n=lostList().length;if(lastN>=0&&n>lastN)toast('Có '+(n-lastN)+' ảnh đính kèm bị mất trên Drive — xem Cảnh báo → Ảnh đã mất');lastN=n;if(window.__icFix)window.__icFix()}catch(e){}},20000);
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
