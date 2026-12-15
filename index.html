@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-306</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-309</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2289,7 +2289,7 @@ function bkPick(){
       st.since=o.seq;pt();return o;
     });
   }
-  var MYV=306,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=309,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2708,7 +2708,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-306</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-309</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -2747,7 +2747,7 @@ function bkPick(){
     ibusy=true;st.idirty=0;
     var up=0,dl=0,rm=0,more=false;
     return Promise.resolve().then(function(){
-      if(st.iclear)return ipost({a:'clear'}).then(function(){st.iclear=0;st.iu={};st.idel={}});
+      if(st.iclear){st.iclear=0;st.iu={};st.idel={}}/* không bao giờ gửi lệnh xoá sạch ảnh lên Drive */
     }).then(function(){
       return seqRun(Object.keys(st.idel),function(k){return ipost({a:'del',k:k}).then(function(){delete st.idel[k];delete st.iu[k]})});
     }).then(function(){return Promise.all([localKeys(),ipost({a:'list'})])}).then(function(r){
@@ -2756,7 +2756,7 @@ function bkPick(){
       var rs={},ls={};o.keys.forEach(function(k){rs[k]=1});lk.forEach(function(k){ls[k]=1});
       var gone=lk.filter(function(k){return st.iu[k]&&!rs[k]&&!st.idel[k]});
       /* an toàn: nếu Drive bỗng thiếu nhiều ảnh (thư mục bị xoá/lỗi), KHÔNG xoá ảnh trên máy mà gửi lại lên Drive */
-      if(gone.length>3&&gone.length>=lk.length*0.25){gone.forEach(function(k){delete st.iu[k]});gone=[]}
+      if(gone.length&&(o.keys.length===0||(gone.length>3&&gone.length>=lk.length*0.25))){gone.forEach(function(k){delete st.iu[k]});gone=[]}
       var upl=lk.filter(function(k){return !rs[k]&&!st.iu[k]&&!st.idel[k]});
       var dlk=st.iauto?o.keys.filter(function(k){return !ls[k]&&!st.idel[k]}):[];
       more=upl.length>IMAX||dlk.length>IMAX;
@@ -3939,13 +3939,13 @@ function idPick(ci,i,cam){
 var idOpen={};function idReveal(v){if(cur){idOpen[cur]=v;render()}}
 function idBox(c){
   var a=c.idc||[];if(!a.length)return '';
-  if(!idOpen[c.id])return '<div style="margin-top:8px"><button type="button" style="width:100%" onclick="idReveal(true)">Xem ảnh căn cước ('+a.reduce(function(n,x){return n+(x.f?1:0)+(x.b?1:0)},0)+' ảnh)</button></div>';
+  if(!idOpen[c.id])return '<div style="margin-top:8px"><button type="button" id="idcnt" data-cid="'+c.id+'" style="width:100%" onclick="idReveal(true)">Xem ảnh căn cước ('+a.reduce(function(n,x){return n+(x.f?1:0)+(x.b?1:0)},0)+' ảnh)</button></div>';
   return '<div class="mut" style="margin-top:8px">Căn cước công dân'+(a.length>1?' ('+a.length+')':'')+'</div>'+a.map(function(x,k){
     return '<div style="display:flex;gap:8px;margin:4px 0">'+SIDES.map(function(s,i){return x[s]?'<div style="flex:1;min-width:0"><div class="mut" style="font-size:12px">'+(a.length>1?'CCCD '+(k+1)+' · ':'')+(i?'Mặt sau':'Mặt trước')+'</div><div onclick="idBigD('+k+','+i+')" style="min-height:70px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center"><img id="idi_'+k+'_'+s+'" style="max-width:100%;max-height:120px"></div></div>':''}).join('')+'</div>';
   }).join('')+'<button type="button" style="width:100%;margin-top:4px" onclick="idReveal(false)">Ẩn ảnh căn cước</button>';
 }
 function idBigD(k,i){var el=$('idi_'+k+'_'+SIDES[i]);if(el&&el.getAttribute('src'))bigImg(el.src,'CCCD '+(k+1)+(i?' - mặt sau':' - mặt trước'))}
-function idLoad(cid){var c=cust(cid);if(!c||!idOpen[cid])return;(c.idc||[]).forEach(function(x,k){SIDES.forEach(function(s){if(x[s])idbGet(idKey(cid,x.n,s)).then(function(v){var el=$('idi_'+k+'_'+s);if(el&&v)el.src=v})})})}
+function idLoad(cid){var c=cust(cid);if(!c||!idOpen[cid])return;(c.idc||[]).forEach(function(x,k){SIDES.forEach(function(s){if(x[s])idbGet(idKey(cid,x.n,s)).then(function(v){var el=$('idi_'+k+'_'+s);if(el&&v)el.src=v;else if(el&&el.parentNode&&!v)el.parentNode.innerHTML='<span class="mut" style="font-size:12px;padding:6px;text-align:center">Ảnh đã mất hoặc chưa tải về được, hãy chụp lại</span>'})})})}
 function renderPh(){
   var e=$('phw');if(!e)return;
   e.innerHTML='<div style="display:flex;justify-content:center;margin-bottom:10px"><div onclick="phMenu()" style="position:relative;cursor:pointer"><div class="av" style="width:84px;height:84px;font-size:38px">'+(phTmp?'<img src="'+phTmp+'">':'+')+'</div>'+(phTmp?'<div style="position:absolute;right:-2px;bottom:-2px;width:26px;height:26px;border-radius:50%;background:var(--pri);color:var(--prit);display:flex;align-items:center;justify-content:center;font-size:13px;border:2px solid var(--card)">✎</div>':'')+'</div></div>';
@@ -12201,7 +12201,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=306;
+  var MYV=309;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -12416,6 +12416,24 @@ migrate();save();render();
   var st=document.createElement('style');
   st.textContent='body:has(.ov) .tabw,body:has(.ov) .tabw *{z-index:1!important}body:has(.ov) .tabw{position:static!important}';
   document.head.appendChild(st);
+})();
+(function(){
+  var done={};
+  setInterval(function(){
+    try{
+      var b=document.getElementById('idcnt');if(!b)return;
+      var cid=b.getAttribute('data-cid'),c=cust(cid);if(!c||done[cid+b.textContent])return;
+      done[cid+b.textContent]=1;
+      var ks=[];(c.idc||[]).forEach(function(x){SIDES.forEach(function(s){if(x[s])ks.push(idKey(cid,x.n,s))})});
+      if(!ks.length)return;
+      Promise.all(ks.map(function(k){return idbGet(k).then(function(v){return !!v},function(){return true})})).then(function(r){
+        var ok=r.filter(function(x){return x}).length,bb=document.getElementById('idcnt');
+        if(!bb||bb.getAttribute('data-cid')!==cid)return;
+        if(ok===0)bb.textContent='Ảnh căn cước đã mất, cần chụp lại ('+ks.length+' ảnh)';
+        else if(ok<ks.length)bb.textContent='Xem ảnh căn cước ('+ok+'/'+ks.length+' ảnh còn)';
+      });
+    }catch(e){}
+  },1500);
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
