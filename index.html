@@ -1667,7 +1667,7 @@ function dlImgBox(eid,imgs,title,s){s=s||60;var h=(imgs||[]).map(function(k){ret
   return '<div style="margin:6px 0">'+(title?'<div class="mut" style="font-size:13px;margin-bottom:4px">'+title+'</div>':'')+h+(canEdit()?'<div onclick="dlImgAdd(\''+eid+'\')" style="width:'+s+'px;height:'+s+'px;border:1px dashed var(--bd);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:'+Math.round(s/2)+'px;color:var(--mut);cursor:pointer;vertical-align:top;margin:0 6px 6px 0;background:var(--bg)">+</div>':'')+'</div>'}
 function dlImgLoad(root){(root||document).querySelectorAll('.dlt').forEach(function(el){lazyThumb(el,'dl:'+el.dataset.e+':'+el.dataset.k)})}
 function dlImgMenu(el){var im=el.querySelector('img'),e=el.dataset.e,k=el.dataset.k;popPick([['view','Xem ảnh']].concat(canEdit()?[['del','Xoá ảnh']]:[]),null,function(a){if(a==='view'){if(im)bigImg(im.src,'Ảnh đính kèm')}else askDel('Xoá ảnh này?',function(){var x=(db.dl||[]).filter(function(z){return z.id===e})[0];if(!x)return;x.imgs=(x.imgs||[]).filter(function(z){return z!==k});idbDel('dl:'+e+':'+k);save();dlRefresh()})})}
-function dlImgAdd(eid){popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(a==='cam')inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;imgRead(f,1200,0.8,function(v){var x=(db.dl||[]).filter(function(z){return z.id===eid})[0];if(!x)return;var k=uid();x.imgs=(x.imgs||[]).concat([k]);idbPut('dl:'+eid+':'+k,v).then(function(){save();dlRefresh()})})};inp.click()})}
+function dlImgAdd(eid){popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(a==='cam')inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;imgRead(f,800,0.55,function(v){var x=(db.dl||[]).filter(function(z){return z.id===eid})[0];if(!x)return;var k=uid();x.imgs=(x.imgs||[]).concat([k]);idbPut('dl:'+eid+':'+k,v).then(function(){save();dlRefresh()})})};inp.click()})}
 function dlImgDrop(list){(list||[]).forEach(function(x){(x.imgs||[]).forEach(function(k){idbDel('dl:'+x.id+':'+k)})})}
 function dlAdd(){
   if(!canEdit())return;
@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-322</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-323</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2289,7 +2289,7 @@ function bkPick(){
       st.since=o.seq;pt();return o;
     });
   }
-  var MYV=322,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=323,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2708,7 +2708,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-322</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-323</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -12264,7 +12264,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=322;
+  var MYV=323;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -12675,6 +12675,98 @@ migrate();save();render();
         else el.innerHTML='<span class="red" style="font-size:12px;font-weight:600;padding:8px">Ảnh đã mất, hãy chụp lại</span>';
       },function(){});
     })});
+  };
+})();
+(function(){
+  var oIB=idBox;
+  function galItems(cid){
+    var c=cust(cid);if(!c)return [];
+    var out=[],cc=(c.idc||[]);
+    cc.forEach(function(x,k){['f','b'].forEach(function(s,i){if(x[s])out.push({g:0,ts:0,src:'Căn cước'+(cc.length>1?' '+(k+1):'')+' · '+(i?'mặt sau':'mặt trước'),key:idKey(cid,x.n,s),del:function(){x[s]=0}})})});
+    var rest=[];
+    function arr(o,f,k){return (o[f]||[]).filter(function(z){return z!==k})}
+    (db.t||[]).forEach(function(t){
+      if(t.cid!==cid)return;
+      (t.imgs||[]).forEach(function(k){rest.push({ts:t.ts||0,src:'Đơn '+(t.code||'')+(t.type==='pay'?' (thanh toán)':''),key:'inv:'+t.id+':'+k,del:function(){t.imgs=arr(t,'imgs',k)}})});
+      (t.takes||[]).forEach(function(tk){(tk.imgs||[]).forEach(function(k){rest.push({ts:tk.ts||t.ts||0,src:'Lấy hàng · đơn '+(t.code||''),key:'tk:'+tk.id+':'+k,del:function(){tk.imgs=arr(tk,'imgs',k)}})})});
+      (t.wd||[]).forEach(function(w){(w.imgs||[]).forEach(function(k){rest.push({ts:w.ts||0,src:'Rút tiền gửi',key:'inv:'+w.id+':'+k,del:function(){w.imgs=arr(w,'imgs',k)}})})});
+    });
+    (db.rcp||[]).forEach(function(r){
+      if(r.cid!==cid)return;
+      (r.imgs||[]).forEach(function(k){rest.push({ts:r.ts||0,src:'Thu tiền'+(r.note?' · '+r.note:''),key:'rc:'+r.id+':'+k,del:function(){r.imgs=arr(r,'imgs',k)}})});
+    });
+    (c.gal||[]).forEach(function(g){rest.push({ts:g.ts||0,src:'Ảnh riêng'+(g.note?' · '+g.note:''),key:'cg:'+cid+':'+g.k,del:function(){c.gal=(c.gal||[]).filter(function(z){return z.k!==g.k})}})});
+    rest.sort(function(a,b){return b.ts-a.ts});
+    return out.concat(rest);
+  }
+  window.galCount=function(cid){try{return galItems(cid).length}catch(e){return 0}};
+  function dt(ts){if(!ts)return '';var d=new Date(ts);return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear()}
+  window.galOpen=function(cid){
+    var c=cust(cid);if(!c)return;
+    var old=document.getElementById('galov');if(old)old.remove();
+    var o=document.createElement('div');o.className='ov';o.id='galov';o.style.zIndex=45;
+    o.innerHTML='<div class="box" style="max-width:640px"><h1>Ảnh · '+esc(c.name)+'</h1><div class="mut" style="margin:-4px 0 8px">Gồm mọi ảnh liên quan tới khách này. Xoá ở đây thì ảnh cũng mất ở chỗ gốc.</div><div id="galg"></div><div class="btns"><button id="galx">Đóng</button><button class="p" id="galadd">+ Thêm ảnh</button></div></div>';
+    document.body.appendChild(o);
+    o.querySelector('#galx').onclick=function(){o.remove()};
+    o.querySelector('#galadd').onclick=function(){galAdd(cid)};
+    galDraw(cid);
+  };
+  function galDraw(cid){
+    var g=document.getElementById('galg');if(!g)return;
+    var it=galItems(cid);
+    if(!it.length){g.innerHTML='<div class="card mut" style="padding:16px;text-align:center">Chưa có ảnh nào</div>';return}
+    g.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+it.map(function(x,i){
+      return '<div style="border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg);position:relative"><div id="gi'+i+'" style="height:110px;display:flex;align-items:center;justify-content:center;cursor:pointer"><span class="mut" style="font-size:12px">Đang tải…</span></div>'+
+        '<button type="button" data-d="'+i+'" style="position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;color:var(--red);font-size:16px;line-height:1">×</button>'+
+        '<div style="padding:4px 6px;font-size:12px"><div style="font-weight:600">'+esc(x.src)+'</div><div class="mut">'+esc(dt(x.ts))+'</div></div></div>';
+    }).join('')+'</div>';
+    g.onclick=function(e){
+      var b=e.target.closest('button[data-d]');if(!b)return;
+      var x=it[+b.dataset.d];if(!x)return;
+      if(!canDel())return;
+      askDel('Xoá ảnh này ('+x.src+')? Ảnh cũng sẽ mất ở chỗ gốc.',function(){
+        try{x.del()}catch(er){}
+        idbDel(x.key);save();toast('Đã xoá ảnh');galDraw(cid);try{render()}catch(er){}
+      });
+    };
+    var q=it.map(function(x,i){return i}),run=0;
+    function next(){
+      while(run<4&&q.length){
+        (function(i){
+          run++;var x=it[i];
+          Promise.resolve(idbGet(x.key)).then(function(v){return v},function(){return null}).then(function(v){
+            run--;var el=document.getElementById('gi'+i);
+            if(el){
+              if(v){el.innerHTML='<img src="'+v+'" style="width:100%;height:110px;object-fit:cover">';el.onclick=function(){bigImg(v,x.src)}}
+              else el.innerHTML='<span class="red" style="font-size:12px;font-weight:600;padding:6px;text-align:center">Ảnh đã mất, hãy chụp lại</span>';
+            }
+            next();
+          });
+        })(q.shift());
+      }
+    }
+    next();
+  }
+  function galAdd(cid){
+    if(!canEdit())return;
+    popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){
+      var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+      if(a==='cam')inp.setAttribute('capture','environment');else inp.multiple=true;
+      inp.style.display='none';document.body.appendChild(inp);
+      inp.onchange=function(){
+        var fs=[].slice.call(inp.files||[]);inp.remove();
+        fs.forEach(function(f){imgRead(f,800,0.55,function(v){
+          var c=cust(cid);if(!c)return;var k=uid();
+          c.gal=(c.gal||[]).concat([{k:k,ts:Date.now()}]);
+          idbPut('cg:'+cid+':'+k,v);save();galDraw(cid);
+        })});
+      };
+      inp.click();
+    });
+  }
+  idBox=window.idBox=function(c){
+    var h=oIB(c),n=window.galCount(c.id);
+    return h+'<div style="margin-top:8px"><button type="button" style="width:100%" onclick="galOpen(\''+c.id+'\')">Bộ sưu tập ảnh ('+n+')</button></div>';
   };
 })();
 </script>
