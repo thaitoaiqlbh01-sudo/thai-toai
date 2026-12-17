@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-348</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-349</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2289,7 +2289,7 @@ function bkPick(){
       st.since=o.seq;pt();return o;
     });
   }
-  var MYV=348,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=349,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2708,7 +2708,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-348</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-349</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
@@ -12265,7 +12265,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=348;
+  var MYV=349;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -13257,6 +13257,7 @@ migrate();save();render();
     if(b)b.onclick=add;
     if(i)i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}};
   }
+  window.sfPhDraw=draw;
   function add(){
     var c=curC();if(!c){toast('Chọn khách trước');return}
     if(typeof canEdit==='function'&&!canEdit()){toast('Bạn không có quyền sửa khách');return}
@@ -13339,7 +13340,7 @@ migrate();save();render();
     var e=o.querySelector('#sfce');if(e)e.onclick=function(){o.remove();window.cdEdit(id)};
     o.querySelector('#sfca').onclick=function(){
       if(typeof canEdit==='function'&&!canEdit()){toast('Tài khoản này không được sửa khách hàng');return}
-      o.remove();custForm(c);
+      o.remove();window.sfCccdAdd(id);
     };
     a.forEach(function(x,k){['f','b'].forEach(function(s,i){
       if(!x[s])return;
@@ -13349,6 +13350,57 @@ migrate();save();render();
         else{var pp=el.parentNode;if(pp)pp.innerHTML='<div class="mut" style="font-size:12px;margin-bottom:3px">'+(i?'Mặt sau':'Mặt trước')+'</div><div class="red" style="font-size:12.5px;font-weight:600;padding:18px 6px;text-align:center;border:1px dashed var(--bd);border-radius:8px">Ảnh đã mất, hãy chụp lại</div>'}
       })}catch(er){}
     })});
+  };
+})();
+
+
+/* ===== Popup thêm căn cước gọn: 3 dòng chữ + 1 dòng ảnh ===== */
+(function(){
+  window.sfCccdAdd=function(id){
+    var c=cust(id);if(!c)return;
+    var img={f:'',b:''};
+    var tile=function(s,l){return '<div style="flex:1;min-width:0;text-align:center"><div id="sfat_'+s+'" style="height:64px;border:1px dashed var(--bd);border-radius:10px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;color:var(--mut);font-size:26px">+</div><div class="mut" style="font-size:12px;margin-top:2px">'+l+'</div></div>'};
+    var o=document.createElement('div');o.className='ov';o.style.zIndex=70;
+    o.innerHTML='<div class="box"><h1 style="margin-top:0">Thêm căn cước · '+esc(c.name||'')+'</h1>'+
+      '<label style="font-size:13px;margin:4px 0 2px;display:block">Số CCCD</label><input id="sfan" type="text" inputmode="numeric" placeholder="12 số" autocomplete="off">'+
+      '<label style="font-size:13px;margin:8px 0 2px;display:block">Họ và tên</label><input id="sfam" type="text" placeholder="Họ và tên" autocomplete="off" style="text-transform:uppercase">'+
+      '<label style="font-size:13px;margin:8px 0 2px;display:block">Nơi đăng ký (thường trú)</label><input id="sfad" type="text" placeholder="Nơi đăng ký thường trú" autocomplete="off" style="text-transform:uppercase">'+
+      '<label style="font-size:13px;margin:8px 0 4px;display:block">Ảnh (không bắt buộc)</label><div style="display:flex;gap:8px">'+tile('f','Mặt trước')+tile('b','Mặt sau')+'</div>'+
+      '<div class="btns" style="margin-top:12px"><button id="sfax">Huỷ</button><button class="p" id="sfas">Lưu</button></div></div>';
+    document.body.appendChild(o);
+    var q=function(i){return o.querySelector('#'+i)};
+    q('sfan').oninput=function(){var v=this.value.replace(/\D/g,'').slice(0,12);if(v!==this.value)this.value=v};
+    q('sfax').onclick=function(){o.remove()};
+    ['f','b'].forEach(function(sd){
+      q('sfat_'+sd).onclick=function(){
+        var run=function(cam){
+          var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(cam)inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);
+          inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(f)imgRead(f,800,0.55,function(v){img[sd]=v;q('sfat_'+sd).innerHTML='<img src="'+v+'" style="max-width:100%;max-height:100%">'})};
+          inp.click();
+        };
+        popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']].concat(img[sd]?[['del','Xoá ảnh']]:[]),null,function(k){
+          if(k==='del'){img[sd]='';q('sfat_'+sd).innerHTML='+'}else run(k==='cam');
+        });
+      };
+    });
+    q('sfas').onclick=function(){
+      if(typeof canEdit==='function'&&!canEdit()){toast('Tài khoản này không được sửa khách hàng');return}
+      var no=q('sfan').value.trim(),nm=q('sfam').value.trim().toUpperCase(),ad=q('sfad').value.trim().toUpperCase();
+      if(!no&&!nm&&!ad&&!img.f&&!img.b){toast('Chưa nhập gì');return}
+      if(no&&no.length!==12){toast('Số CCCD phải đủ 12 số');return}
+      if(no&&(c.idc||[]).some(function(x){return x.no===no})){toast('Số CCCD này đã có ở khách này rồi');return}
+      var dup=no?(db.c||[]).filter(function(z){return z.id!==c.id&&(z.idc||[]).some(function(x){return x.no===no})})[0]:null;
+      var go=function(){
+        var oc={name:c.name,phone:c.phone,phone2:c.phone2,group:c.group,note:c.note,rel:JSON.stringify(c.rel||[]),photo:c.photo};
+        var card={n:uid(),no:no,nm:nm,ad:ad,f:img.f?1:0,b:img.b?1:0};
+        ['f','b'].forEach(function(sd){if(img[sd])idbPut(idKey(c.id,card.n,sd),img[sd])});
+        c.idc=(c.idc||[]).concat([card]);
+        try{logCust(c,oc,true)}catch(e){save()}
+        o.remove();toast('Đã thêm căn cước');
+        try{if(typeof sfPhDraw==='function')sfPhDraw()}catch(e){}
+      };
+      if(dup){ask('Số CCCD này đang có ở khách "'+(dup.name||'')+'" ('+(dup.code||'')+'). Vẫn thêm cho khách này?',go,'Vẫn thêm');var ov=document.querySelectorAll('.ov');ov[ov.length-1].style.zIndex=80}else go();
+    };
   };
 })();
 
