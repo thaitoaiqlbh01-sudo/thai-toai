@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-362</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-363</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2280,16 +2280,32 @@ function bkPick(){
     return d;
   }
   function status(t,bad){st.msg=t;st.bad=!!bad;pt();var e=document.getElementById('syncst');if(e){e.textContent=t;e.style.color=bad?'var(--red,#c0392b)':''}}
-  function post(q){
-    q.key=st.key;q.dev=st.dev;q.epoch=st.epoch||'';q.since=st.since;
-    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},90000);
-    return fetch(st.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(q),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(o){
+  /* Hai nơi đồng bộ: máy chủ ở tiệm (st.surl, nhanh) và Google (st.url, dự phòng). Mỗi nơi có con trỏ since/epoch riêng. */
+  function useEp(ep){
+    var cur=st.ep||'g';if(cur===ep)return;
+    st['c'+cur]={since:st.since,epoch:st.epoch};
+    var n=st['c'+ep]||{since:0,epoch:''};st.since=n.since||0;st.epoch=n.epoch||'';st.ep=ep;pt();
+  }
+  function pickEp(){return st.surl&&(st.sdown||0)<Date.now()?'s':'g'}
+  function post1(q,ep){
+    useEp(ep);
+    var o0=Object.assign({},q);o0.key=(ep==='s'&&st.skey)?st.skey:st.key;o0.dev=st.dev;o0.epoch=st.epoch||'';o0.since=st.since;
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},ep==='s'?8000:90000);
+    return fetch(ep==='s'?st.surl:st.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o0),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(o){
       if(!o||!o.ok)throw new Error((o&&o.err)||'Máy chủ không trả lời đúng');
       if(st.epoch!==o.epoch){st.epoch=o.epoch}
       st.since=o.seq;pt();return o;
+    },function(e){clearTimeout(tm);throw e});
+  }
+  function post(q){
+    var ep=pickEp();
+    if(ep==='g')return post1(q,'g');
+    return post1(q,'s').catch(function(e){
+      st.sdown=Date.now()+60000;st.sfail=(e&&e.message)||'lỗi';pt();
+      return post1(q,'g');
     });
   }
-  var MYV=362,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=363,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2680,12 +2696,13 @@ function bkPick(){
   function sync(manual){
     try{if(localStorage.getItem('ql_off')==='1'){status('Chế độ ngoại tuyến: không đồng bộ',0);return Promise.resolve()}}catch(e){}
     if(!st.url||!st.key){if(manual)status('Chưa nhập địa chỉ và mật khẩu đồng bộ',1);return Promise.resolve()}
+    if(manual)st.sdown=0;
     if(busy){again=true;return Promise.resolve()}
     if(!navigator.onLine&&!manual){status('Đang offline, sẽ đồng bộ khi có mạng',0);return Promise.resolve()}
     busy=true;status('Đang đồng bộ…',0);
     return epochStep().then(firstStep).then(pushAll).then(function(n){
       st.lastOk=Date.now();delete st.rebase;
-      status('Đã đồng bộ lúc '+new Date(st.lastOk).toLocaleTimeString('vi-VN')+(n?' · đã gửi '+n+' thay đổi':'')+(st.big?' · '+st.big+' bản ghi quá lớn không đồng bộ':''),0);
+      status('Đã đồng bộ lúc '+new Date(st.lastOk).toLocaleTimeString('vi-VN')+(st.surl?(st.ep==='s'?' · qua máy chủ tiệm':' · qua Google'):'')+(n?' · đã gửi '+n+' thay đổi':'')+(st.big?' · '+st.big+' bản ghi quá lớn không đồng bộ':''),0);
     }).catch(function(e){
       var m=(e&&e.message)||'';
       status('Chưa đồng bộ được: '+(/Failed to fetch|NetworkError|Load failed|abort/i.test(m)||!m?'không kết nối được (mất mạng, sai địa chỉ, hoặc đang mở bản trên web Claude — bản đó bị chặn, hãy dùng file ngoại tuyến)':m),1);
@@ -2724,20 +2741,31 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-362</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-363</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
+      '<label>Địa chỉ máy chủ ở tiệm (tuỳ chọn, bắt đầu bằng https://)</label><input id="sysrv" autocomplete="off" placeholder="Để trống nếu chỉ dùng Google">'+
+      '<label>Mật khẩu máy chủ tiệm (để trống nếu giống mật khẩu Google)</label><input id="sysk" type="password" autocomplete="off">'+
       '<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="p" style="flex:1" id="sysave">Lưu &amp; đồng bộ</button><button type="button" style="flex:1" id="sygo">Đồng bộ ngay</button></div>'+
-      '<div id="syncst" class="mut" style="font-size:13px;margin-top:6px"></div>'+'<div id="imgst" class="mut" style="font-size:13px;margin-top:4px"></div>'+'<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px"><input type="checkbox" id="imgauto" style="width:auto;margin:0"> Tự tải tất cả ảnh về máy này (tốn dung lượng)</label>'+
+      '<div id="syncst" class="mut" style="font-size:13px;margin-top:6px"></div>'+'<div id="imgst" class="mut" style="font-size:13px;margin-top:4px"></div>'+'<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px"><input type="checkbox" id="imgauto" style="width:auto;margin:0"> Tự tải tất cả ảnh về máy này (tốn dung lượng)</label>'+'<label style="display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px"><input type="checkbox" id="imgg" style="width:auto;margin:0"> Ảnh mới: lưu thêm lên Google Drive (khi có máy chủ tiệm; mặc định chỉ ở máy chủ)</label>'+
       '<button type="button" style="width:100%;margin-top:8px" id="syoff">⬇ Tải app bản ngoại tuyến</button>';
     var a=b.querySelector('#bkbox')||b.querySelector('#pcmode')||h;a.insertAdjacentElement('afterend',d);
-    d.querySelector('#syurl').value=st.url||'';d.querySelector('#sykey').value=st.key||'';
-    var s0=st.msg||(st.url?'':'Chưa cấu hình');d.querySelector('#syncst').textContent=s0+(st.url?' · chờ gửi: '+pendingN():'');d.querySelector('#imgst').textContent=st.imsg||'';var ia=d.querySelector('#imgauto');ia.checked=!!st.iauto;ia.onchange=function(){st.iauto=ia.checked?1:0;st.idirty=1;pt()};
+    d.querySelector('#syurl').value=st.url||'';d.querySelector('#sykey').value=st.key||'';d.querySelector('#sysrv').value=st.surl||'';d.querySelector('#sysk').value=st.skey||'';
+    var s0=st.msg||(st.url?'':'Chưa cấu hình');d.querySelector('#syncst').textContent=s0+(st.url?' · chờ gửi: '+pendingN():'');d.querySelector('#imgst').textContent=st.imsg||'';var ia=d.querySelector('#imgauto');ia.checked=!!st.iauto;ia.onchange=function(){st.iauto=ia.checked?1:0;st.idirty=1;pt()};var ig=d.querySelector('#imgg');ig.checked=!!st.gnew;ig.onchange=function(){st.gnew=ig.checked?1:0;pt()};
     d.querySelector('#sysave').onclick=function(){
       var u=d.querySelector('#syurl').value.trim(),k=d.querySelector('#sykey').value;
       if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){status('Địa chỉ phải bắt đầu bằng https://script.google.com/',1);return}
       if(!k){status('Nhập mật khẩu đồng bộ',1);return}
-      if(u!==st.url){st.since=0;st.epoch='';st.base={};st.dts={};st.big=0;st.firstDone=0}
+      var sv=d.querySelector('#sysrv').value.trim(),sk=d.querySelector('#sysk').value;
+      if(sv&&!/^https:\/\/[^\s]+$/.test(sv)){status('Địa chỉ máy chủ tiệm phải bắt đầu bằng https://',1);return}
+      if(u!==st.url){st.since=0;st.epoch='';st.base={};st.dts={};st.big=0;st.firstDone=0;delete st.cg;delete st.cs;st.ep='g'}
+      if(sv!==(st.surl||'')){
+        /* đổi máy chủ tiệm: con trỏ của máy chủ làm lại từ đầu */
+        delete st.cs;if((st.ep||'g')==='s'){st.since=0;st.epoch=''}
+        if(!sv&&(st.ep||'g')==='s'){var g=st.cg||{since:0,epoch:''};st.since=g.since||0;st.epoch=g.epoch||'';st.ep='g'}
+        st.sdown=0;delete st.sfail;
+      }
+      st.surl=sv;st.skey=sk;
       st.url=u;st.key=k;pt();sync(true);
     };
     d.querySelector('#sygo').onclick=function(){sync(true).then(function(){return window.__qs.img(true)})};
@@ -2757,7 +2785,53 @@ function bkPick(){
   function seqRun(a,f){return a.reduce(function(p,x){return p.then(function(){return f(x)})},Promise.resolve())}
   function localKeys(){return idb().then(function(d){return new Promise(function(res){var out=[],r=d.transaction('i','readonly').objectStore('i').openKeyCursor();r.onsuccess=function(){var c=r.result;if(c){out.push(c.key);c.continue()}else res(out)};r.onerror=function(){res(out)}})})}
   function rawDel(k){return idb().then(function(d){return new Promise(function(res){var t=d.transaction('i','readwrite');t.objectStore('i').delete(k);t.oncomplete=res;t.onerror=res})})}
+  /* ===== Ảnh khi có máy chủ tiệm: ảnh lưu ở máy chủ; chỉ ảnh được chọn mới có thêm bản trên Google Drive ===== */
+  st.gwant=st.gwant||{};st.gdel=st.gdel||{};st.gset=st.gset||{};
+  var noG=false;
+  function srvUp(){return !!st.surl&&(st.sdown||0)<Date.now()}
+  function spost(img,ms){
+    var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},ms||60000);
+    return fetch(st.surl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:st.skey||st.key,dev:st.dev,img:img}),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(o){if(!o||!o.ok)throw new Error((o&&o.err)||'Máy chủ ảnh không trả lời đúng');return o},function(e){clearTimeout(tm);throw e});
+  }
+  function srvFail(e){st.sdown=Date.now()+60000;st.sfail=(e&&e.message)||'lỗi';pt()}
+  function imgSyncS(force){
+    if(!st.key||ibusy||!navigator.onLine)return Promise.resolve();
+    if(!force&&!st.idirty&&Date.now()-(st.ilast||0)<60000)return Promise.resolve();
+    ibusy=true;st.idirty=0;if(force)st.sdown=0;
+    var up=0,dl=0,gu=0,gd=0,more=false,sOk=false,dOk=false;
+    /* 1) gỡ ảnh khỏi Drive theo yêu cầu (chỉ Drive, máy chủ không bị xoá) */
+    return seqRun(Object.keys(st.gdel),function(k){return ipost({a:'del',k:k}).then(function(){delete st.gdel[k];delete st.gset[k];gd++})}).catch(function(){})
+    /* 2) danh sách ảnh trên Drive: để hiện biểu tượng đám mây */
+    .then(function(){return st.url?ipost({a:'list'}).then(function(o){var m={};(o.keys||[]).forEach(function(k){m[k]=1});st.gset=m;dOk=true}).catch(function(){}):0})
+    /* 3) ảnh với máy chủ: gửi ảnh chưa có lên máy chủ, tải ảnh về nếu bật tự tải */
+    .then(function(){
+      if(!srvUp())return;
+      return Promise.all([localKeys(),spost({a:'list'},20000)]).then(function(r){
+        sOk=true;var lk=r[0],sk=r[1].keys||[],ss={},ls={};sk.forEach(function(k){ss[k]=1});lk.forEach(function(k){ls[k]=1});
+        var upl=lk.filter(function(k){return !ss[k]&&!(window.__upl&&window.__upl[k])});
+        var dlk=st.iauto?sk.filter(function(k){return !ls[k]}):[];
+        more=upl.length>IMAX||dlk.length>IMAX;
+        return seqRun(upl.slice(0,IMAX),function(k){return idbGet(k).then(function(v){if(typeof v!=='string')return;return spost({a:'put',k:k,d:v}).then(function(){up++})})})
+          .then(function(){return seqRun(dlk.slice(0,IMAX),function(k){return spost({a:'get',k:k}).then(function(x){if(typeof x.d!=='string')return;noG=true;return idbPut(k,x.d).then(function(){noG=false;dl++},function(){noG=false})})})});
+      }).catch(function(e){srvFail(e)});
+    })
+    /* 4) ảnh được chọn lưu thêm lên Drive */
+    .then(function(){
+      if(!st.url||!dOk)return;
+      var ks=Object.keys(st.gwant);ks.forEach(function(k){if(st.gset[k])delete st.gwant[k]});
+      var todo=Object.keys(st.gwant).slice(0,IMAX);
+      return seqRun(todo,function(k){return idbGet(k).then(function(v){
+        if(typeof v!=='string'){delete st.gwant[k];return}
+        return ipost({a:'put',k:k,d:v}).then(function(){st.gset[k]=1;delete st.gwant[k];gu++})})});
+    }).then(function(){
+      st.ilast=Date.now();
+      istatus('Ảnh: máy chủ gửi '+up+', tải về '+dl+' · Drive thêm '+gu+(gd?', gỡ '+gd:'')+(srvUp()?'':' (máy chủ tiệm chưa nối được)')+' lúc '+new Date(st.ilast).toLocaleTimeString('vi-VN')+(more?' · còn tiếp':''));
+      if(dl){if(document.querySelector('.ov'))needRender=true;else{try{render()}catch(e){}}}
+      if(more||Object.keys(st.gwant).length||Object.keys(st.gdel).length)st.idirty=1;
+    }).catch(function(e){istatus('Ảnh chưa đồng bộ được: '+(((e&&e.message)||'').replace(/Failed to fetch|NetworkError|Load failed|abort/i,'không kết nối được')||'lỗi'));st.idirty=1}).then(function(){ibusy=false;pt()});
+  }
   function imgSync(force){
+    if(st.surl)return imgSyncS(force);
     if(!st.url||!st.key||ibusy||!navigator.onLine)return Promise.resolve();
     if(!force&&!st.idirty&&Date.now()-(st.ilast||0)<60000)return Promise.resolve();
     ibusy=true;st.idirty=0;
@@ -2789,18 +2863,27 @@ function bkPick(){
     }).catch(function(e){istatus('Ảnh chưa đồng bộ được: '+(((e&&e.message)||'').replace(/Failed to fetch|NetworkError|Load failed|abort/i,'không kết nối được')||'lỗi'));st.idirty=1}).then(function(){ibusy=false;pt()});
   }
   (function(){
-    var og=idbGet;idbGet=function(k){return og.apply(this,arguments).then(function(v){if(v||!st.url||!st.key||!navigator.onLine)return v;return ipost({a:'get',k:k}).then(function(x){if(typeof x.d!=='string')return v;st.iu[k]=1;return idbPut(k,x.d).then(function(){st.iu[k]=1;return x.d})}).catch(function(){return v})})};
+    var og=idbGet;idbGet=function(k){return og.apply(this,arguments).then(function(v){if(v||!st.key||!navigator.onLine)return v;
+      var save=function(x){if(typeof x.d!=='string')return null;st.iu[k]=1;noG=true;return idbPut(k,x.d).then(function(){noG=false;return x.d},function(){noG=false;return x.d})};
+      if(st.surl&&srvUp()){return spost({a:'get',k:k},30000).then(save).then(function(d){if(d)return d;return st.url?ipost({a:'get',k:k}).then(save):v}).catch(function(e){return st.url?ipost({a:'get',k:k}).then(save).catch(function(){return v}):v})}
+      if(!st.url)return v;
+      return ipost({a:'get',k:k}).then(function(x){if(typeof x.d!=='string')return v;st.iu[k]=1;return idbPut(k,x.d).then(function(){st.iu[k]=1;return x.d})}).catch(function(){return v})})};
     var op=idbPut,od=idbDel;
-    idbPut=function(k){delete st.idel[k];var r=op.apply(this,arguments);Promise.resolve(r).then(function(){st.idirty=1});return r};
-    idbDel=function(k){if(st.url){st.idel[k]=1;st.idirty=1;pt()}return od.apply(this,arguments)};
+    idbPut=function(k){delete st.idel[k];if(st.surl&&st.gnew&&!noG)st.gwant[k]=1;var r=op.apply(this,arguments);Promise.resolve(r).then(function(){st.idirty=1});return r};
+    idbDel=function(k){if(st.surl){/* có máy chủ tiệm: xoá chỉ gỡ bản trên Drive, máy chủ giữ ảnh */delete st.gwant[k];if(st.url){st.gdel[k]=1;st.idirty=1;pt()}}else if(st.url){st.idel[k]=1;st.idirty=1;pt()}return od.apply(this,arguments)};
   })();
   window.__ipost=ipost;
   window.__imgUp=function(k,v,prog){
+    if(st.surl){
+      if(!st.key||!navigator.onLine||!srvUp())return Promise.reject(new Error('offline'));
+      var p0=2,tm0=setInterval(function(){p0+=(92-p0)*0.12;if(prog)prog(Math.round(p0))},250);
+      return spost({a:'put',k:k,d:v},120000).then(function(){clearInterval(tm0);pt()},function(e){clearInterval(tm0);srvFail(e);throw e});
+    }
     if(!st.url||!st.key||!navigator.onLine)return Promise.reject(new Error('offline'));
     var p=2,tm=setInterval(function(){p+=(92-p)*0.12;if(prog)prog(Math.round(p))},250);
     return ipost({a:'put',k:k,d:v}).then(function(){clearInterval(tm);st.iu[k]=1;pt()},function(e){clearInterval(tm);throw e});
   };
-  window.__qs={devName:function(){return st.dname||devName()},setName:function(n){st.dname=String(n||'').trim().slice(0,30)||'';pt();sched()},conf:function(){return st.conf||[]},cfUse:cfUse,sched:sched,sync:sync,st:function(){return st},snap:snap,img:imgSync,imgWipe:function(){st.iclear=1;st.iu={};st.idel={};st.idirty=1;pt();sched()}};
+  window.__qs={onDrive:function(k){return !!(st.gset&&st.gset[k])},driveOn:function(k){st.gwant[k]=1;delete st.gdel[k];st.idirty=1;pt();return imgSync(true)},driveOff:function(k){delete st.gwant[k];st.gdel[k]=1;delete st.gset[k];st.idirty=1;pt();return imgSync(true)},devName:function(){return st.dname||devName()},setName:function(n){st.dname=String(n||'').trim().slice(0,30)||'';pt();sched()},conf:function(){return st.conf||[]},cfUse:cfUse,sched:sched,sync:sync,st:function(){return st},snap:snap,img:imgSync,imgWipe:function(){st.iclear=1;st.iu={};st.idel={};st.idirty=1;pt();sched()}};
 })();
 (function(){
   var KEEP=['users','sampleDone','custSeedDone','logInit','bfp','bfp2'];
@@ -12281,7 +12364,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=362;
+  var MYV=363;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -12730,7 +12813,7 @@ migrate();save();render();
     var c=cust(cid);if(!c)return;
     var old=document.getElementById('galov');if(old)old.remove();
     var o=document.createElement('div');o.className='ov';o.id='galov';o.style.zIndex=45;
-    o.innerHTML='<div class="box" style="max-width:640px"><h1>Ảnh · '+esc(c.name)+'</h1><div class="mut" style="margin:-4px 0 8px">Gồm mọi ảnh liên quan tới khách này. Xoá ở đây thì ảnh cũng mất ở chỗ gốc.</div><div id="galg"></div><div class="btns"><button id="galx">Đóng</button><button class="p" id="galadd">+ Thêm ảnh</button></div></div>';
+    o.innerHTML='<div class="box" style="max-width:640px"><h1>Ảnh · '+esc(c.name)+'</h1><div class="mut" style="margin:-4px 0 8px">Gồm mọi ảnh liên quan tới khách này. '+((window.__qs&&window.__qs.st().surl)?'Đám mây xanh: ảnh có thêm bản trên Google Drive (bấm để gỡ khỏi Drive, ảnh vẫn còn ở máy chủ). Đám mây xám: chỉ ở máy chủ (bấm để lưu thêm lên Drive).':'Xoá ở đây thì ảnh cũng mất ở chỗ gốc.')+'</div><div id="galg"></div><div class="btns"><button id="galx">Đóng</button><button class="p" id="galadd">+ Thêm ảnh</button></div></div>';
     document.body.appendChild(o);
     o.querySelector('#galx').onclick=function(){o.remove()};
     o.querySelector('#galadd').onclick=function(){galAdd(cid)};
@@ -12739,13 +12822,21 @@ migrate();save();render();
   function galDraw(cid){
     var g=document.getElementById('galg');if(!g)return;
     var it=galItems(cid);
+    var SV=!!(window.__qs&&window.__qs.st().surl),DV=function(k){return window.__qs&&window.__qs.onDrive(k)};
     if(!it.length){g.innerHTML='<div class="card mut" style="padding:16px;text-align:center">Chưa có ảnh nào</div>';return}
     g.innerHTML='<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">'+it.map(function(x,i){
       return '<div style="border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg);position:relative"><div id="gi'+i+'" style="height:110px;display:flex;align-items:center;justify-content:center;cursor:pointer"><span class="mut" style="font-size:12px">Đang tải…</span></div>'+
-        '<button type="button" data-d="'+i+'" style="position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;color:var(--red);font-size:16px;line-height:1">×</button>'+
+        (SV?'<button type="button" data-cl="'+i+'" title="'+(DV(x.key)?'Có bản trên Google Drive, bấm để gỡ khỏi Drive':'Chỉ ở máy chủ, bấm để lưu thêm lên Google Drive')+'" style="position:absolute;top:4px;right:4px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;line-height:0;'+(DV(x.key)?'color:#1a73e8;background:#e8f0fe;border:1px solid #1a73e8':'color:var(--mut);opacity:.75')+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="'+(DV(x.key)?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg></button>':'<button type="button" data-d="'+i+'" style="position:absolute;top:4px;right:4px;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;color:var(--red);font-size:16px;line-height:1">×</button>')+
         '<div style="padding:4px 6px;font-size:12px"><div style="font-weight:600">'+esc(x.src)+'</div><div class="mut">'+esc(dt(x.ts))+'</div></div></div>';
     }).join('')+'</div>';
     g.onclick=function(e){
+      var cb=e.target.closest('button[data-cl]');
+      if(cb){
+        var y=it[+cb.dataset.cl];if(!y)return;
+        if(DV(y.key)){ask('Gỡ ảnh này khỏi Google Drive? Ảnh vẫn còn ở máy chủ và vẫn hiện trong bộ sưu tập.',function(){window.__qs.driveOff(y.key);toast('Đã gỡ khỏi Drive');setTimeout(function(){galDraw(cid)},300)},'Gỡ khỏi Drive')}
+        else{window.__qs.driveOn(y.key);toast('Đang lưu thêm lên Google Drive…');setTimeout(function(){galDraw(cid)},2500)}
+        return;
+      }
       var b=e.target.closest('button[data-d]');if(!b)return;
       var x=it[+b.dataset.d];if(!x)return;
       if(!canDel())return;
