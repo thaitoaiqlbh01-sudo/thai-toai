@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-384</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-385</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2307,7 +2307,7 @@ function bkPick(){
       return post1(q,'g');
     });
   }
-  var MYV=384,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=385,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2750,7 +2750,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-384</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-385</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<label>Địa chỉ máy chủ ở tiệm (tuỳ chọn, bắt đầu bằng https://)</label><input id="sysrv" autocomplete="off" placeholder="Để trống nếu chỉ dùng Google">'+
@@ -12465,7 +12465,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=384;
+  var MYV=385;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -14132,100 +14132,6 @@ migrate();save();render();
   }
   document.addEventListener('focusin',function(e){if(e.target&&e.target.id==='s'&&mob()){setTimeout(jump,60);setTimeout(jump,380)}});
   document.addEventListener('input',function(e){if(e.target&&e.target.id==='s'&&mob()){setTimeout(jump,80)}});
-})();
-
-/* tìm kiếm bằng giọng nói: nghe nhiều cách hiểu rồi đối chiếu với tên khách / hàng có sẵn trong dữ liệu của tiệm */
-(function(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)return;
-  var st=document.createElement('style');
-  st.textContent='.sw .sxm{position:absolute;right:46px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-width:0;padding:0;border:none;border-radius:50%;background:var(--bd);color:var(--mut);font-size:17px;line-height:1}.sw:not(.has) .sxm{right:6px}.sw .sxm.on{background:#c0392b;color:#fff}.sw #s{padding-right:84px!important}.sw:not(.has) #s{padding-right:44px!important}';
-  document.head.appendChild(st);
-  function tk(x){return norm(x).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean)}
-  function lev(a,b){
-    var m=a.length,n=b.length;if(!m)return n;if(!n)return m;
-    var p=[],i,j;for(j=0;j<=n;j++)p[j]=j;
-    for(i=1;i<=m;i++){var c=[i];for(j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));p=c}
-    return p[n];
-  }
-  function ts(a,b){
-    if(a===b)return 1;
-    if(/^\d+$/.test(a)||/^\d+$/.test(b))return 0;
-    var l=Math.max(a.length,b.length);if(l<=1)return 0;
-    var r=1-lev(a,b)/l;
-    return r>=0.6?r:0;
-  }
-  function sc(A,C){
-    if(!A.length||!C.length)return 0;
-    function cov(X,Y){var t=0;X.forEach(function(x){var b=0;Y.forEach(function(y){var v=ts(x,y);if(v>b)b=v});t+=b});return t/X.length}
-    return 0.65*cov(A,C)+0.35*cov(C,A);
-  }
-  function pool(){
-    var out=[];
-    if(view==='prod'||(window.view==='prod')){
-      (db.p||[]).forEach(function(p){if(!p||!p.name)return;out.push({id:p.id,k:'p',lab:p.name,sub:p.dist||'',txt:[p.name].concat(p.al||[]),val:p.name})});
-    }else{
-      (db.c||[]).forEach(function(c){if(!c||!c.name)return;var t=[c.name];if(c.aka)t.push(c.aka);if(c.group)t.push(c.name+' '+c.group);out.push({id:c.id,k:'c',lab:c.name,sub:[c.group,c.code].filter(Boolean).join(' · '),txt:t,val:c.name})});
-    }
-    return out;
-  }
-  window.__voiceRank=function(alts){
-    var P=pool(),A=alts.map(function(a,i){return {t:tk(a),w:i===0?1:0.96}}).filter(function(a){return a.t.length});
-    var r=P.map(function(p){
-      var b=0;p.txt.forEach(function(x){var C=tk(x);A.forEach(function(a){var v=sc(a.t,C)*a.w;if(v>b)b=v})});
-      return {p:p,s:b};
-    }).filter(function(x){return x.s>=0.55}).sort(function(a,b){return b.s-a.s});
-    return r.slice(0,6);
-  };
-  function setQ(s,v){
-    s.value=v;try{q=v}catch(e){}
-    s.dispatchEvent(new Event('input',{bubbles:true}));
-    try{s.blur()}catch(e){}
-  }
-  function sheet(heard,list,s){
-    var o=document.createElement('div');o.className='ov';o.style.zIndex=90;
-    o.innerHTML='<div class="box"><h1>Bạn vừa nói</h1><div style="margin:-4px 0 8px"><b>“'+esc(heard)+'”</b></div><div class="mut" style="margin-bottom:6px">'+(list.length?'Chọn đúng người / hàng bạn muốn tìm:':'Không thấy tên nào khớp trong dữ liệu.')+'</div><div id="vsl"></div><div class="btns"><button id="vsu" type="button">Tìm đúng chữ đã nghe</button><button id="vsc" type="button">Đóng</button></div></div>';
-    document.body.appendChild(o);
-    var l=o.querySelector('#vsl');
-    list.forEach(function(x,i){
-      var b=document.createElement('button');b.type='button';b.style.cssText='width:100%;text-align:left;margin-bottom:6px;height:auto;padding:10px 12px';
-      b.innerHTML='<b>'+esc(x.p.lab)+'</b>'+(x.p.sub?'<div class="mut" style="font-size:12px;font-weight:400">'+esc(x.p.sub)+'</div>':'');
-      b.onclick=function(){o.remove();setQ(s,x.p.val)};l.appendChild(b);
-    });
-    o.querySelector('#vsu').onclick=function(){o.remove();setQ(s,heard)};
-    o.querySelector('#vsc').onclick=function(){o.remove()};
-  }
-  function listen(s,btn){
-    var r;try{r=new SR()}catch(e){toast('Máy này không hỗ trợ nghe giọng nói');return}
-    r.lang='vi-VN';r.interimResults=false;r.continuous=false;r.maxAlternatives=8;
-    var got=false;
-    btn.classList.add('on');
-    r.onresult=function(e){
-      got=true;var alts=[];
-      try{var res=e.results[0];for(var i=0;i<res.length;i++)alts.push(res[i].transcript)}catch(x){}
-      if(!alts.length)return;
-      var rk=window.__voiceRank(alts);
-      if(rk.length&&((rk[0].s>=0.9&&(rk.length===1||rk[0].s-rk[1].s>=0.12))||(rk.length===1&&rk[0].s>=0.72))){setQ(s,rk[0].p.val);toast('Đã chọn: '+rk[0].p.lab);return}
-      sheet(alts[0],rk,s);
-    };
-    r.onerror=function(e){
-      var m={'not-allowed':'Bạn cần cho phép micro cho trang này','service-not-allowed':'Bạn cần cho phép micro cho trang này','no-speech':'Không nghe thấy gì, thử lại nhé','network':'Cần có mạng để nhận giọng nói','audio-capture':'Không mở được micro'}[e.error];
-      toast(m||'Không nghe được, thử lại nhé');
-    };
-    r.onend=function(){btn.classList.remove('on');if(!got){/* không có kết quả */}};
-    try{r.start();toast('Đang nghe… hãy nói tên')}catch(e){btn.classList.remove('on')}
-  }
-  function addBtn(){
-    var s=document.getElementById('s'),w=s&&s.parentNode;
-    if(!w||!w.classList.contains('sw')||w.querySelector('.sxm'))return;
-    var b=document.createElement('button');b.type='button';b.className='sxm';b.title='Tìm bằng giọng nói';b.setAttribute('aria-label','Tìm bằng giọng nói');b.textContent='🎤';
-    b.onpointerdown=function(e){e.preventDefault()};
-    b.onclick=function(){listen(s,b)};
-    w.appendChild(b);
-  }
-  var oR=render;
-  render=function(){var r=oR.apply(this,arguments);try{addBtn();setTimeout(addBtn,50)}catch(e){}return r};
-  try{addBtn()}catch(e){}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
