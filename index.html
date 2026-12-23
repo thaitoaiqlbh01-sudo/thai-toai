@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-386</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-387</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2307,7 +2307,7 @@ function bkPick(){
       return post1(q,'g');
     });
   }
-  var MYV=386,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
+  var MYV=387,CHR=/^(c|t|p|ph|dl|lots|rcp|kdp|ks|notes|combo|users)\[\]$/;
   function lab(i,j){try{var o=JSON.parse(j);return String((o&&(o.name||o.code||o.d||o.u||o.user||o.title))||String(i).replace(/^#/,''))}catch(e){return String(i)}}
   function chgAdd(list){
     try{
@@ -2750,7 +2750,7 @@ function bkPick(){
     if(!(t==='Cài đặt'||(/^Cài đặt/.test(t)&&all.indexOf('Khuyến mãi')>-1&&all.indexOf('Phân quyền')>-1)))return;
     if(!isAdmin())return;
     var d=document.createElement('div');d.id='syncbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-386</b></div>'+
+    d.innerHTML='<div><b>Đồng bộ Google (nhiều máy)</b></div><div class="mut" style="font-size:13px;margin:2px 0 6px">Dữ liệu lưu trên máy, tự gửi lên Google Sheets của bạn khi có mạng. Dùng cho file ngoại tuyến. <b>Mã bản: 1209-387</b></div>'+
       '<label>Địa chỉ Apps Script (kết thúc bằng /exec)</label><input id="syurl" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">'+
       '<label>Mật khẩu đồng bộ</label><input id="sykey" type="password" autocomplete="off">'+
       '<label>Địa chỉ máy chủ ở tiệm (tuỳ chọn, bắt đầu bằng https://)</label><input id="sysrv" autocomplete="off" placeholder="Để trống nếu chỉ dùng Google">'+
@@ -12465,7 +12465,7 @@ migrate();save();render();
 (function(){
   var Q=window.__qs;if(!Q||!Q.setName)return;
   function hm(t){var d=new Date(t);return d.toLocaleDateString('vi-VN')+' '+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})}
-  var MYV=386;
+  var MYV=387;
   window.__devLabel=function(v){
     if(!v)return 'máy khác';
     var d=(db.devs||{})[v];
@@ -14173,18 +14173,19 @@ migrate();save();render();
       return;
     }
     var ms=sorted(c),i=me();
-    var h='<div class="row" style="margin-bottom:8px;align-items:center"><button type="button" id="cbk">← Tin nhắn</button><b style="font-size:17px">'+(c==='all'?'👥 ':'')+esc(convName(c))+'</b><span></span></div><div id="cmsgs">';
-    var prevD='';
+    var h='<div style="display:flex;align-items:center;gap:10px;margin:0 -12px 0;padding:8px 12px;background:linear-gradient(90deg,#3b82f6,#4fb3f5);color:#fff;border-radius:0"><button type="button" id="cbk" style="background:transparent;border:0;color:#fff;font-size:22px;padding:0 6px;box-shadow:none">←</button><div style="width:36px;height:36px;border-radius:50%;background:#fff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-weight:700">'+(c==='all'?'👥':esc(convName(c).charAt(0).toUpperCase()))+'</div><b style="font-size:18px">'+esc(convName(c))+'</b></div><div id="cmsgs" style="background:#e4e9f2;margin:0 -12px;padding:10px 12px 14px;min-height:50vh">';
+    var prevD='',prevF='';
     ms.forEach(function(m){
-      var d=new Date(m.ts).toDateString();if(d!==prevD){prevD=d;h+='<div class="mut" style="text-align:center;font-size:12px;margin:10px 0 4px">'+esc(new Date(m.ts).toLocaleDateString('vi-VN'))+'</div>'}
-      var mine=m.f===i;
-      h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin-bottom:6px"><div style="max-width:82%;padding:8px 11px;border-radius:14px;'+(mine?'background:#d8f0ea;border-bottom-right-radius:4px':'background:var(--card,#fff);border:1px solid var(--bd);border-bottom-left-radius:4px')+'">'+
-        (!mine&&c==='all'?'<div style="font-size:12px;font-weight:700;color:var(--pri)">'+esc(nameOf(m.f))+'</div>':'')+
-        (m.tx?'<div style="white-space:pre-wrap;word-break:break-word">'+esc(m.tx)+'</div>':'')+
-        ((m.imgs||[]).length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+m.imgs.map(function(k){return '<div class="chim" data-k="ch:'+m.id+':'+k+'" style="width:'+(/^A-/.test(k)?'64':'140')+'px;height:'+(/^A-/.test(k)?'48':'110')+'px;border-radius:10px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center">…</div>'}).join('')+'</div>':'')+
-        '<div class="mut" style="font-size:11px;margin-top:3px;text-align:right">'+tm(m.ts)+((mine||isAdmin())?' · <a href="#" data-del="'+m.id+'" style="color:inherit">xoá</a>':'')+'</div></div></div>';
+      var d=new Date(m.ts).toDateString();if(d!==prevD){prevD=d;prevF='';h+='<div style="text-align:center;margin:12px 0 8px"><span style="background:rgba(120,130,150,.55);color:#fff;border-radius:99px;padding:3px 12px;font-size:12px">'+esc(new Date(m.ts).toLocaleDateString('vi-VN'))+'</span></div>'}
+      var mine=m.f===i,first=prevF!==m.f;prevF=m.f;
+      var av=mine?'':(first?'<div style="width:34px;height:34px;border-radius:50%;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;margin-right:8px;align-self:flex-end">'+esc(nameOf(m.f).charAt(0).toUpperCase())+'</div>':'<div style="width:42px;flex:none"></div>');
+      h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin-bottom:6px">'+av+'<div style="max-width:78%;padding:8px 12px;border-radius:14px;'+(mine?'background:#dbeafe;border:1px solid #bfdbfe':'background:#fff;border:1px solid #dde3ee')+';color:#111">'+
+        (!mine&&c==='all'&&first?'<div style="font-size:12px;font-weight:700;color:#2563eb">'+esc(nameOf(m.f))+'</div>':'')+
+        (m.tx?'<div style="white-space:pre-wrap;word-break:break-word;font-size:16px">'+linkify(m.tx)+'</div>':'')+
+        ((m.imgs||[]).length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+m.imgs.map(function(k){var au=/^A-/.test(k);return '<div class="chim" data-k="ch:'+m.id+':'+k+'" style="position:relative;width:'+(au?'64':'180')+'px;height:'+(au?'48':'140')+'px;border-radius:10px;overflow:hidden;background:#eef1f6;display:flex;align-items:center;justify-content:center">…</div>'}).join('')+'</div>':'')+
+        '<div style="font-size:12px;margin-top:3px;color:#6b7280">'+tm(m.ts)+((mine||isAdmin())?' · <a href="#" data-del="'+m.id+'" style="color:inherit">xoá</a>':'')+'</div></div></div>';
     });
-    h+='</div><div id="ccomp" style="position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px;display:flex;gap:6px;align-items:center;border-top:1px solid var(--bd);margin-top:8px"><button type="button" id="ccam" title="Chụp ảnh" style="width:42px;padding:0">📷</button><button type="button" id="cgal" title="Chọn ảnh" style="width:42px;padding:0">🖼</button><button type="button" id="crec" title="Ghi âm" style="width:42px;padding:0">🎤</button><input id="ctx" placeholder="Nhập tin nhắn…" autocomplete="off" style="flex:1;min-width:0"><button type="button" id="csd" class="p" style="padding:0 14px">Gửi</button></div>';
+    h+='</div><div id="ccomp" style="position:sticky;bottom:0;background:#fff;margin:0 -12px;padding:8px 12px;display:flex;gap:8px;align-items:center;border-top:1px solid #dde3ee"><input id="ctx" placeholder="Tin nhắn" autocomplete="off" style="flex:1;min-width:0;border:0;background:transparent;font-size:17px;box-shadow:none;outline:0"><button type="button" id="crec" title="Ghi âm" style="width:40px;height:40px;padding:0;border-radius:50%;border:0;background:transparent;font-size:22px;box-shadow:none">🎤</button><button type="button" id="ccam" title="Chụp ảnh" style="width:40px;height:40px;padding:0;border-radius:50%;border:0;background:transparent;font-size:22px;box-shadow:none">📷</button><button type="button" id="cgal" title="Chọn ảnh" style="width:40px;height:40px;padding:0;border-radius:50%;border:0;background:transparent;font-size:22px;box-shadow:none">🖼</button><button type="button" id="csd" class="p" style="padding:0 16px;height:40px;border-radius:99px">Gửi</button></div>';
     L.innerHTML=h;
     var tx=$('ctx');tx.value=window.__chatDraft||'';tx.oninput=function(){window.__chatDraft=tx.value};
     tx.onkeydown=function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}};
@@ -14192,15 +14193,17 @@ migrate();save();render();
     $('csd').onclick=send;
     $('ccam').onclick=function(){pick(true)};$('cgal').onclick=function(){pick(false)};
     $('crec').onclick=function(){if(!window.__recModal){toast('Chưa ghi âm được');return}window.__recModal(function(v){post({imgs:[{k:'A-'+uid(),v:v}]})})};
-    [].forEach.call(L.querySelectorAll('.chim'),function(el){lazyThumb(el,el.dataset.k,function(v){el.onclick=function(){bigImg(v,'Tin nhắn')}})});
+    [].forEach.call(L.querySelectorAll('.chim'),function(el){lazyThumb(el,el.dataset.k,function(v){el.onclick=function(){bigImg(v,'Tin nhắn')};if(/^data:image/.test(v)&&!el.querySelector('.chdl')){var d=document.createElement('button');d.type='button';d.className='chdl';d.textContent='⬇';d.title='Tải ảnh về';d.style.cssText='position:absolute;right:4px;bottom:4px;width:34px;height:34px;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:17px;z-index:5';d.onclick=function(e){e.stopPropagation();dl(v,el.dataset.k)};el.appendChild(d)}});if(!/:A-[^:]*$/.test(el.dataset.k))setTimeout(function(){el.click()},30)});
     [].forEach.call(L.querySelectorAll('[data-del]'),function(a){a.onclick=function(e){e.preventDefault();delMsg(a.dataset.del)}});
     markRead(c);
     var t0=Date.now();window.scrollTo(0,document.body.scrollHeight);
   }
+  function linkify(t){return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:#2563eb">$1</a>')}
+  function dl(v,k){try{var a=document.createElement('a');a.href=v;a.download='anh-tin-nhan-'+new Date().toISOString().slice(0,10)+'-'+String(k).split(':').pop()+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Đã tải ảnh về máy')}catch(e){toast('Không tải được ảnh')}}
   function send(){var tx=$('ctx'),t=((tx&&tx.value)||'').trim();if(!t)return;post({tx:t});if(tx){tx.value='';window.__chatDraft=''}}
   function pick(cam){
     var f=document.createElement('input');f.type='file';f.accept='image/*';if(cam)f.setAttribute('capture','environment');
-    f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;imgRead(fl,800,0.55,function(v){post({imgs:[{k:'I-'+uid(),v:v}]})})};
+    f.onchange=function(){var fl=f.files&&f.files[0];if(!fl)return;imgRead(fl,1280,0.8,function(v){post({imgs:[{k:'I-'+uid(),v:v}]})})};
     f.click();
   }
   function post(o){
