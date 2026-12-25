@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-391</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-392</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -14345,22 +14345,28 @@ function invA5(){
   if(!invLast)return;
   if(!ip){toast('Chưa nhập địa chỉ máy in A5. Bấm "Thông tin cửa hàng" để nhập');return}
   toast('Đang gửi hóa đơn tới máy in A5…');
-  invImg('pdf',3).then(function(o){
+  var PW=1748,PH=2480; /* khổ A5 ở 300 điểm/inch */
+  invImg('pdf',4.2).then(function(o){
     return new Promise(function(res,rej){
       var im=new Image(),u=URL.createObjectURL(o.b);
       im.onload=function(){
-        var pw=o.w*3,ph=Math.round(pw*210/148),m=Math.round(pw*0.04),cv=document.createElement('canvas');cv.width=pw;cv.height=ph;
-        var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pw,ph);
-        var k=(pw-2*m)/im.width;if(im.height*k>ph-2*m)k=(ph-2*m)/im.height;
+        var m=Math.round(PW*0.04),cv=document.createElement('canvas');cv.width=PW;cv.height=PH;
+        var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
+        var k=(PW-2*m)/im.width;if(im.height*k>PH-2*m)k=(PH-2*m)/im.height;
         x.drawImage(im,m,m,im.width*k,im.height*k);URL.revokeObjectURL(u);
-        cv.toBlob(function(b){b?res(b):rej(new Error('Không tạo được ảnh'))},'image/jpeg',0.92);
+        var px=x.getImageData(0,0,PW,PH).data,g=new Uint8Array(PW*PH),i;
+        for(i=0;i<g.length;i++){g[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000|0}
+        res(g);
       };
       im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Không tạo được ảnh'))};
       im.src=u;
     });
-  }).then(function(b){
-    return new Promise(function(res,rej){var r=new FileReader();r.onerror=function(){rej(new Error('Không đọc được ảnh'))};r.onload=function(){res(b64u8(new Uint8Array(r.result)))};r.readAsArrayBuffer(b)});
-  }).then(function(d){return window.__qs.srvPost({print:{ip:ip,ipp:1,paper:'a5',d:d}})}).then(function(r){
+  }).then(function(g){
+    if(typeof CompressionStream==='undefined'||typeof Response==='undefined')return {z:0,u:g};
+    return new Response(new Blob([g]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){return {z:1,u:new Uint8Array(ab)}},function(){return {z:0,u:g}});
+  }).then(function(r){
+    return window.__qs.srvPost({print:{ip:ip,ipp:1,fmt:'gray',z:r.z,w:PW,h:PH,paper:'a5',d:b64u8(r.u)}});
+  }).then(function(r){
     toast(r&&r.ok?'Đã gửi lệnh in A5':'Không in được: '+((r&&r.err)||'máy chủ không trả lời'));
   }).catch(function(e){toast('Không in được: '+((e&&e.message)||e))});
 }
