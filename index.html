@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-400</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-401</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2702,6 +2702,42 @@ function bkPick(){
     });
   }
   function pendingN(){try{return dirtyList(snap()).length}catch(e){return 0}}
+  /* ===== Tự bù: sau khi đồng bộ qua máy chủ tiệm, so danh sách mã với máy chủ và nạp mục bị sót (vd máy mở lại sau nhiều ngày) ===== */
+  var healBusy=false,healLoad=0;
+  function autoHeal(){
+    if(healBusy||!st.surl||(st.ep||'g')!=='s')return;
+    var now=Date.now();
+    if(healLoad&&now-(st.healT||0)<6*3600000)return;
+    if(pendingN()>0)return;
+    healBusy=true;
+    var C=['p[]','c[]','t[]','rcp[]','lots[]'],key=st.skey||st.key;
+    var call=function(body){body.key=key;body.dev=st.dev;return fetch(st.surl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){return r.json()})};
+    call({idx:C}).then(function(o){
+      if(!o||!o.ok||!o.idx)return;
+      var need=[];
+      C.forEach(function(cn){
+        var x=cn.slice(0,-2),loc={};if(!Array.isArray(db[x]))return;
+        db[x].forEach(function(r){if(r&&r.id!=null)loc['#'+r.id]=1});
+        (o.idx[cn]||[]).forEach(function(i){var rk=cn+SEP+i;if(!loc[i]&&!(st.tomb&&st.tomb[rk])&&!st.base[rk])need.push(rk)});
+      });
+      healLoad=1;st.healT=Date.now();pt();
+      if(!need.length)return;
+      var got=0;
+      function next(){
+        if(!need.length){if(got){toast('Đã tự bù '+got+' mục bị sót từ máy chủ tiệm');try{status((st.msg||'')+' · tự bù '+got+' mục',0)}catch(e){}}return}
+        var b=need.splice(0,150);
+        return call({get:b}).then(function(r){
+          if(r&&r.ok&&r.rows&&r.rows.length){
+            if(pendingN()>0)return;
+            r.rows.forEach(function(x){var rk=x.c+SEP+x.i;delete st.base[rk];delete st.dts[rk]});
+            applyChanges(r.rows);got+=r.rows.length;pt();
+          }
+          return next();
+        });
+      }
+      return next();
+    }).catch(function(){}).then(function(){healBusy=false});
+  }
   function sync(manual){
     try{if(localStorage.getItem('ql_off')==='1'){status('Chế độ ngoại tuyến: không đồng bộ',0);return Promise.resolve()}}catch(e){}
     if(!st.url||!st.key){if(manual)status('Chưa nhập địa chỉ và mật khẩu đồng bộ',1);return Promise.resolve()}
@@ -2712,6 +2748,7 @@ function bkPick(){
     return epochStep().then(firstStep).then(pushAll).then(function(n){
       st.lastOk=Date.now();delete st.rebase;
       status('Đã đồng bộ lúc '+new Date(st.lastOk).toLocaleTimeString('vi-VN')+(st.surl?(st.ep==='s'?' · qua máy chủ tiệm':' · qua Google'):'')+(n?' · đã gửi '+n+' thay đổi':'')+(st.big?' · '+st.big+' bản ghi quá lớn không đồng bộ':''),0);
+      try{autoHeal()}catch(e){}
     }).catch(function(e){
       var m=(e&&e.message)||'';
       status('Chưa đồng bộ được: '+(/Failed to fetch|NetworkError|Load failed|abort/i.test(m)||!m?'không kết nối được (mất mạng, sai địa chỉ, hoặc đang mở bản trên web Claude — bản đó bị chặn, hãy dùng file ngoại tuyến)':m),1);
