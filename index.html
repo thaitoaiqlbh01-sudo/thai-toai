@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-390</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-391</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -4211,7 +4211,7 @@ function orderDetail(tid){
 var invCur='';
 function shopForm(){
   var sh=db.shop||{},fromInv=!!$('pv');
-  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'">',function(o){var pi=val(o,'spi');if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi};setTimeout(function(){if(invCur)invPreview(invCur)},0)});
+  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'"><label>Máy in A5 trong mạng (Brother HL-L2360DW, địa chỉ IP, ví dụ 192.168.1.235)</label><input id="spi2" inputmode="decimal" placeholder="192.168.1.235" value="'+esc(sh.pip2||'')+'">',function(o){var pi=val(o,'spi'),pi2=val(o,'spi2');if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}if(pi2&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi2)){toast('Địa chỉ máy in A5 phải dạng 192.168.1.235');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi,pip2:pi2};setTimeout(function(){if(invCur)invPreview(invCur)},0)});
   var m=document.querySelectorAll('.ov');m[m.length-1].style.zIndex=90;
 }
 function invPreview(oid){
@@ -4238,7 +4238,7 @@ function invPreview(oid){
    (t.note?'<div style="margin-top:8px">Ghi chú: '+esc(t.note)+'</div>':'')+
    '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px"><div style="width:46%"><b>Xác nhận bên mua</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div><div style="width:46%"><b>Chữ ký người bán</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div></div></div>';
   var o=document.createElement('div');o.id='pv';o.className='ov';o.style.cssText='z-index:80;align-items:stretch';
-  o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button><button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
+  o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button>'+((db.shop&&db.shop.pip2)?'<button style="flex:1" onclick="invA5()">🖨 In A5</button>':'')+'<button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
   document.body.appendChild(o);o.querySelector('#pvx').onclick=function(){invCur='';o.remove()};
 }
 var invLast=null;
@@ -4273,11 +4273,11 @@ function invFromForm(){
 }
 function shopForm(){
   var sh=db.shop||{},fromInv=!!$('pv');
-  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'">',function(o){var pi=val(o,'spi');if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi};setTimeout(function(){if(fromInv&&invLast)invShow(invLast[0],invLast[1],invLast[2])},0);toast('Đã lưu thông tin cửa hàng')});
+  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'"><label>Máy in A5 trong mạng (Brother HL-L2360DW, địa chỉ IP, ví dụ 192.168.1.235)</label><input id="spi2" inputmode="decimal" placeholder="192.168.1.235" value="'+esc(sh.pip2||'')+'">',function(o){var pi=val(o,'spi'),pi2=val(o,'spi2');if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}if(pi2&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi2)){toast('Địa chỉ máy in A5 phải dạng 192.168.1.235');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi,pip2:pi2};setTimeout(function(){if(fromInv&&invLast)invShow(invLast[0],invLast[1],invLast[2])},0);toast('Đã lưu thông tin cửa hàng')});
   var m=document.querySelectorAll('.ov');m[m.length-1].style.zIndex=90;
 }
 
-function invImg(fmt){
+function invImg(fmt,sc2){
   var pe=document.querySelector('#pv .paper');if(!pe)return Promise.reject(new Error('Không có hóa đơn'));
   var W=420,cl=pe.cloneNode(true);cl.style.cssText='background:#fff;color:#000;padding:16px;font-size:14px;line-height:1.4;width:'+W+'px;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif';
   var host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px';host.appendChild(cl);document.body.appendChild(host);
@@ -4286,7 +4286,7 @@ function invImg(fmt){
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+xml+'</div></foreignObject></svg>';
   return new Promise(function(res,rej){
     var im=new Image();
-    im.onload=function(){var sc=2,cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(sc,sc);x.drawImage(im,0,0);cv.toBlob(function(b){b?res(fmt==='pdf'?{b:b,w:W,h:H}:b):rej(new Error('Không tạo được ảnh'))},fmt==='pdf'?'image/jpeg':'image/png',0.93)};
+    im.onload=function(){var sc=sc2||2,cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.scale(sc,sc);x.drawImage(im,0,0);cv.toBlob(function(b){b?res(fmt==='pdf'?{b:b,w:W,h:H}:b):rej(new Error('Không tạo được ảnh'))},fmt==='pdf'?'image/jpeg':'image/png',0.93)};
     im.onerror=function(){rej(new Error('Không tạo được ảnh'))};
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   });
@@ -4360,7 +4360,7 @@ function invShow(t,c,pays){
    words+
    '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px"><div style="width:46%"><b>Xác nhận bên mua</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div><div style="width:46%"><b>Chữ ký người bán</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div></div></div>';
   var o=document.createElement('div');o.id='pv';o.className='ov';o.style.cssText='z-index:80;align-items:stretch';
-  o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button><button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
+  o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button>'+((db.shop&&db.shop.pip2)?'<button style="flex:1" onclick="invA5()">🖨 In A5</button>':'')+'<button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
   document.body.appendChild(o);o.querySelector('#pvx').onclick=function(){invLast=null;o.remove()};
 }
 var LOGK={lot_add:'Lấy thêm',lot_restore:'Khôi phục phiếu',sale_new:'Tạo đơn',draft:'Lưu nháp',sale_edit:'Sửa đơn',status:'Đổi trạng thái',pay:'Thanh toán',collect:'Thu tiền',del_order:'Xoá đơn',del_pay:'Xoá thanh toán',del_cust:'Xoá khách',new_cust:'Thêm khách',edit_cust:'Sửa khách',price:'Đổi giá',prod_new:'Thêm hàng',prod_edit:'Sửa hàng',prod_del:'Xoá hàng'},
@@ -14339,6 +14339,32 @@ function invThermal(){
   }).catch(function(e){toast('Không in được: '+((e&&e.message)||e))});
 }
 window.thermalBytes=thermalBytes;window.thermalCanvas=thermalCanvas;
+
+function invA5(){
+  var sh=db.shop||{},ip=(sh.pip2||'').trim();
+  if(!invLast)return;
+  if(!ip){toast('Chưa nhập địa chỉ máy in A5. Bấm "Thông tin cửa hàng" để nhập');return}
+  toast('Đang gửi hóa đơn tới máy in A5…');
+  invImg('pdf',3).then(function(o){
+    return new Promise(function(res,rej){
+      var im=new Image(),u=URL.createObjectURL(o.b);
+      im.onload=function(){
+        var pw=o.w*3,ph=Math.round(pw*210/148),m=Math.round(pw*0.04),cv=document.createElement('canvas');cv.width=pw;cv.height=ph;
+        var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,pw,ph);
+        var k=(pw-2*m)/im.width;if(im.height*k>ph-2*m)k=(ph-2*m)/im.height;
+        x.drawImage(im,m,m,im.width*k,im.height*k);URL.revokeObjectURL(u);
+        cv.toBlob(function(b){b?res(b):rej(new Error('Không tạo được ảnh'))},'image/jpeg',0.92);
+      };
+      im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Không tạo được ảnh'))};
+      im.src=u;
+    });
+  }).then(function(b){
+    return new Promise(function(res,rej){var r=new FileReader();r.onerror=function(){rej(new Error('Không đọc được ảnh'))};r.onload=function(){res(b64u8(new Uint8Array(r.result)))};r.readAsArrayBuffer(b)});
+  }).then(function(d){return window.__qs.srvPost({print:{ip:ip,ipp:1,paper:'a5',d:d}})}).then(function(r){
+    toast(r&&r.ok?'Đã gửi lệnh in A5':'Không in được: '+((r&&r.err)||'máy chủ không trả lời'));
+  }).catch(function(e){toast('Không in được: '+((e&&e.message)||e))});
+}
+window.invA5=invA5;
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script>
 </body>
