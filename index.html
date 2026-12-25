@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-399</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-400</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2685,7 +2685,7 @@ function bkPick(){
     return post({push:[]}).then(function(o){
       var ec=lastEc;lastEc=null;
       /* ec chỉ có khi CHÍNH nơi vừa trả lời (máy chủ tiệm hoặc Google) đổi mã làm-lại so với lần trước của nơi đó */
-      if(!ec){probed=1;pt();return}
+      if(!ec){probed=1;pt();try{applyChanges(o.changes||[])}catch(e){}return}
       if(ec.ep==='s'){
         /* máy chủ tiệm được làm lại (thư mục dữ liệu mới): gửi lại dữ liệu máy này cho máy chủ, không động tới Google */
         st.base={};st.since=0;pt();return;
@@ -2740,20 +2740,22 @@ function bkPick(){
     return page();
   }
   function diagCmp(rows){
-    var out={};
-    [['p[]','p'],['c[]','c'],['t[]','t']].forEach(function(x){
-      var srv={},loc={},miss=[],extra=0,tot=0;
-      Object.keys(rows).forEach(function(k){var r=rows[k];if(r.c!==x[0]||r.d||String(r.i).charAt(0)!=='#')return;srv[r.i]=r;tot++});
-      (db[x[1]]||[]).forEach(function(o){if(o&&o.id!=null)loc['#'+o.id]=1});
+    var out={},names={};
+    Object.keys(rows).forEach(function(k){var c=rows[k].c;if(/\[\]$/.test(c)&&c!=='log[]'&&Array.isArray(db[c.slice(0,-2)]))names[c]=1});
+    ['p[]','c[]','t[]'].forEach(function(c){names[c]=1});
+    Object.keys(names).forEach(function(cn){
+      var x=cn.slice(0,-2),srv={},loc={},miss=[],extra=0,tot=0;
+      Object.keys(rows).forEach(function(k){var r=rows[k];if(r.c!==cn||r.d||String(r.i).charAt(0)!=='#')return;srv[r.i]=r;tot++});
+      (db[x]||[]).forEach(function(o){if(o&&o.id!=null)loc['#'+o.id]=1});
       Object.keys(srv).forEach(function(i){if(!loc[i])miss.push(srv[i])});
       Object.keys(loc).forEach(function(i){if(!srv[i])extra++});
-      out[x[1]]={srv:tot,loc:Object.keys(loc).length,miss:miss,extra:extra};
+      out[x]={srv:tot,loc:Object.keys(loc).length,miss:miss,extra:extra};
     });
     return out;
   }
   function diagName(r){try{var o=JSON.parse(r.j);return o.name||o.code||String(r.i)}catch(e){return String(r.i)}}
   function diagRun(box){
-    var lab={p:'Hàng hóa',c:'Khách hàng',t:'Đơn hàng'};
+    var lab={p:'Hàng hóa',c:'Khách hàng',t:'Đơn hàng'},LB=function(k){return lab[k]||('Mục «'+k+'»')};
     box.textContent='Đang kiểm tra… (có thể mất vài chục giây)';
     window.__dg={};
     var eps=[];if(st.surl)eps.push(['s','Máy chủ tiệm']);if(st.url)eps.push(['g','Google']);
@@ -2770,7 +2772,7 @@ function bkPick(){
       return diagFetch(e).then(function(rows){
         var cmp=diagCmp(rows);window.__dg[e]=cmp;
         txt+='\n'+eps[i][1]+':\n';
-        ['p','c','t'].forEach(function(k){var v=cmp[k];txt+='  '+lab[k]+': '+v.srv+' ở đó · '+v.loc+' ở máy này'+(v.miss.length?' · THIẾU '+v.miss.length+' ở máy này':'')+(v.extra?' · '+v.extra+' chưa lên':'')+'\n';
+        Object.keys(cmp).filter(function(k){return lab[k]||cmp[k].miss.length}).forEach(function(k){var v=cmp[k];txt+='  '+LB(k)+': '+v.srv+' ở đó · '+v.loc+' ở máy này'+(v.miss.length?' · THIẾU '+v.miss.length+' ở máy này':'')+(v.extra?' · '+v.extra+' chưa lên':'')+'\n';
           v.miss.slice(0,8).forEach(function(r){var rk=r.c+SEP+r.i;var dt=new Date(+r.ts||0),pz2=function(n){return (n<10?'0':'')+n};txt+='     - '+diagName(r)+' · '+pz2(dt.getDate())+'/'+pz2(dt.getMonth()+1)+' '+pz2(dt.getHours())+':'+pz2(dt.getMinutes())+' · '+(String(r.v)===String(st.dev)?'do CHÍNH máy này tạo':'do máy khác tạo ('+String(r.v||'?').slice(-4)+')')+(st.tomb&&st.tomb[rk]?' [máy này từng xoá]':'')+(st.base&&st.base[rk]?' [máy này nhớ đã có]':'')+'\n'});
           if(v.miss.length>8)txt+='     … và '+(v.miss.length-8)+' mục nữa\n'});
         box.textContent=txt;
@@ -2780,7 +2782,7 @@ function bkPick(){
   }
   function diagLoad(box,btn){
     var seen={},list=[];
-    Object.keys(window.__dg||{}).forEach(function(e){['p','c','t'].forEach(function(k){window.__dg[e][k].miss.forEach(function(r){var rk=r.c+SEP+r.i;if(!seen[rk]){seen[rk]=1;list.push(r)}})})});
+    Object.keys(window.__dg||{}).forEach(function(e){Object.keys(window.__dg[e]).forEach(function(k){window.__dg[e][k].miss.forEach(function(r){var rk=r.c+SEP+r.i;if(!seen[rk]){seen[rk]=1;list.push(r)}})})});
     if(!list.length){toast('Không có gì thiếu');return}
     list.forEach(function(r){var rk=r.c+SEP+r.i;if(st.tomb)delete st.tomb[rk];delete st.base[rk];delete st.dts[rk]});
     try{applyChanges(list.map(function(r){return{c:r.c,i:r.i,d:0,j:r.j,ts:r.ts,v:r.v||'',s:r.s||0}}))}catch(e){toast('Lỗi: '+((e&&e.message)||e));return}
