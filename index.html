@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-401</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-402</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -4312,7 +4312,7 @@ function orderDetail(tid){
 var invCur='';
 function shopForm(){
   var sh=db.shop||{},fromInv=!!$('pv');
-  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'"><label>Máy in A5 trong mạng (Brother HL-L2360DW, địa chỉ IP, ví dụ 192.168.1.235)</label><input id="spi2" inputmode="decimal" placeholder="192.168.1.235" value="'+esc(sh.pip2||'')+'"><button type="button" style="margin-top:6px" onclick="a5Test()">In thử lề A5 (tờ kiểm tra)</button>',function(o){var pi=val(o,'spi'),pi2=val(o,'spi2');if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}if(pi2&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi2)){toast('Địa chỉ máy in A5 phải dạng 192.168.1.235');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi,pip2:pi2};setTimeout(function(){if(invCur)invPreview(invCur)},0)});
+  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'"><label>Máy in A5 trong mạng (Brother HL-L2360DW, địa chỉ IP, ví dụ 192.168.1.235)</label><input id="spi2" inputmode="decimal" placeholder="192.168.1.235" value="'+esc(sh.pip2||'')+'"><button type="button" style="margin-top:6px" onclick="a5Test()">In thử lề A5 (tờ kiểm tra)</button><label>Máy in A4 trong mạng (in nhiều đơn của khách, địa chỉ khác máy A5)</label><input id="spi4" inputmode="decimal" placeholder="192.168.1.236" value="'+esc(sh.pip4||'')+'">',function(o){var pi=val(o,'spi'),pi2=val(o,'spi2'),pi4=val(o,'spi4');if(pi4&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi4)){toast('Địa chỉ máy in A4 phải dạng 192.168.1.236');return false}if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}if(pi2&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi2)){toast('Địa chỉ máy in A5 phải dạng 192.168.1.235');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi,pip2:pi2,pip4:pi4};setTimeout(function(){if(invCur)invPreview(invCur)},0)});
   var m=document.querySelectorAll('.ov');m[m.length-1].style.zIndex=90;
 }
 function invPreview(oid){
@@ -4374,7 +4374,7 @@ function invFromForm(){
 }
 function shopForm(){
   var sh=db.shop||{},fromInv=!!$('pv');
-  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'"><label>Máy in A5 trong mạng (Brother HL-L2360DW, địa chỉ IP, ví dụ 192.168.1.235)</label><input id="spi2" inputmode="decimal" placeholder="192.168.1.235" value="'+esc(sh.pip2||'')+'"><button type="button" style="margin-top:6px" onclick="a5Test()">In thử lề A5 (tờ kiểm tra)</button>',function(o){var pi=val(o,'spi'),pi2=val(o,'spi2');if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}if(pi2&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi2)){toast('Địa chỉ máy in A5 phải dạng 192.168.1.235');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi,pip2:pi2};setTimeout(function(){if(fromInv&&invLast)invShow(invLast[0],invLast[1],invLast[2])},0);toast('Đã lưu thông tin cửa hàng')});
+  modal('Thông tin cửa hàng','<label>Tên cửa hàng</label><input id="sn" value="'+esc(sh.name)+'"><label>Số điện thoại</label><input id="sp" type="tel" value="'+esc(sh.phone)+'"><label>Địa chỉ</label><input id="sa" value="'+esc(sh.addr)+'"><label>Máy in nhiệt 80mm (địa chỉ IP, ví dụ 192.168.2.150)</label><input id="spi" inputmode="decimal" placeholder="192.168.2.150" value="'+esc(sh.pip||'')+'"><label>Máy in A5 trong mạng (Brother HL-L2360DW, địa chỉ IP, ví dụ 192.168.1.235)</label><input id="spi2" inputmode="decimal" placeholder="192.168.1.235" value="'+esc(sh.pip2||'')+'"><button type="button" style="margin-top:6px" onclick="a5Test()">In thử lề A5 (tờ kiểm tra)</button><label>Máy in A4 trong mạng (in nhiều đơn của khách, địa chỉ khác máy A5)</label><input id="spi4" inputmode="decimal" placeholder="192.168.1.236" value="'+esc(sh.pip4||'')+'">',function(o){var pi=val(o,'spi'),pi2=val(o,'spi2'),pi4=val(o,'spi4');if(pi4&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi4)){toast('Địa chỉ máy in A4 phải dạng 192.168.1.236');return false}if(pi&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi)){toast('Địa chỉ máy in phải dạng 192.168.2.150');return false}if(pi2&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(pi2)){toast('Địa chỉ máy in A5 phải dạng 192.168.1.235');return false}db.shop={name:val(o,'sn'),phone:val(o,'sp'),addr:val(o,'sa'),pip:pi,pip2:pi2,pip4:pi4};setTimeout(function(){if(fromInv&&invLast)invShow(invLast[0],invLast[1],invLast[2])},0);toast('Đã lưu thông tin cửa hàng')});
   var m=document.querySelectorAll('.ov');m[m.length-1].style.zIndex=90;
 }
 
@@ -4461,7 +4461,7 @@ function invShow(t,c,pays){
    words+
    '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px"><div style="width:46%"><b>Xác nhận bên mua</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div><div style="width:46%"><b>Chữ ký người bán</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div></div></div>';
   var o=document.createElement('div');o.id='pv';o.className='ov';o.style.cssText='z-index:80;align-items:stretch';
-  o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button>'+((db.shop&&db.shop.pip2)?(window.__a5c=1,'<button style="flex:1" onclick="invA5()">🖨 In A5</button><button id="a5c" style="flex:0 0 auto;padding-left:10px;padding-right:10px" onclick="a5Copies(this)">1 bản</button>'):'')+'<button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div><div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
+  o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button>'+((db.shop&&db.shop.pip2)?(window.__a5c=1,'<button style="flex:1" onclick="invA5()">🖨 In A5</button><button id="a5c" style="flex:0 0 auto;padding-left:10px;padding-right:10px" onclick="a5Copies(this)">1 bản</button>'):'')+'<button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div>'+((db.shop&&db.shop.pip4&&c&&c.id)?'<div class="noprint" style="padding:0 10px 8px"><button style="width:100%" onclick="a4Pick()">🖨 In A4: tổng hợp nhiều đơn của khách</button></div>':'')+'<div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
   document.body.appendChild(o);o.querySelector('#pvx').onclick=function(){invLast=null;o.remove()};
 }
 var LOGK={lot_add:'Lấy thêm',lot_restore:'Khôi phục phiếu',sale_new:'Tạo đơn',draft:'Lưu nháp',sale_edit:'Sửa đơn',status:'Đổi trạng thái',pay:'Thanh toán',collect:'Thu tiền',del_order:'Xoá đơn',del_pay:'Xoá thanh toán',del_cust:'Xoá khách',new_cust:'Thêm khách',edit_cust:'Sửa khách',price:'Đổi giá',prod_new:'Thêm hàng',prod_edit:'Sửa hàng',prod_del:'Xoá hàng'},
@@ -14504,6 +14504,108 @@ function a5Test(){
   var send=function(z,u){return window.__qs.srvPost({print:{ip:ip,ipp:1,fmt:'gray',z:z,w:W,h:H,paper:'a5',copies:1,d:b64u8(u)}})};
   var go=(typeof CompressionStream==='undefined'||typeof Response==='undefined')?send(0,g):new Response(new Blob([g]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){return send(1,new Uint8Array(ab))});
   go.then(function(r){window.__prnBusy=0;if(r&&r.ok)prgEnd('✓ Đã gửi tờ kiểm tra. Chụp cả tờ giấy gửi lại cho mình.',9000);else prgEnd('✗ Không in được: '+((r&&r.err)||'máy chủ không trả lời'),9000)}).catch(function(e){window.__prnBusy=0;prgEnd('✗ Không in được: '+((e&&e.message)||e),9000)});
+}
+/* ===== In A4: bảng kê nhiều đơn của một khách (máy in A4 riêng, địa chỉ riêng) ===== */
+function a4Pick(){
+  var sh=db.shop||{},c=invLast&&invLast[1];
+  if(!sh.pip4){toast('Chưa nhập địa chỉ máy in A4. Bấm "Thông tin cửa hàng" để nhập');return}
+  if(!c||!c.id){toast('Chỉ in tổng hợp cho khách có trong danh sách');return}
+  var ords=db.t.filter(function(x){return x.type==='sale'&&x.cid===c.id&&x.status!=='cancel'&&x.status!=='draft'}).sort(function(a,b){return (b.ts||0)-(a.ts||0)}).slice(0,60);
+  if(!ords.length){toast('Khách này chưa có đơn');return}
+  var o=document.createElement('div');o.className='ov';o.style.zIndex=90;
+  var rows=ords.map(function(t,i){var r=remOf(t);return '<label style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)"><input type="checkbox" class="a4k" data-i="'+i+'" style="width:auto;margin:0" checked><span style="flex:1"><b>'+esc(t.code||'')+'</b> · '+dt(t.ts)+'<br><span class="mut" style="font-size:13px">'+fmt(t.amount)+(r>0?' · còn nợ '+fmt(r):' · đã trả đủ')+'</span></span></label>'}).join('');
+  o.innerHTML='<div class="box"><h1>In A4 · '+esc(c.name||'')+'</h1><div class="mut" style="font-size:13px;margin-bottom:6px">Chọn các đơn cần in lên tờ A4 (mặc định chọn tất cả).</div><div style="display:flex;gap:8px;margin-bottom:6px"><button type="button" id="a4all" style="flex:1">Chọn tất cả</button><button type="button" id="a4none" style="flex:1">Bỏ chọn</button><button type="button" id="a4n" style="flex:0 0 auto;padding-left:12px;padding-right:12px">1 bản</button></div><div style="max-height:48vh;overflow:auto">'+rows+'</div><div id="a4sum" class="mut" style="font-size:13px;margin-top:6px"></div><div class="btns"><button id="a4x">Huỷ</button><button class="p" id="a4go">In A4</button></div></div>';
+  document.body.appendChild(o);
+  var cnt=1,upd=function(){var n=0,sum=0;[].slice.call(o.querySelectorAll('.a4k')).forEach(function(k){if(k.checked){n++;sum+=remOf(ords[+k.getAttribute('data-i')])}});o.querySelector('#a4sum').textContent='Đã chọn '+n+' đơn'+(n?' · còn nợ cộng dồn '+fmt(sum):'')};
+  o.addEventListener('change',upd);upd();
+  o.querySelector('#a4all').onclick=function(){[].slice.call(o.querySelectorAll('.a4k')).forEach(function(k){k.checked=true});upd()};
+  o.querySelector('#a4none').onclick=function(){[].slice.call(o.querySelectorAll('.a4k')).forEach(function(k){k.checked=false});upd()};
+  o.querySelector('#a4n').onclick=function(){cnt=cnt===2?1:2;this.textContent=cnt+' bản'};
+  o.querySelector('#a4x').onclick=function(){o.remove()};
+  o.querySelector('#a4go').onclick=function(){
+    var sel=[].slice.call(o.querySelectorAll('.a4k')).filter(function(k){return k.checked}).map(function(k){return ords[+k.getAttribute('data-i')]});
+    if(!sel.length){toast('Chưa chọn đơn nào');return}
+    o.remove();a4Run(c,sel.sort(function(a,b){return (a.ts||0)-(b.ts||0)}),cnt);
+  };
+}
+function a4Build(c,list){
+  var sh=db.shop||{},td='border:1px solid #888;padding:1.5px 6px',tot=0,paidT=0,remT=0;
+  var ln=function(a,b,bold){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0'+(bold?';font-weight:700':'')+'"><span>'+a+'</span><span>'+b+'</span></div>'};
+  var d1=function(ts){var d=new Date(ts);return d.toLocaleDateString('vi-VN')};
+  var head='<div style="text-align:center;font-size:13px;line-height:1.3">'+(sh.name?'<b style="font-size:15px">'+esc(sh.name)+'</b>':'')+(sh.phone?(sh.name?' · ':'')+'ĐT: '+esc(sh.phone):'')+(sh.addr?((sh.name||sh.phone)?' · ':'')+esc(sh.addr):'')+'</div>'+
+    '<div style="text-align:center;font-size:19px;font-weight:700;margin:10px 0 8px">BẢNG KÊ MUA HÀNG</div>'+
+    '<div>Khách hàng: <b>'+esc(c.name||'Khách lẻ')+'</b>'+(phs(c)?' · '+esc(phs(c)):'')+'</div>'+
+    '<div style="font-size:12px;color:#444">'+list.length+' đơn · từ '+d1(list[0].ts)+' đến '+d1(list[list.length-1].ts)+'</div>';
+  var blocks=list.map(function(t){
+    var items=t.items||[{name:t.note||'Hóa đơn',price:t.amount,qty:1}];
+    var pays=db.t.filter(function(x){return x.type==='pay'&&x.oid===t.id}),paid=t.paid+pays.reduce(function(s,x){return s+x.amount},0),rem=t.amount-paid;
+    tot+=t.amount;paidT+=paid;remT+=rem;
+    var rows=items.map(function(x){return '<tr><td style="'+td+'">'+esc(x.name||'Hàng hóa')+'</td><td style="'+td+';text-align:right">'+x.qty+'</td><td style="'+td+';text-align:right">'+nf(x.price)+'</td><td style="'+td+';text-align:right">'+nf(x.price*x.qty)+'</td></tr>'}).join('');
+    return '<div class="a4b" style="margin-top:7px"><div style="display:flex;justify-content:space-between;font-weight:700;background:#eee;padding:2px 6px;border:1px solid #888;border-bottom:0"><span>'+esc(t.code||'')+'</span><span>'+dt(t.ts)+'</span></div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:12px;line-height:1.25"><tr><th style="'+td+';text-align:left">Mặt hàng</th><th style="'+td+';width:12%">SL</th><th style="'+td+';width:17%">Đơn giá</th><th style="'+td+';width:19%">Thành tiền</th></tr>'+rows+'</table>'+
+      '<div style="text-align:right;font-size:12.5px;padding-top:2px">Cộng <b>'+nf(t.amount)+'</b> · Đã trả '+nf(paid)+' · '+(rem>0?'Còn <b>'+nf(rem)+'</b>':'Đã đủ')+'</div></div>';
+  });
+  var foot='<div style="border-top:2px solid #000;margin-top:12px;padding-top:6px">'+ln('Tổng cộng '+list.length+' đơn','<b>'+fmt(tot)+'</b>')+ln('Tổng đã thanh toán',fmt(paidT))+ln('Còn lại phải thu',remT>0?fmt(remT):'Đã thanh toán đủ',true)+(remT>0?'<div style="margin-top:4px;font-style:italic">Bằng chữ: <b>'+viW(remT)+'.</b></div>':'')+'</div>'+
+    '<div style="display:flex;justify-content:space-between;text-align:center;margin-top:14px"><div style="width:46%"><b>Xác nhận bên mua</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div><div style="width:46%"><b>Chữ ký người bán</b><div style="font-style:italic;font-size:.85em">(Ký, ghi rõ họ tên)</div><div style="height:56px"></div></div></div>';
+  return {head:head,blocks:blocks,foot:foot,cont:'<div style="font-size:12px;color:#444">Khách hàng: <b>'+esc(c.name||'')+'</b> · tiếp theo</div>'};
+}
+function a4Host(W,html){
+  var host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px';
+  var cl=document.createElement('div');cl.style.cssText='background:#fff;color:#000;padding:26px;font-size:13px;line-height:1.4;width:'+W+'px;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif';cl.innerHTML=html;host.appendChild(cl);document.body.appendChild(host);
+  return {host:host,cl:cl};
+}
+function a4Pages(W,b){
+  var cap=Math.floor(W*297/210)-4,h0=a4Host(W,b.head+b.blocks.join('')+b.foot+b.cont),pad=52,
+      hs=function(el){return el.getBoundingClientRect().height};
+  var kids=[].slice.call(h0.cl.children),hH=hs(kids[0])+hs(kids[1])+hs(kids[2])+hs(kids[3]);
+  var nb=b.blocks.length,bh=kids.slice(4,4+nb).map(function(e){return hs(e)+7}),fH=hs(kids[4+nb])+hs(kids[5+nb])+14,cH=hs(kids[6+nb])+8;
+  h0.host.remove();
+  var pages=[],cur={h:[],blk:[]},used=pad+hH;
+  for(var i=0;i<nb;i++){
+    if(cur.blk.length&&used+bh[i]>cap){pages.push(cur);cur={h:[],blk:[]};used=pad+cH}
+    cur.blk.push(i);used+=bh[i];
+  }
+  var last=cur;if(used+fH>cap){pages.push(cur);last={h:[],blk:[]}}
+  pages.push(last);last.foot=true;
+  return pages.map(function(pg,k){return b.head.length&&k===0?b.head+pg.blk.map(function(i){return b.blocks[i]}).join('')+(pg.foot?b.foot:''):b.cont+pg.blk.map(function(i){return b.blocks[i]}).join('')+(pg.foot?b.foot:'')});
+}
+function a4Img(W,html){
+  var o=a4Host(W,html),H=Math.ceil(o.cl.getBoundingClientRect().height)+2,xml=new XMLSerializer().serializeToString(o.cl);o.host.remove();
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+xml+'</div></foreignObject></svg>';
+  return new Promise(function(res,rej){var im=new Image();im.onload=function(){res({im:im,w:W,h:H})};im.onerror=function(){rej(new Error('Không tạo được ảnh'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+}
+function a4Run(c,list,nb){
+  var sh=db.shop||{},ip=(sh.pip4||'').trim();
+  if(!ip){toast('Chưa nhập địa chỉ máy in A4');return}
+  if(window.__prnBusy){toast('Đang in, vui lòng đợi…');return}
+  window.__prnBusy=1;
+  var CW=2480,CH=3508,W=700,sc=CW/W,t0=Date.now(),t1=0,t2=0;
+  var fail=function(e){window.__prnBusy=0;prgEnd('✗ Không in được: '+((e&&e.message)||e),9000)};
+  prgShow('⏳ 1/3 Đang tạo bảng kê A4 ('+list.length+' đơn)…');
+  var pages;
+  try{pages=a4Pages(W,a4Build(c,list))}catch(e){fail(e);return}
+  if(pages.length>4){fail(new Error('Quá nhiều đơn, cần '+pages.length+' trang. Hãy chọn ít đơn hơn (tối đa 4 trang)'));return}
+  Promise.all(pages.map(function(h){return a4Img(W,h)})).then(function(imgs){
+    var g=new Uint8Array(CW*CH*imgs.length);
+    imgs.forEach(function(r,k){
+      var cv=document.createElement('canvas');cv.width=CW;cv.height=CH;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,CW,CH);
+      var kf=Math.min(1,CH/(r.h*sc));x.drawImage(r.im,0,0,r.w*sc*kf,r.h*sc*kf);
+      var px=x.getImageData(0,0,CW,CH).data,off=k*CW*CH,i;
+      for(i=0;i<CW*CH;i++){g[off+i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000|0}
+    });
+    return g;
+  }).then(function(g){
+    prgShow('⏳ 2/3 Đang nén ảnh…');
+    if(typeof CompressionStream==='undefined'||typeof Response==='undefined')return {z:0,u:g};
+    return new Response(new Blob([g]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){return {z:1,u:new Uint8Array(ab)}},function(){return {z:0,u:g}});
+  }).then(function(r){
+    t1=Date.now();prgShow('⏳ 3/3 Đang gửi tới máy in A4 (đã tạo ảnh '+((t1-t0)/1000).toFixed(1)+'s)…');
+    return window.__qs.srvPost({print:{ip:ip,ipp:1,fmt:'gray',z:r.z,w:CW,h:CH,np:pages.length,paper:'a4',copies:nb||1,d:b64u8(r.u)}});
+  }).then(function(r){
+    window.__prnBusy=0;t2=Date.now();
+    if(r&&r.ok)prgEnd('✓ Máy in A4 đã nhận lệnh: '+list.length+' đơn, '+pages.length+' trang'+(r.copies>1?' × '+r.copies+' bản':'')+'. Máy in có thể cần vài giây làm nóng trước khi in.',9000);
+    else prgEnd('✗ Không in được: '+((r&&r.err)||'máy chủ không trả lời'),9000);
+  }).catch(fail);
 }
 function a5Copies(b){window.__a5c=window.__a5c===2?1:2;b.textContent=window.__a5c+' bản'}
 window.a5Copies=a5Copies;window.invA5=invA5;
