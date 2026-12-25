@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-402</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-403</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -14514,7 +14514,7 @@ function a4Pick(){
   if(!ords.length){toast('Khách này chưa có đơn');return}
   var o=document.createElement('div');o.className='ov';o.style.zIndex=90;
   var rows=ords.map(function(t,i){var r=remOf(t);return '<label style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)"><input type="checkbox" class="a4k" data-i="'+i+'" style="width:auto;margin:0" checked><span style="flex:1"><b>'+esc(t.code||'')+'</b> · '+dt(t.ts)+'<br><span class="mut" style="font-size:13px">'+fmt(t.amount)+(r>0?' · còn nợ '+fmt(r):' · đã trả đủ')+'</span></span></label>'}).join('');
-  o.innerHTML='<div class="box"><h1>In A4 · '+esc(c.name||'')+'</h1><div class="mut" style="font-size:13px;margin-bottom:6px">Chọn các đơn cần in lên tờ A4 (mặc định chọn tất cả).</div><div style="display:flex;gap:8px;margin-bottom:6px"><button type="button" id="a4all" style="flex:1">Chọn tất cả</button><button type="button" id="a4none" style="flex:1">Bỏ chọn</button><button type="button" id="a4n" style="flex:0 0 auto;padding-left:12px;padding-right:12px">1 bản</button></div><div style="max-height:48vh;overflow:auto">'+rows+'</div><div id="a4sum" class="mut" style="font-size:13px;margin-top:6px"></div><div class="btns"><button id="a4x">Huỷ</button><button class="p" id="a4go">In A4</button></div></div>';
+  o.innerHTML='<div class="box"><h1>In A4 · '+esc(c.name||'')+'</h1><div class="mut" style="font-size:13px;margin-bottom:6px">Chọn các đơn cần in lên tờ A4 (mặc định chọn tất cả).</div><div style="display:flex;gap:8px;margin-bottom:6px"><button type="button" id="a4all" style="flex:1">Chọn tất cả</button><button type="button" id="a4none" style="flex:1">Bỏ chọn</button><button type="button" id="a4n" style="flex:0 0 auto;padding-left:12px;padding-right:12px">1 bản</button></div><div style="max-height:48vh;overflow:auto">'+rows+'</div><div id="a4sum" class="mut" style="font-size:13px;margin-top:6px"></div><div class="btns"><button id="a4x">Huỷ</button><button id="a4pv">Xem trước</button><button class="p" id="a4go">In A4</button></div></div>';
   document.body.appendChild(o);
   var cnt=1,upd=function(){var n=0,sum=0;[].slice.call(o.querySelectorAll('.a4k')).forEach(function(k){if(k.checked){n++;sum+=remOf(ords[+k.getAttribute('data-i')])}});o.querySelector('#a4sum').textContent='Đã chọn '+n+' đơn'+(n?' · còn nợ cộng dồn '+fmt(sum):'')};
   o.addEventListener('change',upd);upd();
@@ -14522,11 +14522,9 @@ function a4Pick(){
   o.querySelector('#a4none').onclick=function(){[].slice.call(o.querySelectorAll('.a4k')).forEach(function(k){k.checked=false});upd()};
   o.querySelector('#a4n').onclick=function(){cnt=cnt===2?1:2;this.textContent=cnt+' bản'};
   o.querySelector('#a4x').onclick=function(){o.remove()};
-  o.querySelector('#a4go').onclick=function(){
-    var sel=[].slice.call(o.querySelectorAll('.a4k')).filter(function(k){return k.checked}).map(function(k){return ords[+k.getAttribute('data-i')]});
-    if(!sel.length){toast('Chưa chọn đơn nào');return}
-    o.remove();a4Run(c,sel.sort(function(a,b){return (a.ts||0)-(b.ts||0)}),cnt);
-  };
+  var pick=function(){var sel=[].slice.call(o.querySelectorAll('.a4k')).filter(function(k){return k.checked}).map(function(k){return ords[+k.getAttribute('data-i')]});if(!sel.length){toast('Chưa chọn đơn nào');return null}return sel.sort(function(a,b){return (a.ts||0)-(b.ts||0)})};
+  o.querySelector('#a4go').onclick=function(){var sel=pick();if(!sel)return;o.remove();a4Run(c,sel,cnt)};
+  o.querySelector('#a4pv').onclick=function(){var sel=pick();if(!sel)return;a4Preview(c,sel,cnt,o)};
 }
 function a4Build(c,list){
   var sh=db.shop||{},td='border:1px solid #888;padding:1.5px 6px',tot=0,paidT=0,remT=0;
@@ -14573,6 +14571,25 @@ function a4Img(W,html){
   var o=a4Host(W,html),H=Math.ceil(o.cl.getBoundingClientRect().height)+2,xml=new XMLSerializer().serializeToString(o.cl);o.host.remove();
   var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+xml+'</div></foreignObject></svg>';
   return new Promise(function(res,rej){var im=new Image();im.onload=function(){res({im:im,w:W,h:H})};im.onerror=function(){rej(new Error('Không tạo được ảnh'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+}
+function a4Preview(c,list,nb,chooser){
+  var W=700,pages,bx=document.createElement('div');
+  try{pages=a4Pages(W,a4Build(c,list))}catch(e){toast('Không tạo được bản xem: '+((e&&e.message)||e));return}
+  var ov=document.createElement('div');ov.className='ov';ov.style.cssText='z-index:95;align-items:stretch';
+  ov.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div style="display:flex;gap:8px;padding:10px"><button id="a4px" style="flex:1">Quay lại</button><button class="p" id="a4pp" style="flex:1">🖨 In A4</button></div><div class="mut" style="padding:0 12px 6px;font-size:13px">Xem trước '+pages.length+' trang A4 ('+list.length+' đơn)'+(pages.length>4?' · QUÁ 4 TRANG, hãy chọn bớt đơn':'')+'</div><div id="a4pg" style="flex:1;overflow:auto;padding:0 10px 12px;background:#d9dde1"><div class="mut" style="padding:12px">Đang tạo bản xem…</div></div></div>';
+  document.body.appendChild(ov);
+  ov.querySelector('#a4px').onclick=function(){ov.remove()};
+  ov.querySelector('#a4pp').onclick=function(){ov.remove();if(chooser)chooser.remove();a4Run(c,list,nb)};
+  Promise.all(pages.map(function(h){return a4Img(W,h)})).then(function(imgs){
+    var box=ov.querySelector('#a4pg');box.innerHTML='';
+    imgs.forEach(function(r,k){
+      var PH=Math.round(W*297/210),cv=document.createElement('canvas'),q=2;cv.width=W*q;cv.height=PH*q;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);
+      var kf=Math.min(1,PH/r.h);x.drawImage(r.im,0,0,r.w*q*kf,r.h*q*kf);
+      var im=document.createElement('img');im.src=cv.toDataURL('image/jpeg',0.9);im.style.cssText='width:100%;display:block;margin:10px 0 2px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)';
+      var lb=document.createElement('div');lb.className='mut';lb.style.cssText='font-size:12px;text-align:center;margin-bottom:6px';lb.textContent='Trang '+(k+1)+'/'+imgs.length;
+      box.appendChild(im);box.appendChild(lb);
+    });
+  }).catch(function(e){ov.querySelector('#a4pg').textContent='Không tạo được bản xem: '+((e&&e.message)||e)});
 }
 function a4Run(c,list,nb){
   var sh=db.shop||{},ip=(sh.pip4||'').trim();
