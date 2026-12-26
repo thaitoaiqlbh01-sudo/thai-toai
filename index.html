@@ -1831,6 +1831,7 @@ window.addEventListener('load',function(){
         }).catch(function(e){toast('Sao lưu tự động chưa xong: '+((e&&e.message)||'')+' (sẽ thử lại)')}).then(function(){busy=0});
       }catch(e){busy=0}
     }
+
     window.__bkAuto=auto;
     function info(){
       if(!document.getElementById('bkgo')){return}
@@ -1844,7 +1845,7 @@ window.addEventListener('load',function(){
       tmo(post({act:'status'}),8000).then(function(r){
         if(!r||!r.ok){d.textContent='Sao lưu tự động: máy chủ tiệm chưa hỗ trợ (cần bản v25 trở lên).';return}
         var f=function(t){return t?new Date(t).toLocaleString('vi-VN'):'chưa có'};
-        d.innerHTML='<b>Sao lưu tự động (mỗi đêm sau '+r.gio+'h, 1 file ghi đè):</b><br>File của app: '+f(r.lastApp)+(r.lastSize?' ('+Math.round(r.lastSize/1048576)+' MB)':'')+(r.due?' · <span class="red">đang chờ sao lưu tối nay</span>':'')+'<br>Thư mục dữ liệu máy chủ: '+f(r.lastMirror)+(r.mirrorMsg?' · '+esc(r.mirrorMsg):'')+'<br>USB gần nhất: '+(r.usb&&r.usb.last?f(r.usb.last)+' · '+(r.usb.ok===true?'<span class="grn">xong</span>':(r.usb.ok===false?'<span class="red">lỗi</span>':''))+' · '+esc(r.usb.msg||''):'chưa có (cắm USB vào máy tính tiệm để tự chép)')+'<br><span style="font-size:12px">Lưu ở: '+esc(r.dir||'')+'</span><div style="margin-top:6px"><button type="button" id="bknow" style="height:36px;padding:0 12px;font-size:14px">Sao lưu lên máy chủ ngay</button></div>';
+        d.innerHTML='<b>Sao lưu tự động (mỗi đêm sau '+r.gio+'h, 1 file ghi đè):</b><br>File của app: '+f(r.lastApp)+(r.lastSize?' ('+Math.round(r.lastSize/1048576)+' MB)':'')+(r.due?' · <span class="red">đang chờ sao lưu tối nay</span>':'')+'<br>Thư mục dữ liệu máy chủ: '+f(r.lastMirror)+(r.mirrorMsg?' · '+esc(r.mirrorMsg):'')+'<br>Chép USB: dùng chương trình riêng "Sao lưu USB" trên máy tính tiệm (không nằm trong app).'+'<br><span style="font-size:12px">Lưu ở: '+esc(r.dir||'')+'</span><div style="margin-top:6px"><button type="button" id="bknow" style="height:36px;padding:0 12px;font-size:14px">Sao lưu lên máy chủ ngay</button></div>';
         var b=document.getElementById('bknow');if(b)b.onclick=function(){b.disabled=true;b.textContent='Đang gửi…';busy=0;tmo(post({act:'claim',force:1}),8000).then(function(r){return bkBuild()}).then(function(o){var txt=JSON.stringify(o),CH=3*1024*1024,n=Math.max(1,Math.ceil(txt.length/CH)),id=('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).toLowerCase(),i=0;var next=function(){return post({act:'put',id:id,i:i,n:n,d:txt.slice(i*CH,(i+1)*CH)}).then(function(r2){if(!r2||!r2.ok)throw new Error((r2&&r2.err)||'Máy chủ không nhận được');i++;if(i<n)return next();toast('Đã sao lưu lên máy chủ tiệm')})};return next()}).catch(function(e){toast('Chưa xong: '+((e&&e.message)||''))}).then(function(){var x=document.getElementById('bkst');if(x)x.remove();info()})};
       },function(){d.textContent='Sao lưu tự động: không nối được máy chủ tiệm.'});
     }
@@ -2268,7 +2269,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-426</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-429</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
