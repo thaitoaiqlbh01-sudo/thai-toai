@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-408</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-409</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -14454,37 +14454,63 @@ function invA5(){
   if(!ip){toast('Chưa nhập địa chỉ máy in A5. Bấm "Thông tin cửa hàng" để nhập');return}
   if(window.__prnBusy){toast('Đang in, vui lòng đợi…');return}
   window.__prnBusy=1;
-  var a4c=(sh.a5m!=='a5'),PW=1748,PH=2480,t0=Date.now(),t1=0,t2=0;
+  var np=1,a4c=(sh.a5m!=='a5'),PW=1748,PH=2480,t0=Date.now(),t1=0,t2=0;
   var fail=function(e){window.__prnBusy=0;prgEnd('✗ Không in được: '+((e&&e.message)||e),9000)};
   prgShow('⏳ 1/3 Đang tạo ảnh hóa đơn…');
   invImg('pdf',Math.round(PW*0.92)/560,560).then(function(o){
     return new Promise(function(res,rej){
       var im=new Image(),u=URL.createObjectURL(o.b);
       im.onload=function(){
-        var m=Math.round(PW*0.04),cv=document.createElement('canvas');cv.width=PW;cv.height=PH;
-        var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
-        var k=(PW-2*m)/im.width;if(im.height*k>PH-2*m)k=(PH-2*m)/im.height;
-        x.drawImage(im,m,m,im.width*k,im.height*k);URL.revokeObjectURL(u);
-        var px=x.getImageData(0,0,PW,PH).data,g=new Uint8Array(PW*PH),i;
-        for(i=0;i<g.length;i++){g[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000|0}
-        res(g);
+        var m=Math.round(PW*0.04),Hc=PH-2*m,k=(PW-2*m)/im.width,tot=im.height*k,pages=[];
+        var gray=function(cv){var x=cv.getContext('2d'),px=x.getImageData(0,0,PW,PH).data,g=new Uint8Array(PW*PH),i;for(i=0;i<g.length;i++){g[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000|0}return g};
+        var mkp=function(sy,sh2,k2,label){
+          var cv=document.createElement('canvas');cv.width=PW;cv.height=PH;
+          var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
+          x.drawImage(im,0,sy,im.width,sh2,m,m,im.width*k2,sh2*k2);
+          if(label){x.fillStyle='#000';x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.fillText(label,PW/2,PH-Math.round(m*0.3))}
+          return gray(cv);
+        };
+        if(tot<=Hc*1.12){
+          if(tot>Hc)k=Hc/im.height;
+          pages.push(mkp(0,im.height,k,''));
+        }else{
+          var fw=PW-2*m,fh=Math.ceil(tot),fc=document.createElement('canvas');fc.width=fw;fc.height=fh;
+          var fx=fc.getContext('2d');fx.fillStyle='#fff';fx.fillRect(0,0,fw,fh);fx.drawImage(im,0,0,fw,fh);
+          var fd=fx.getImageData(0,0,fw,fh).data;
+          var blank=function(y){var d=0,n=0;for(var xx=0;xx<fw;xx+=3){n++;if(fd[(y*fw+xx)*4]<235)d++}return d<=n*0.03};
+          var cuts=[0],pos=0,y;
+          while(fh-pos>Hc){
+            var c=pos+Hc,lo=pos+Math.round(Hc*0.6);
+            var isLine=function(y){var d=0,n=0;for(var xx=0;xx<fw;xx+=3){n++;if(fd[(y*fw+xx)*4]<200)d++}return d>=n*0.6};
+            for(y=c-6;y>lo;y--){if(isLine(y))break}
+            if(y>lo){while(y<c&&isLine(y+1))y++;y=y+1}
+            else{for(y=c;y>lo;y--){if(blank(y))break}if(y<=lo)y=c}
+            cuts.push(y);pos=y;
+            if(cuts.length>6)break;
+          }
+          cuts.push(fh);
+          if(cuts.length-1>4){URL.revokeObjectURL(u);rej(new Error('Hoá đơn quá dài (quá 4 trang A5)'));return}
+          for(var pi=0;pi<cuts.length-1;pi++)pages.push(mkp(cuts[pi]/k,(cuts[pi+1]-cuts[pi])/k,k,'Trang '+(pi+1)+'/'+(cuts.length-1)));
+        }
+        URL.revokeObjectURL(u);
+        res(pages);
       };
       im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Không tạo được ảnh'))};
       im.src=u;
     });
   }).then(function(g){
-    if(a4c)g=a5Wrap(g,PW,PH);prgShow('⏳ 2/3 Đang nén ảnh…');
+    var pgs=g,gw=a4c?2480:PW,gh=a4c?3508:PH;np=pgs.length;g=new Uint8Array(gw*gh*np);pgs.forEach(function(p,i){g.set(a4c?a5Wrap(p,PW,PH):p,i*gw*gh)});prgShow('⏳ 2/3 Đang nén ảnh…');
     if(typeof CompressionStream==='undefined'||typeof Response==='undefined')return {z:0,u:g};
     return new Response(new Blob([g]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){return {z:1,u:new Uint8Array(ab)}},function(){return {z:0,u:g}});
   }).then(function(r){
     t1=Date.now();
     prgShow('⏳ 3/3 Đang gửi tới máy in A5 (đã tạo ảnh '+((t1-t0)/1000).toFixed(1)+'s)…');
-    var nb=window.__a5c===2?2:1;return window.__qs.srvPost({print:{ip:ip,ipp:1,fmt:'gray',z:r.z,w:a4c?2480:PW,h:a4c?3508:PH,paper:a4c?'a4':'a5',copies:nb,d:b64u8(r.u)}});
+    var nb=window.__a5c===2?2:1;return window.__qs.srvPost({print:{ip:ip,ipp:1,fmt:'gray',z:r.z,w:a4c?2480:PW,h:a4c?3508:PH,paper:a4c?'a4':'a5',copies:nb,np:np,duplex:np>1?1:0,d:b64u8(r.u)}});
   }).then(function(r){
     window.__prnBusy=0;t2=Date.now();
     if(r&&r.ok){
       var ms=r.ms||{};
-      prgEnd('✓ Máy in đã nhận lệnh'+(r.copies>1?' ('+r.copies+' bản)':'')+'. Tạo ảnh '+((t1-t0)/1000).toFixed(1)+'s · gửi '+((t2-t1)/1000).toFixed(1)+'s'+(ms.gui!=null?' (máy in nhận '+(ms.gui/1000).toFixed(1)+'s)':'')+'. Máy in có thể cần vài giây làm nóng trước khi in.',9000);
+      prgEnd('✓ Máy in đã nhận lệnh'+(r.copies>1?' ('+r.copies+' bản)':'')+(np>1?(r.duplex?' · in 2 mặt ('+r.sheets+' tờ giấy)':' · '+np+' trang'):'')+(r.note?' · '+r.note:'')+'. Tạo ảnh '+((t1-t0)/1000).toFixed(1)+'s · gửi '+((t2-t1)/1000).toFixed(1)+'s'+(ms.gui!=null?' (máy in nhận '+(ms.gui/1000).toFixed(1)+'s)':'')+'. Máy in có thể cần vài giây làm nóng trước khi in.',9000);
     }else prgEnd('✗ Không in được: '+((r&&r.err)||'máy chủ không trả lời'),9000);
   }).catch(fail);
 }
