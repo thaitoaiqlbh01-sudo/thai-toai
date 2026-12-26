@@ -1584,7 +1584,7 @@ function ncOpen(name){
   if(!isAdmin()){toast('Chỉ tài khoản admin được nhắn tin với nhà phân phối');return}
   document.querySelectorAll('#ncov').forEach(function(e){e.remove()});
   var o=document.createElement('div');o.id='ncov';o.className='ov';o.style.zIndex=97;
-  o.innerHTML='<div class="box" style="display:flex;flex-direction:column;height:min(88vh,660px)"><h1 style="margin-bottom:4px">💬 '+esc(name)+'</h1><div class="mut" style="font-size:12px;margin-bottom:6px">Trao đổi, báo giá riêng với nhà phân phối. Họ nhắn qua link công nợ. Lịch sử được lưu và sao lưu cùng dữ liệu.</div><div id="ncl" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px"></div><div style="display:flex;gap:6px;margin-top:8px;align-items:flex-end"><button id="ncp" title="Gửi ảnh" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center">📷</button><button id="ncr" title="Ghi âm" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center">🎤</button><textarea id="nci" rows="1" placeholder="Nhập tin nhắn…" style="flex:1;min-width:0;min-height:44px;max-height:120px;border-radius:22px;padding:11px 14px;resize:none;box-sizing:border-box;margin:0"></textarea><button class="p" id="ncs" title="Gửi" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-size:18px">➤</button></div><button id="ncx" style="width:100%;margin-top:8px">Đóng</button></div>';
+  o.innerHTML='<div class="box" style="display:flex;flex-direction:column;height:min(88vh,660px)"><h1 style="margin-bottom:4px">💬 '+esc(name)+'</h1><div class="mut" style="font-size:12px;margin-bottom:6px">Trao đổi, báo giá riêng với nhà phân phối. Họ nhắn qua link công nợ. Lịch sử được lưu và sao lưu cùng dữ liệu.</div><div id="ncl" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px"></div><div style="display:flex;gap:6px;margin-top:8px;align-items:flex-end"><button id="ncp" title="Gửi ảnh" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center">📷</button><button id="ncr" title="Ghi âm" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center">🎤</button><textarea id="nci" rows="1" placeholder="Nhập tin nhắn…" style="flex:1;min-width:0;min-height:44px;max-height:120px;border-radius:22px;padding:11px 14px;resize:none;box-sizing:border-box;margin:0"></textarea><button class="p" id="ncs" title="Gửi" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-size:18px"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div><button id="ncx" style="width:100%;margin-top:8px">Đóng</button></div>';
   document.body.appendChild(o);
   var draw=function(){
     var box=o.querySelector('#ncl');if(!box)return;
@@ -1776,6 +1776,80 @@ window.addEventListener('load',function(){
       if(c)cccdLog(c,b,chg);
       return r;
     };
+  })();
+
+  /* ----- Sao lưu đủ: kèm danh sách link (hạn, khoá, chế độ hiển thị…) lấy từ máy chủ tiệm; khi khôi phục thì nạp lại cho máy chủ ----- */
+  (function(){
+    function tmo(p,ms){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},ms)})])}
+    var oBB=bkBuild;
+    bkBuild=window.bkBuild=function(){
+      return oBB.apply(this,arguments).then(function(o){
+        try{
+          if(!isAdmin()||!shareBase()||!window.__qs||!window.__qs.srvPost)return o;
+          return tmo(window.__qs.srvPost({share:{act:'export'}}),9000).then(function(r){
+            if(r&&r.ok&&Array.isArray(r.links)){o.srv={ts:r.ts,links:r.links};o.ver='1.2'}else o.srvErr=1;return o;
+          },function(){o.srvErr=1;return o});
+        }catch(e){return o}
+      });
+    };
+    var oBA=bkApply;
+    bkApply=window.bkApply=function(o){
+      return oBA.apply(this,arguments).then(function(){
+        try{
+          if(o&&o.srv&&Array.isArray(o.srv.links)&&o.srv.links.length&&isAdmin()&&shareBase()&&window.__qs&&window.__qs.srvPost)
+            return tmo(window.__qs.srvPost({share:{act:'restore',links:o.srv.links}}),9000).then(function(r){if(r&&r.ok)toast('Đã nạp lại '+(r.created+r.updated)+' link công nợ cho máy chủ tiệm');else toast('Chưa nạp lại được link cho máy chủ tiệm (cần máy chủ v24)')},function(){toast('Chưa nạp lại được link cho máy chủ tiệm, hãy khôi phục lại khi máy chủ chạy')});
+        }catch(e){}
+      });
+    };
+    document.addEventListener('click',function(){},true);
+  })();
+
+  /* ----- Sao lưu tự động mỗi đêm (sau 22h) lên máy chủ tiệm: 1 file duy nhất, ghi đè file cũ ----- */
+  (function(){
+    var busy=0;
+    function tmo(p,ms){return Promise.race([p,new Promise(function(_,rj){setTimeout(function(){rj(new Error('timeout'))},ms)})])}
+    function post(o){return window.__qs.srvPost({bk:o})}
+    function pc(){return document.documentElement.classList.contains('pc')}
+    function auto(){
+      try{
+        if(busy||!isAdmin()||!shareBase()||!pc()||!window.__qs||!window.__qs.srvPost||document.hidden)return;
+        var st=window.__qs.st();if(!st.lastOk||Date.now()-st.lastOk>15*60000)return; /* chỉ khi máy này vừa đồng bộ xong, tránh sao lưu dữ liệu thiếu */
+        busy=1;
+        tmo(post({act:'claim'}),8000).then(function(r){
+          if(!r||!r.ok||!r.go){busy=0;return}
+          return bkBuild().then(function(o){
+            var txt=JSON.stringify(o),CH=3*1024*1024,n=Math.max(1,Math.ceil(txt.length/CH)),id=('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).toLowerCase(),i=0;
+            var next=function(){
+              return post({act:'put',id:id,i:i,n:n,d:txt.slice(i*CH,(i+1)*CH)}).then(function(r2){
+                if(!r2||!r2.ok)throw new Error((r2&&r2.err)||'Máy chủ không nhận được');
+                i++;if(i<n)return next();
+                toast('Đã sao lưu tự động lên máy chủ tiệm ('+Math.round(txt.length/1048576)+' MB)');
+              });
+            };
+            return next();
+          });
+        }).catch(function(e){toast('Sao lưu tự động chưa xong: '+((e&&e.message)||'')+' (sẽ thử lại)')}).then(function(){busy=0});
+      }catch(e){busy=0}
+    }
+    window.__bkAuto=auto;
+    function info(){
+      if(!document.getElementById('bkgo')){return}
+      var gs0=document.querySelectorAll('#bkgo'),g0=gs0[gs0.length-1],card0=g0&&g0.parentNode&&g0.parentNode.parentNode;
+      [].slice.call(document.querySelectorAll('#bkst')).forEach(function(x){if(x.parentNode!==card0)x.remove()});
+      if(document.getElementById('bkst'))return;
+      var gs=document.querySelectorAll('#bkgo'),g=gs[gs.length-1],box=g&&g.parentNode&&g.parentNode.parentNode;if(!box)return;
+      var d=document.createElement('div');d.id='bkst';d.className='mut';d.style.cssText='font-size:13px;margin-top:10px;line-height:1.5';d.textContent='Sao lưu tự động của máy chủ tiệm: đang kiểm tra…';
+      box.appendChild(d);
+      if(!isAdmin()||!shareBase()){d.textContent='Sao lưu tự động: cần admin và đã cài máy chủ tiệm.';return}
+      tmo(post({act:'status'}),8000).then(function(r){
+        if(!r||!r.ok){d.textContent='Sao lưu tự động: máy chủ tiệm chưa hỗ trợ (cần bản v25 trở lên).';return}
+        var f=function(t){return t?new Date(t).toLocaleString('vi-VN'):'chưa có'};
+        d.innerHTML='<b>Sao lưu tự động (mỗi đêm sau '+r.gio+'h, 1 file ghi đè):</b><br>File của app: '+f(r.lastApp)+(r.lastSize?' ('+Math.round(r.lastSize/1048576)+' MB)':'')+(r.due?' · <span class="red">đang chờ sao lưu tối nay</span>':'')+'<br>Thư mục dữ liệu máy chủ: '+f(r.lastMirror)+(r.mirrorMsg?' · '+esc(r.mirrorMsg):'')+'<br>USB gần nhất: '+(r.usb&&r.usb.last?f(r.usb.last)+' · '+(r.usb.ok===true?'<span class="grn">xong</span>':(r.usb.ok===false?'<span class="red">lỗi</span>':''))+' · '+esc(r.usb.msg||''):'chưa có (cắm USB vào máy tính tiệm để tự chép)')+'<br><span style="font-size:12px">Lưu ở: '+esc(r.dir||'')+'</span><div style="margin-top:6px"><button type="button" id="bknow" style="height:36px;padding:0 12px;font-size:14px">Sao lưu lên máy chủ ngay</button></div>';
+        var b=document.getElementById('bknow');if(b)b.onclick=function(){b.disabled=true;b.textContent='Đang gửi…';busy=0;tmo(post({act:'claim',force:1}),8000).then(function(r){return bkBuild()}).then(function(o){var txt=JSON.stringify(o),CH=3*1024*1024,n=Math.max(1,Math.ceil(txt.length/CH)),id=('m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).toLowerCase(),i=0;var next=function(){return post({act:'put',id:id,i:i,n:n,d:txt.slice(i*CH,(i+1)*CH)}).then(function(r2){if(!r2||!r2.ok)throw new Error((r2&&r2.err)||'Máy chủ không nhận được');i++;if(i<n)return next();toast('Đã sao lưu lên máy chủ tiệm')})};return next()}).catch(function(e){toast('Chưa xong: '+((e&&e.message)||''))}).then(function(){var x=document.getElementById('bkst');if(x)x.remove();info()})};
+      },function(){d.textContent='Sao lưu tự động: không nối được máy chủ tiệm.'});
+    }
+    var mt0=0;try{new MutationObserver(function(){if(!document.getElementById('bkgo'))return;clearTimeout(mt0);mt0=setTimeout(info,500)}).observe(document.body,{childList:true,subtree:true})}catch(e){}
+    setTimeout(auto,40000);setInterval(auto,3*60000);
   })();
   setTimeout(function(){shareEnsure(false);ncPoll()},25000);
   setInterval(function(){shareEnsure(false)},60000);
@@ -2194,7 +2268,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-422</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-425</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -2252,7 +2326,7 @@ function bkRun(){
     var n=Object.keys(o.images).length,b=new Blob([JSON.stringify(o)],{type:'application/json'}),
     d0=new Date(),p2=function(x){return x<10?'0'+x:''+x},
     fn='sao-luu-ban-hang-'+d0.getFullYear()+p2(d0.getMonth()+1)+p2(d0.getDate())+'-'+p2(d0.getHours())+p2(d0.getMinutes())+'.json',
-    msg='Đã sao lưu: '+((o.db.c||[]).length)+' khách, '+((o.db.t||[]).length)+' giao dịch, '+n+' ảnh',
+    msg='Đã sao lưu: '+((o.db.c||[]).length)+' khách, '+((o.db.t||[]).length)+' giao dịch, '+n+' ảnh'+(o.srv?', '+o.srv.links.length+' link công nợ':(o.srvErr?'. CHƯA kèm dữ liệu link vì không nối được máy chủ tiệm':'')),
     done=function(){try{localStorage.setItem('ql_lastbk',String(Date.now()))}catch(e){}toast(msg)},
     legacy=function(){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);done()},
     cl=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null);
@@ -2287,7 +2361,7 @@ function bkPick(){
     if(!isAdmin())return;
     var lb='';try{var v=+localStorage.getItem('ql_lastbk');if(v)lb='Sao lưu gần nhất: '+new Date(v).toLocaleString('vi-VN')}catch(e){}
     var d=document.createElement('div');d.id='bkbox';d.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-    d.innerHTML='<div><b>Sao lưu &amp; khôi phục</b></div><div class="mut" style="font-size:13px;margin:2px 0 8px">Sao lưu toàn bộ dữ liệu (khách hàng, đơn hàng, công nợ, sổ nhà phân phối, hàng hóa, cài đặt) cùng tất cả ảnh vào một file.'+(lb?'<br>'+lb:'')+'</div><div style="display:flex;gap:8px"><button type="button" class="p" style="flex:1" id="bkgo">⬇ Sao lưu</button><button type="button" style="flex:1" id="bkrs">⬆ Khôi phục</button></div>';
+    d.innerHTML='<div><b>Sao lưu &amp; khôi phục</b></div><div class="mut" style="font-size:13px;margin:2px 0 8px">Sao lưu toàn bộ dữ liệu (khách hàng, đơn hàng, công nợ, sổ nhà phân phối, hàng hóa, cài đặt) cùng tất cả ảnh, tin nhắn NPP và danh sách link công nợ (hạn dùng, khoá…) vào một file.'+(lb?'<br>'+lb:'')+'</div><div style="display:flex;gap:8px"><button type="button" class="p" style="flex:1" id="bkgo">⬇ Sao lưu</button><button type="button" style="flex:1" id="bkrs">⬆ Khôi phục</button></div>';
     d.querySelector('#bkgo').onclick=bkRun;d.querySelector('#bkrs').onclick=bkPick;
     var pc=b.querySelector('#pcmode');(pc||h).insertAdjacentElement('afterend',d);
   }
@@ -2398,7 +2472,7 @@ function bkPick(){
         if(!b.querySelector('#bkbox')&&isAdmin()){
           var lb='';try{var v=+localStorage.getItem('ql_lastbk');if(v)lb='Sao lưu gần nhất: '+new Date(v).toLocaleString('vi-VN')}catch(e){}
           var e2=document.createElement('div');e2.id='bkbox';e2.style.cssText='border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0';
-          e2.innerHTML='<div><b>Sao lưu &amp; khôi phục</b></div><div class="mut" style="font-size:13px;margin:2px 0 8px">Sao lưu toàn bộ dữ liệu (khách hàng, đơn hàng, công nợ, sổ nhà phân phối, hàng hóa, cài đặt) cùng tất cả ảnh vào một file.'+(lb?'<br>'+lb:'')+'</div><div style="display:flex;gap:8px"><button type="button" class="p" style="flex:1" id="bkgo">⬇ Sao lưu</button><button type="button" style="flex:1" id="bkrs">⬆ Khôi phục</button></div>';
+          e2.innerHTML='<div><b>Sao lưu &amp; khôi phục</b></div><div class="mut" style="font-size:13px;margin:2px 0 8px">Sao lưu toàn bộ dữ liệu (khách hàng, đơn hàng, công nợ, sổ nhà phân phối, hàng hóa, cài đặt) cùng tất cả ảnh, tin nhắn NPP và danh sách link công nợ (hạn dùng, khoá…) vào một file.'+(lb?'<br>'+lb:'')+'</div><div style="display:flex;gap:8px"><button type="button" class="p" style="flex:1" id="bkgo">⬇ Sao lưu</button><button type="button" style="flex:1" id="bkrs">⬆ Khôi phục</button></div>';
           e2.querySelector('#bkgo').onclick=bkRun;e2.querySelector('#bkrs').onclick=bkPick;
           anchor.insertAdjacentElement('afterend',e2);
         }
@@ -14645,7 +14719,7 @@ migrate();save();render();
         ((m.imgs||[]).length?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+m.imgs.map(function(k){var au=/^A-/.test(k);return '<div class="chim" data-k="ch:'+m.id+':'+k+'" style="position:relative;width:'+(au?'64':'180')+'px;height:'+(au?'48':'140')+'px;border-radius:10px;overflow:hidden;background:var(--bg);display:flex;align-items:center;justify-content:center">…</div>'}).join('')+'</div>':'')+
         '<div style="font-size:11px;margin-top:3px;opacity:.75">'+tm(m.ts)+((mine||isAdmin())?' · <a href="#" data-del="'+m.id+'" style="color:inherit">xoá</a>':'')+'</div></div></div>';
     });
-    h+='</div><div id="ccomp" style="flex:none;background:var(--card);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;border-top:1px solid var(--bd)"><button type="button" id="ccam" title="Chụp ảnh" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center">📷</button><button type="button" id="cgal" title="Chọn ảnh" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center">🖼</button><button type="button" id="crec" title="Ghi âm" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center">🎤</button><input id="ctx" placeholder="Nhập tin nhắn…" autocomplete="off" style="flex:1;min-width:0;height:44px;box-sizing:border-box;border:1px solid var(--bd);background:var(--bg);border-radius:22px;padding:0 14px;font-size:16px;box-shadow:none;margin:0;color:var(--tx)"><button type="button" id="csd" title="Gửi" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;background:var(--pri);color:var(--prit);border-color:var(--pri);font-size:18px">➤</button></div>';
+    h+='</div><div id="ccomp" style="flex:none;background:var(--card);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;border-top:1px solid var(--bd)"><button type="button" id="ccam" title="Chụp ảnh" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center">📷</button><button type="button" id="cgal" title="Chọn ảnh" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center">🖼</button><button type="button" id="crec" title="Ghi âm" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center">🎤</button><input id="ctx" placeholder="Nhập tin nhắn…" autocomplete="off" style="flex:1;min-width:0;height:44px;box-sizing:border-box;border:1px solid var(--bd);background:var(--bg);border-radius:22px;padding:0 14px;font-size:16px;box-shadow:none;margin:0;color:var(--tx)"><button type="button" id="csd" title="Gửi" style="width:44px;height:44px;min-width:44px;flex:0 0 44px;padding:0;border-radius:50%;border:1px solid var(--bd);background:#e5e7eb;color:#111;font-size:20px;line-height:1;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;background:var(--pri);color:var(--prit);border-color:var(--pri);font-size:18px"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="display:block"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg></button></div>';
     var sig=c+'|'+ms.map(function(m){return m.id}).join(',');
     var L=document.getElementById('chov');
     if(L&&L.dataset.sig===sig){markRead(c);return}
