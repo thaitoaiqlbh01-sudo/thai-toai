@@ -1429,91 +1429,168 @@ function userPw(id){
 function userDel(id){askDel('Xóa tài khoản này?',function(){db.users=users().filter(function(u){return u.id!==id});save();render()})}
 var dbSub='cus';
 function debtSeg(){return '<div style="display:flex;gap:6px;margin-bottom:10px">'+[['cus','Khách hàng'],['dist','Nợ ngoài sổ']].map(function(x){return '<button class="'+(dbSub===x[0]?'p':'')+'" style="flex:1" onclick="dbSub=\''+x[0]+'\';pgs={};render()">'+x[1]+'</button>'}).join('')+'</div>'}
-/* ===== Chia sẻ sổ nợ bằng link chỉ xem (qua máy chủ tiệm) ===== */
+/* ===== Chia sẻ công nợ cho TỪNG khách / TỪNG nhà phân phối bằng link chỉ xem (qua máy chủ tiệm) ===== */
 function shareBase(){var u='';try{u=(window.__qs.st().surl||'').trim()}catch(e){}var m=/^(https?:\/\/[^\/]+)/.exec(u);return m?m[1]:''}
 function shareLan(b){return /^https?:\/\/(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(b)}
-function shareSnap(o){
-  var sh=db.shop||{},s={shop:{name:sh.name||'',phone:sh.phone||'',addr:sh.addr||''},at:Date.now(),ph:!!o.ph};
-  if(o.cus){
-    var L=[],tot=0;
-    db.c.forEach(function(c){
-      var d=debt(c.id);if(!(d>0))return;tot+=d;
-      var od=db.t.filter(function(x){return x.type==='sale'&&x.cid===c.id&&x.status!=='cancel'&&x.status!=='draft'&&remOf(x)>0}).sort(function(a,b){return b.ts-a.ts}).map(function(x){return{c:x.code||'',t:x.ts,a:x.amount,r:remOf(x)}});
-      L.push({n:c.name||'',g:c.group||'',a:c.note||'',p:o.ph?[c.phone,c.phone2].filter(Boolean).join(', '):'',d:d,o:od});
-    });
-    L.sort(function(a,b){return b.d-a.d});
-    s.cus={on:1,total:tot,list:L};
-  }
-  if(o.npp){
-    var N=[],t2=0;
-    dlNames().forEach(function(d){
-      var w=dlOwe(d);if(!(w>0))return;t2+=w;
-      N.push({n:d,d:w,o:dlOpen(d).map(function(x){return{c:x.code||'',t:x.ts,a:x.amt,r:dlRem(x)}})});
-    });
-    N.sort(function(a,b){return b.d-a.d});
-    s.npp={on:1,total:t2,list:N};
-  }
-  return s;
-}
-function shareOpts(o){return{cus:!!o.querySelector('#shc').checked,npp:!!o.querySelector('#shn').checked,ph:!!o.querySelector('#shp').checked,days:+o.querySelector('#shd').value||7}}
 function shareLink(l){return shareBase()+'/s/'+l.token}
-function shareCopy(t,msg){try{navigator.clipboard.writeText(t).then(function(){toast(msg||'Đã sao chép')},function(){prompt('Sao chép link:',t)})}catch(e){prompt('Sao chép link:',t)}}
+function shareHash(o){var s=JSON.stringify(o),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+s.length.toString(36)}
+function shareShop(){var sh=db.shop||{};return{name:sh.name||'',phone:sh.phone||'',addr:sh.addr||''}}
+function shareSnapCus(c){
+  var od=db.t.filter(function(x){return x.type==='sale'&&x.cid===c.id&&x.status!=='cancel'&&x.status!=='draft'&&remOf(x)>0}).sort(function(a,b){return b.ts-a.ts}).map(function(x){
+    var it=(x.items||[]).map(function(i){return{n:String(i.name||''),q:i.qty,u:i.price,s:Math.round((i.price||0)*(i.qty||0))}});
+    var py=[];if(x.paid)py.push({t:x.ts,a:x.paid});
+    db.t.filter(function(p){return p.type==='pay'&&p.oid===x.id}).sort(function(a,b){return a.ts-b.ts}).forEach(function(p){py.push({t:p.ts,a:p.amount})});
+    return{c:x.code||'',t:x.ts,a:x.amount,p:x.amount-remOf(x),r:remOf(x),it:it,py:py};
+  });
+  var un=db.t.filter(function(p){return p.type==='pay'&&!p.oid&&p.cid===c.id}).sort(function(a,b){return a.ts-b.ts}).map(function(p){return{t:p.ts,a:p.amount}});
+  return{kind:'cus',name:c.name||'',grp:c.group||'',total:debt(c.id),orders:od,un:un,shop:shareShop()};
+}
+function shareSnapNpp(d){
+  var od=dlOpen(d).map(function(x){
+    var it=(x.items||[]).map(function(i){return{n:String(i.name||''),q:i.qty,u:i.price,s:Math.round((i.price||0)*(i.qty||0))}});
+    var py=(db.dl||[]).filter(function(p){return p.k==='pay'&&p.oid===x.id}).sort(function(a,b){return a.ts-b.ts}).map(function(p){return{t:p.ts,a:p.amt}});
+    return{c:x.code||'',t:x.ts,a:x.amt,p:x.amt-dlRem(x),r:dlRem(x),it:it,py:py};
+  });
+  var un=(db.dl||[]).filter(function(p){return p.d===d&&p.k==='pay'&&!p.oid}).sort(function(a,b){return a.ts-b.ts}).map(function(p){return{t:p.ts,a:p.amt}});
+  return{kind:'npp',name:d,grp:'',total:dlOwe(d),orders:od,un:un,shop:shareShop()};
+}
+function shareSnapOf(kind,ref){
+  if(kind==='cus'){var c=cust(ref);return c?shareSnapCus(c):null}
+  if(dlNames().indexOf(ref)<0)return null;
+  return shareSnapNpp(ref);
+}
+function shareCopy(t,msg){try{navigator.clipboard.writeText(t).then(function(){toast(msg||'Đã sao chép')},function(){prompt('Sao chép:',t)})}catch(e){prompt('Sao chép:',t)}}
 function shareSend(l){
-  var url=shareLink(l),tx='Sổ nợ '+((db.shop||{}).name||'')+' (số liệu lúc '+dt(l.upd)+')';
+  var url=shareLink(l),tx=(l.kind==='npp'?'Đối chiếu công nợ với ':'Công nợ của ')+l.name+' tại '+((db.shop||{}).name||'cửa hàng');
   if(navigator.share){navigator.share({title:tx,text:tx,url:url}).catch(function(){})}else shareCopy(tx+': '+url,'Đã sao chép link, dán vào Zalo để gửi');
 }
-function shareOpen(){
-  if(!isAdmin()){toast('Chỉ tài khoản admin được chia sẻ sổ nợ');return}
+function shareDays(sel){return '<select id="'+sel+'"><option value="7">7 ngày</option><option value="30" selected>30 ngày</option><option value="90">90 ngày</option><option value="0">Vĩnh viễn (cho đến khi khoá hoặc thu hồi)</option></select>'}
+function shareCreate(kind,ref){
+  if(!isAdmin()){toast('Chỉ tài khoản admin được chia sẻ công nợ');return}
   var base=shareBase();if(!base){toast('Chưa cài địa chỉ máy chủ tiệm trong Cài đặt');return}
-  document.querySelectorAll('#shov').forEach(function(e){e.remove()});
-  var nc=db.c.filter(function(c){return debt(c.id)>0}).length,nn=dlNames().filter(function(d){return dlOwe(d)>0}).length;
-  var o=document.createElement('div');o.id='shov';o.className='ov';o.style.zIndex=90;
-  o.innerHTML='<div class="box"><h1>🔗 Chia sẻ sổ nợ</h1>'+
-   '<div class="mut" style="font-size:13px;margin-bottom:8px">Tạo đường link chỉ để <b>xem</b>, gửi qua Zalo cho nhà phân phối. Người nhận không sửa được và không thấy gì khác. Không có giá nhập, lãi, hàng hoá chi tiết hay ảnh. Số liệu là bản chụp lúc bấm tạo hoặc cập nhật.</div>'+
-   (shareLan(base)?'<div class="red" style="font-size:13px;margin-bottom:8px">Địa chỉ máy chủ đang là địa chỉ trong mạng tiệm ('+esc(base)+'). Người ngoài tiệm sẽ không mở được link. Hãy đặt địa chỉ máy chủ là https://may-chu.thaitoai.fyi trong Cài đặt.</div>':'')+
-   '<label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="shc" style="width:auto;margin:0" checked> Khách hàng đang nợ ('+nc+' khách)</label>'+
-   '<label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="shn" style="width:auto;margin:0" checked> Nợ ngoài sổ, mình nợ nhà phân phối ('+nn+' nơi)</label>'+
-   '<label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="shp" style="width:auto;margin:0"> Hiện số điện thoại của khách (mặc định ẩn)</label>'+
-   '<label>Link dùng được trong</label><select id="shd"><option value="1">1 ngày</option><option value="7" selected>7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option></select>'+
-   '<button class="p" id="shgo" style="width:100%;margin-top:10px">Tạo link mới</button>'+
-   '<h2 style="font-size:16px;margin:16px 0 6px">Các link đã tạo</h2><div id="shl" class="mut">Đang tải…</div>'+
-   '<button id="shx" style="width:100%;margin-top:12px">Đóng</button></div>';
+  var sn=shareSnapOf(kind,ref);if(!sn){toast('Không tìm thấy');return}
+  document.querySelectorAll('#shcr').forEach(function(e){e.remove()});
+  var o=document.createElement('div');o.id='shcr';o.className='ov';o.style.zIndex=96;
+  o.innerHTML='<div class="box"><h1>🔗 Chia sẻ công nợ</h1><div style="margin-bottom:6px"><b>'+esc(sn.name)+'</b> <span class="mut">('+(kind==='npp'?'nhà phân phối':'khách hàng')+')</span></div>'+
+   '<div class="mut" style="font-size:13px;margin-bottom:8px">Người nhận chỉ <b>xem</b> được công nợ của riêng '+(kind==='npp'?'nhà phân phối này':'khách này')+' (các đơn còn nợ, hàng hoá, các lần trả) để đối chiếu. Không thấy giá nhập, lãi, hay khách khác. Số liệu tự cập nhật khi tài khoản admin mở app và đã đồng bộ.</div>'+
+   (shareLan(base)?'<div class="red" style="font-size:13px;margin-bottom:8px">Địa chỉ máy chủ đang là địa chỉ trong mạng tiệm ('+esc(base)+'), người ngoài tiệm sẽ không mở được. Hãy đặt địa chỉ máy chủ là https://may-chu.thaitoai.fyi trong Cài đặt.</div>':'')+
+   '<label>Link dùng được trong</label>'+shareDays('shd')+
+   '<div class="btns" style="margin-top:10px"><button id="shx">Huỷ</button><button class="p" id="shgo">Tạo link và gửi</button></div></div>';
   document.body.appendChild(o);o.querySelector('#shx').onclick=function(){o.remove()};
+  o.querySelector('#shgo').onclick=function(){
+    var bt=o.querySelector('#shgo');bt.disabled=true;
+    window.__qs.srvPost({share:{act:'create',kind:kind,ref:ref,name:sn.name,days:+o.querySelector('#shd').value,snap:sn,h:shareHash(sn)}}).then(function(r){
+      bt.disabled=false;
+      if(!r||!r.ok){toast((r&&r.err)||'Không tạo được link (máy chủ tiệm cần bản v15 trở lên)');return}
+      o.remove();
+      if(r.existed){toast('Đã có link cho '+sn.name+', mở danh sách link');shareMgr()}
+      else{toast('Đã tạo link');shareSend(r.link);if(document.getElementById('shov'))shareMgr()}
+    },function(e){bt.disabled=false;toast(e.message)});
+  };
+}
+function sharePick(){
+  document.querySelectorAll('#shpk').forEach(function(e){e.remove()});
+  var tab='cus',o=document.createElement('div');o.id='shpk';o.className='ov';o.style.zIndex=95;
+  o.innerHTML='<div class="box"><h1>Tạo link mới</h1><div style="display:flex;gap:6px;margin-bottom:8px"><button id="shtc" class="p" style="flex:1">Khách hàng</button><button id="shtn" style="flex:1">Nhà phân phối (nợ ngoài sổ)</button></div><input id="shq" placeholder="Tìm tên…" style="margin-bottom:8px"><div id="shlist"></div><button id="shx" style="width:100%;margin-top:8px">Đóng</button></div>';
+  document.body.appendChild(o);
+  var draw=function(){
+    var nq=norm(o.querySelector('#shq').value||''),h='';
+    if(tab==='cus'){
+      var a=db.c.filter(function(c){return !nq||nmatch(norm(c.name+' '+(c.aka||'')+' '+(c.code||'')),nq)}).map(function(c){return{c:c,d:debt(c.id)}}).sort(function(x,y){return y.d-x.d||x.c.name.localeCompare(y.c.name,'vi')}).slice(0,40);
+      h=a.map(function(z){return '<div class="card" data-k="cus" data-r="'+esc(z.c.id)+'" style="cursor:pointer;margin:6px 0"><div class="row"><b>'+esc(z.c.name)+'</b><span class="'+(z.d>0?'red':'grn')+'">'+(z.d>0?'Nợ '+fmt(z.d):'Hết nợ')+'</span></div><div class="mut" style="font-size:12px">'+esc([z.c.code,z.c.group].filter(Boolean).join(' · '))+'</div></div>'}).join('');
+    }else{
+      var b=dlNames().filter(function(d){return !nq||nmatch(norm(d),nq)}).map(function(d){return{d:d,o:dlOwe(d)}}).sort(function(x,y){return y.o-x.o||x.d.localeCompare(y.d,'vi')}).slice(0,40);
+      h=b.map(function(z){return '<div class="card" data-k="npp" data-r="'+esc(z.d)+'" style="cursor:pointer;margin:6px 0"><div class="row"><b>'+esc(z.d)+'</b><span class="'+(z.o>0?'red':'grn')+'">'+(z.o>0?'Nợ '+fmt(z.o):'Hết nợ')+'</span></div></div>'}).join('');
+    }
+    var box=o.querySelector('#shlist');box.innerHTML=h||'<div class="mut">Không tìm thấy.</div>';
+    box.querySelectorAll('[data-k]').forEach(function(e){e.onclick=function(){shareCreate(e.getAttribute('data-k'),e.getAttribute('data-r'))}});
+  };
+  o.querySelector('#shx').onclick=function(){o.remove()};
+  o.querySelector('#shq').oninput=draw;
+  o.querySelector('#shtc').onclick=function(){tab='cus';this.className='p';o.querySelector('#shtn').className='';draw()};
+  o.querySelector('#shtn').onclick=function(){tab='npp';this.className='p';o.querySelector('#shtc').className='';draw()};
+  draw();
+}
+function shareMgr(){
+  if(!isAdmin()){toast('Chỉ tài khoản admin được quản lý link chia sẻ');return}
+  var base=shareBase();if(!base){toast('Chưa cài địa chỉ máy chủ tiệm trong Cài đặt');return}
+  var o=document.getElementById('shov');
+  if(!o){o=document.createElement('div');o.id='shov';o.className='ov';o.style.zIndex=90;document.body.appendChild(o);
+    o.innerHTML='<div class="box"><h1>🔗 Link chia sẻ công nợ</h1><div class="mut" style="font-size:13px;margin-bottom:8px">Mỗi link chỉ cho một khách hoặc một nhà phân phối xem công nợ của riêng họ. Bạn có thể đặt hạn, khoá tạm, mở lại hoặc thu hồi bất cứ lúc nào.</div><button class="p" id="shnew" style="width:100%;margin-bottom:8px">+ Tạo link mới</button><input id="shs" placeholder="Tìm trong danh sách link…" style="margin-bottom:8px"><div id="shl" class="mut">Đang tải…</div><button id="shx" style="width:100%;margin-top:10px">Đóng</button></div>';
+    o.querySelector('#shx').onclick=function(){o.remove()};
+    o.querySelector('#shnew').onclick=sharePick;
+    o.querySelector('#shs').oninput=function(){draw()};
+  }
+  var data=[],draw=function(){
+    var box=o.querySelector('#shl');if(!box)return;
+    var nq=norm(o.querySelector('#shs').value||''),now=Date.now();
+    var ls=data.filter(function(l){return !nq||nmatch(norm(l.name),nq)}).sort(function(a,b){return (b.upd||0)-(a.upd||0)});
+    box.innerHTML=ls.length?ls.map(function(l,i){
+      var dead=l.exp&&l.exp<now,st=l.blocked?['Đang khoá','red']:(dead?['Hết hạn','red']:['Đang mở','grn']);
+      return '<div class="card" style="margin:6px 0"><div class="row"><b>'+esc(l.name)+'</b><span class="'+st[1]+'" style="font-size:13px">'+st[0]+'</span></div>'+
+       '<div class="mut" style="font-size:12px">'+(l.kind==='npp'?'Nhà phân phối':'Khách hàng')+' · '+(l.exp?'hết hạn '+dt(l.exp).split(' ')[0]:'vĩnh viễn')+' · đang nợ '+fmt(l.total)+'<br>Số liệu lúc '+dt(l.upd)+' · đã xem '+(l.views||0)+' lần'+(l.last?' (gần nhất '+dt(l.last)+')':'')+'</div>'+
+       '<div class="btns" style="margin-top:6px"><button class="p" data-a="send" data-t="'+l.token+'" style="height:34px;padding:0 10px;font-size:13px">Gửi Zalo</button><button data-a="copy" data-t="'+l.token+'" style="height:34px;padding:0 10px;font-size:13px">Sao chép</button><button data-a="upd" data-t="'+l.token+'" style="height:34px;padding:0 10px;font-size:13px">Cập nhật ngay</button><button data-a="blk" data-t="'+l.token+'" style="height:34px;padding:0 10px;font-size:13px">'+(l.blocked?'Mở khoá':'Khoá')+'</button><select data-a="days" data-t="'+l.token+'" style="height:34px;width:auto;font-size:13px"><option value="">Đổi hạn…</option><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="0">Vĩnh viễn</option></select><button data-a="rev" data-t="'+l.token+'" style="height:34px;padding:0 10px;font-size:13px;color:#b91c1c">Thu hồi</button></div></div>';
+    }).join(''):'Chưa có link nào.';
+    var find=function(t){return data.filter(function(x){return x.token===t})[0]};
+    var after=function(r,m){if(r&&r.ok){if(m)toast(m);load()}else toast((r&&r.err)||'Không thực hiện được')};
+    var fail=function(e){toast(e.message)};
+    box.querySelectorAll('[data-a]').forEach(function(b){
+      var act=b.getAttribute('data-a'),run=function(){
+        var l=find(b.getAttribute('data-t'));if(!l)return;
+        if(act==='send')shareSend(l);
+        else if(act==='copy')shareCopy(shareLink(l),'Đã sao chép link');
+        else if(act==='upd'){var sn=shareSnapOf(l.kind,l.ref);if(!sn){toast('Không còn dữ liệu của người này');return}window.__qs.srvPost({share:{act:'update',token:l.token,snap:sn,h:shareHash(sn),name:sn.name}}).then(function(r){after(r,'Đã cập nhật số liệu')},fail)}
+        else if(act==='blk')window.__qs.srvPost({share:{act:'set',token:l.token,blocked:!l.blocked}}).then(function(r){after(r,l.blocked?'Đã mở khoá link':'Đã khoá link')},fail);
+        else if(act==='days'){if(b.value==='')return;window.__qs.srvPost({share:{act:'set',token:l.token,days:+b.value}}).then(function(r){after(r,'Đã đổi hạn')},fail)}
+        else if(act==='rev'){if(!confirm('Thu hồi link của '+l.name+'? Link sẽ bị xoá hẳn, người đã nhận không xem được nữa.'))return;window.__qs.srvPost({share:{act:'revoke',token:l.token}}).then(function(r){after(r,'Đã thu hồi link')},fail)}
+      };
+      if(b.tagName==='SELECT')b.onchange=run;else b.onclick=run;
+    });
+  };
   var load=function(){
     window.__qs.srvPost({share:{act:'list'}}).then(function(r){
       var box=o.querySelector('#shl');if(!box)return;
-      if(!r||!r.ok){box.textContent=(r&&r.err)||'Không tải được danh sách (máy chủ tiệm cần bản v14 trở lên)';return}
-      var ls=(r.links||[]).sort(function(a,b){return b.created-a.created}),now=r.now||Date.now();
-      box.innerHTML=ls.length?ls.map(function(l,i){
-        var dead=l.exp&&l.exp<now;
-        return '<div class="card" style="margin:6px 0"><div class="row"><b style="font-size:14px">'+esc(l.title||'Sổ nợ')+'</b><span class="'+(dead?'red':'grn')+'" style="font-size:13px">'+(dead?'Đã hết hạn':'Còn đến '+dt(l.exp).split(' ')[0])+'</span></div>'+
-         '<div class="mut" style="font-size:12px">Tạo '+dt(l.created)+' · cập nhật '+dt(l.upd)+'<br>'+l.nCus+' khách, '+l.nNpp+' nhà phân phối · '+(l.ph?'có':'ẩn')+' SĐT · đã xem '+(l.views||0)+' lần'+(l.last?' (gần nhất '+dt(l.last)+')':'')+'</div>'+
-         '<div class="btns" style="margin-top:6px"><button class="p" data-a="send" data-i="'+i+'" style="height:34px;padding:0 10px;font-size:13px">Gửi Zalo</button><button data-a="copy" data-i="'+i+'" style="height:34px;padding:0 10px;font-size:13px">Sao chép</button><button data-a="upd" data-i="'+i+'" style="height:34px;padding:0 10px;font-size:13px">Cập nhật số liệu</button><button data-a="rev" data-i="'+i+'" style="height:34px;padding:0 10px;font-size:13px;color:#b91c1c">Thu hồi</button></div></div>';
-      }).join(''):'Chưa có link nào.';
-      box.querySelectorAll('button[data-a]').forEach(function(b){b.onclick=function(){
-        var l=ls[+b.getAttribute('data-i')],a=b.getAttribute('data-a');
-        if(a==='send')shareSend(l);
-        else if(a==='copy')shareCopy(shareLink(l),'Đã sao chép link');
-        else if(a==='upd'){
-          var op=shareOpts(o);if(!op.cus&&!op.npp){toast('Chọn ít nhất một mục để chia sẻ');return}
-          window.__qs.srvPost({share:{act:'update',token:l.token,days:op.days,snap:shareSnap(op)}}).then(function(r2){if(r2&&r2.ok){toast('Đã cập nhật số liệu, link giữ nguyên');load()}else toast((r2&&r2.err)||'Không cập nhật được')},function(e){toast(e.message)});
-        }else if(a==='rev'){
-          if(!confirm('Thu hồi link này? Người đã nhận sẽ không xem được nữa.'))return;
-          window.__qs.srvPost({share:{act:'revoke',token:l.token}}).then(function(r2){if(r2&&r2.ok){toast('Đã thu hồi link');load()}else toast((r2&&r2.err)||'Không thu hồi được')},function(e){toast(e.message)});
-        }
-      }});
+      if(!r||!r.ok){box.textContent=(r&&r.err)||'Không tải được danh sách (máy chủ tiệm cần bản v15 trở lên)';return}
+      data=r.links||[];draw();
     },function(e){var box=o.querySelector('#shl');if(box)box.textContent=e.message});
-  };
-  o.querySelector('#shgo').onclick=function(){
-    var op=shareOpts(o);if(!op.cus&&!op.npp){toast('Chọn ít nhất một mục để chia sẻ');return}
-    var bt=o.querySelector('#shgo');bt.disabled=true;
-    window.__qs.srvPost({share:{act:'create',title:'Sổ nợ '+((db.shop||{}).name||''),days:op.days,snap:shareSnap(op)}}).then(function(r){
-      bt.disabled=false;
-      if(r&&r.ok){toast('Đã tạo link');load();shareSend(r.link)}else toast((r&&r.err)||'Không tạo được link')
-    },function(e){bt.disabled=false;toast(e.message)});
   };
   load();
 }
+var shAutoT=0,shAutoBusy=0;
+function shareAuto(force){
+  try{
+    if(shAutoBusy||!isAdmin()||!shareBase()||!window.__qs||!window.__qs.st)return;
+    var st=window.__qs.st();if(!st.lastOk||Date.now()-st.lastOk>10*60000)return; /* chỉ cập nhật khi máy này vừa đồng bộ xong, tránh đẩy số liệu thiếu */
+    if(!force&&Date.now()-shAutoT<4*60000)return;
+    shAutoT=Date.now();shAutoBusy=1;
+    window.__qs.srvPost({share:{act:'list'}}).then(function(r){
+      if(!r||!r.ok)return;var jobs=[],n=0;
+      (r.links||[]).forEach(function(l){var sn=shareSnapOf(l.kind,l.ref);if(!sn)return;var h=shareHash(sn);if(h!==l.h&&n<30){n++;jobs.push(window.__qs.srvPost({share:{act:'update',token:l.token,snap:sn,h:h,name:sn.name}}))}});
+      return Promise.all(jobs);
+    }).catch(function(){}).then(function(){shAutoBusy=0});
+  }catch(e){shAutoBusy=0}
+}
+window.addEventListener('load',function(){
+  try{
+    var oD=detail;
+    detail=function(){
+      var h=oD.apply(this,arguments);
+      try{if(isAdmin()&&shareBase()&&cur&&h.indexOf('<h1>Lịch sử giao dịch</h1>')>-1)h=h.replace('<h1>Lịch sử giao dịch</h1>','<button style="width:100%;margin:0 0 10px" onclick="shareCreate(\'cus\',\''+cur+'\')">🔗 Chia sẻ công nợ cho khách này</button><h1>Lịch sử giao dịch</h1>')}catch(e){}
+      return h;
+    };
+    var oL=dlDetail;
+    dlDetail=function(d){
+      var r=oL.apply(this,arguments);
+      try{
+        if(isAdmin()&&shareBase()){var ov=document.getElementById('dlov'),cl=ov&&ov.querySelector('#cl');
+          if(cl&&!ov.querySelector('#dlsh')){var b=document.createElement('button');b.id='dlsh';b.style.cssText='width:100%;margin-top:6px';b.textContent='🔗 Chia sẻ công nợ cho nhà phân phối này';b.onclick=function(){shareCreate('npp',d)};cl.parentNode.insertBefore(b,cl)}}
+      }catch(e){}
+      return r;
+    };
+  }catch(e){}
+  setTimeout(shareAuto,25000);setInterval(shareAuto,4*60000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(shareAuto,3000)});
+});
 
 function dlOwe(d){return (db.dl||[]).reduce(function(s,x){return x.d===d?s+(x.k==='buy'?x.amt:-x.amt):s},0)}
 function dlNames(){var n=(db.dlp||[]).slice();(db.dl||[]).forEach(function(x){if(n.indexOf(x.d)<0)n.push(x.d)});return n}
@@ -1926,7 +2003,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-412</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-413</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -6587,7 +6664,7 @@ migrate();save();render();
   debtSeg=function(){
     var h=oSeg.apply(this,arguments);if(!isAdmin())return h;
     var b=function(k,t){return '<button class="'+(dbSub===k?'p':'')+'" style="flex:1;min-width:0;padding:6px 4px;font-size:14px;line-height:1.2" onclick="dbSub=\''+k+'\';pgs={};render()">'+t+'</button>'};
-    return h+'<div style="display:flex;gap:6px;margin:-4px 0 10px">'+b('wh','Kho')+b('ws',esc(ksName()))+'</div>'+((dbSub==='cus'||dbSub==='dist')&&shareBase()?'<button style="width:100%;margin:0 0 10px" onclick="shareOpen()">🔗 Chia sẻ sổ nợ (gửi link xem qua Zalo)</button>':'');
+    return h+'<div style="display:flex;gap:6px;margin:-4px 0 10px">'+b('wh','Kho')+b('ws',esc(ksName()))+'</div>'+((dbSub==='cus'||dbSub==='dist')&&shareBase()?'<button style="width:100%;margin:0 0 10px" onclick="shareMgr()">🔗 Link chia sẻ công nợ cho khách / nhà phân phối</button>':'');
   };
   var oL=list;
   list=function(){
