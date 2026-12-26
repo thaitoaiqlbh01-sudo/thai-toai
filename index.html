@@ -1584,7 +1584,7 @@ function ncOpen(name){
   if(!isAdmin()){toast('Chỉ tài khoản admin được nhắn tin với nhà phân phối');return}
   document.querySelectorAll('#ncov').forEach(function(e){e.remove()});
   var o=document.createElement('div');o.id='ncov';o.className='ov';o.style.zIndex=97;
-  o.innerHTML='<div class="box" style="display:flex;flex-direction:column;height:min(88vh,660px)"><h1 style="margin-bottom:4px">💬 '+esc(name)+'</h1><div class="mut" style="font-size:12px;margin-bottom:6px">Trao đổi, báo giá riêng với nhà phân phối. Họ nhắn qua link công nợ. Lịch sử được lưu và sao lưu cùng dữ liệu.</div><div id="ncl" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px"></div><div style="display:flex;gap:8px;margin-top:8px;align-items:flex-end"><textarea id="nci" rows="2" placeholder="Nhập tin nhắn…" style="flex:1"></textarea><button class="p" id="ncs">Gửi</button></div><div style="display:flex;gap:8px;margin-top:6px"><button id="ncp" style="flex:1">📷 Gửi ảnh</button><button id="ncr" style="flex:1">🎤 Ghi âm</button></div><button id="ncx" style="width:100%;margin-top:8px">Đóng</button></div>';
+  o.innerHTML='<div class="box" style="display:flex;flex-direction:column;height:min(88vh,660px)"><h1 style="margin-bottom:4px">💬 '+esc(name)+'</h1><div class="mut" style="font-size:12px;margin-bottom:6px">Trao đổi, báo giá riêng với nhà phân phối. Họ nhắn qua link công nợ. Lịch sử được lưu và sao lưu cùng dữ liệu.</div><div id="ncl" style="flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px"></div><div style="display:flex;gap:6px;margin-top:8px;align-items:flex-end"><button id="ncp" title="Gửi ảnh" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center">📷</button><button id="ncr" title="Ghi âm" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center">🎤</button><textarea id="nci" rows="1" placeholder="Nhập tin nhắn…" style="flex:1;min-width:0;min-height:44px;max-height:120px;border-radius:22px;padding:11px 14px;resize:none;box-sizing:border-box;margin:0"></textarea><button class="p" id="ncs" title="Gửi" style="width:44px;height:44px;min-width:44px;max-width:44px;flex:0 0 44px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-flex;align-items:center;justify-content:center;font-size:18px">➤</button></div><button id="ncx" style="width:100%;margin-top:8px">Đóng</button></div>';
   document.body.appendChild(o);
   var draw=function(){
     var box=o.querySelector('#ncl');if(!box)return;
@@ -1599,9 +1599,10 @@ function ncOpen(name){
   o.querySelector('#ncs').onclick=function(){
     var ta=o.querySelector('#nci'),tx=ta.value.trim();if(!tx)return;
     var m={id:uid(),k:name,f:'s',ts:Date.now(),tx:tx.slice(0,1000),u:(curUser()||{}).name||'',sv:0};
-    db.nc=ncAll().concat([m]);save();ta.value='';draw();
+    db.nc=ncAll().concat([m]);save();ta.value='';ta.style.height='44px';draw();
     ncSay(m).then(function(r){if(r&&!r.ok)toast(r.err||'Chưa gửi được, app sẽ tự gửi lại');draw()},function(){toast('Chưa gửi được, app sẽ tự gửi lại')});
   };
+  (function(){var t=o.querySelector('#nci');t.oninput=function(){t.style.height='44px';t.style.height=Math.min(120,t.scrollHeight)+'px'}})();
   o.querySelector('#ncp').onclick=function(){popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(a==='cam')inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;imgRead(f,800,0.55,function(v){ncSendFile(name,v)})};inp.click()})};
   o.querySelector('#ncr').onclick=function(){recModal(function(v){ncSendFile(name,v)})};
   draw();ncPoll();
@@ -2193,7 +2194,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-420</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-421</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
