@@ -2096,7 +2096,7 @@ function dlImgBox(eid,imgs,title,s){s=s||60;var h=(imgs||[]).map(function(k){ret
   return '<div style="margin:6px 0">'+(title?'<div class="mut" style="font-size:13px;margin-bottom:4px">'+title+'</div>':'')+h+(canEdit()?'<div onclick="dlImgAdd(\''+eid+'\')" style="width:'+s+'px;height:'+s+'px;border:1px dashed var(--bd);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:'+Math.round(s/2)+'px;color:var(--mut);cursor:pointer;vertical-align:top;margin:0 6px 6px 0;background:var(--bg)">+</div>':'')+'</div>'}
 function dlImgLoad(root){(root||document).querySelectorAll('.dlt').forEach(function(el){lazyThumb(el,'dl:'+el.dataset.e+':'+el.dataset.k)})}
 function dlImgMenu(el){var im=el.querySelector('img'),e=el.dataset.e,k=el.dataset.k;popPick([['view','Xem ảnh']].concat(canEdit()?[['del','Xoá ảnh']]:[]),null,function(a){if(a==='view'){if(im)bigImg(im.src,'Ảnh đính kèm')}else askDel('Xoá ảnh này?',function(){var x=(db.dl||[]).filter(function(z){return z.id===e})[0];if(!x)return;x.imgs=(x.imgs||[]).filter(function(z){return z!==k});idbDel('dl:'+e+':'+k);save();dlRefresh()})})}
-function dlImgAdd(eid){popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(a==='cam')inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;imgRead(f,800,0.55,function(v){var x=(db.dl||[]).filter(function(z){return z.id===eid})[0];if(!x)return;var k=uid();x.imgs=(x.imgs||[]).concat([k]);idbPut('dl:'+eid+':'+k,v).then(function(){save();dlRefresh()})})};inp.click()})}
+function dlImgAdd(eid){popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(a==='cam')inp.setAttribute('capture','environment');inp.style.display='none';document.body.appendChild(inp);inp.onchange=function(){var f=inp.files&&inp.files[0];inp.remove();if(!f)return;imgRead(f,800,1,function(v){var x=(db.dl||[]).filter(function(z){return z.id===eid})[0];if(!x)return;var k=uid();x.imgs=(x.imgs||[]).concat([k]);idbPut('dl:'+eid+':'+k,v).then(function(){save();dlRefresh()})})};inp.click()})}
 function dlImgDrop(list){(list||[]).forEach(function(x){(x.imgs||[]).forEach(function(k){idbDel('dl:'+x.id+':'+k)})})}
 function dlAdd(){
   if(!canEdit())return;
@@ -2130,7 +2130,7 @@ function dlForm(d,k){
     var eid=uid();db.dl.push({id:eid,imgs:dlImgSave(eid),d:d,k:'buy',amt:tot,ts:ts,note:z,items:it.map(function(x){var r={name:x.name||'Hàng hóa',qty:x.qty,price:x.price,unit:x.unit};if(x.mult>1){r.mult=x.mult;r.sub=x.sub}return r})});
     toast('Đã ghi nợ nhà phân phối');
   },'Lưu');
-  dlRowAdd();dlCalc();ivLab='Ảnh / ghi âm hàng, chứng từ đính kèm';invRemoved=[];ivInit(null,null);
+  dlRowAdd();dlCalc();ivLab='Ảnh / ghi âm hàng, chứng từ đính kèm';invRemoved=[];ivInit(null,null);window.__dlQ=1;
 }
 function dlPayForm(d,oid){
   if(!canEdit())return;
@@ -2151,7 +2151,7 @@ function dlPayForm(d,oid){
      dlPO.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(x){if(left<=0)return;var a=Math.min(left,dlRem(x));if(a>0){var eid=uid();db.dl.push({id:eid,imgs:dlImgSave(eid),d:d,k:'pay',amt:a,ts:ts,note:z,oid:x.id,rid:rid});left-=a}});
      toast('Đã ghi trả tiền');setTimeout(dlRefresh,50);
    },'Trả tiền');
-  ivLab='Ảnh / ghi âm chứng từ thanh toán (chuyển khoản, biên nhận…)';invRemoved=[];ivInit(null,null);dlPCalc();
+  ivLab='Ảnh / ghi âm chứng từ thanh toán (chuyển khoản, biên nhận…)';invRemoved=[];ivInit(null,null);window.__dlQ=1;dlPCalc();
 }
 function distDebt(){
   dlMig();
@@ -2269,7 +2269,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-430</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-431</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -4687,7 +4687,8 @@ function idMenu(ci,i){
   popPick(it,null,function(k){if(k==='cam')idPick(ci,i,1);else if(k==='gal')idPick(ci,i,0);else if(k==='view')idBigF(ci,i);else idRm(ci,i)});
 }
 var invImgs=[],invRemoved=[],ivNew='';
-function ivInit(tx,w){
+window.__dlQ=0;
+function ivInit(tx,w){window.__dlQ=0;
   invImgs=[];
   ((tx&&tx.imgs)||[]).forEach(function(k){var o={k:k,v:'',isNew:false};invImgs.push(o);idbGet('inv:'+tx.id+':'+k).then(function(v){if(v){o.v=v;renderIv()}})});
   if(w&&w.iv)w.iv.forEach(function(k){var o={k:k,v:'',isNew:true,wip:1};invImgs.push(o);idbGet('wip:'+sfId+':'+k).then(function(v){if(v){o.v=v;renderIv()}})});
@@ -4709,7 +4710,7 @@ function ivMenu(i){
 function ivPick(cam){
   var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(cam)inp.setAttribute('capture','environment');else inp.multiple=true;inp.style.display='none';
   document.body.appendChild(inp);
-  inp.onchange=function(){var fs=Array.prototype.slice.call(inp.files||[]);inp.remove();fs.forEach(function(f){imgRead(f,800,0.55,function(v){invImgs.push({k:uid(),v:v,isNew:true});renderIv()})})};
+  inp.onchange=function(){var fs=Array.prototype.slice.call(inp.files||[]);inp.remove();fs.forEach(function(f){imgRead(f,800,window.__dlQ?1:0.55,function(v){invImgs.push({k:uid(),v:v,isNew:true});renderIv()})})};
   inp.click();
 }
 function ivCommit(oid){
@@ -13563,7 +13564,7 @@ migrate();save();render();
   window.ivPick=function(cam){
     var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(cam)inp.setAttribute('capture','environment');else inp.multiple=true;inp.style.display='none';
     document.body.appendChild(inp);
-    inp.onchange=function(){var fs=Array.prototype.slice.call(inp.files||[]);inp.remove();fs.forEach(function(f){imgRead(f,800,0.55,function(v){var im={k:uid(),v:v,isNew:true};invImgs.push(im);upStart(im)})})};
+    inp.onchange=function(){var fs=Array.prototype.slice.call(inp.files||[]);inp.remove();fs.forEach(function(f){imgRead(f,800,window.__dlQ?1:0.55,function(v){var im={k:uid(),v:v,isNew:true};invImgs.push(im);upStart(im)})})};
     inp.click();
   };
   window.renderIv=renderIv=function(){
