@@ -1840,7 +1840,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-407</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-408</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -14497,7 +14497,7 @@ function a5Test(){
   var el=document.getElementById('spi2'),ip=((el&&el.value)||(db.shop&&db.shop.pip2)||'').trim();
   if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)){toast('Nhập địa chỉ máy in A5 trước');return}
   if(window.__prnBusy){toast('Đang in, vui lòng đợi…');return}
-  window.__prnBusy=1;prgShow('⏳ Đang in 2 tờ kiểm tra A5 (kiểu 1 và kiểu 2)…');
+  window.__prnBusy=1;prgShow('⏳ Đang in tờ kiểm tra A5…');
   var W=1748,H=2480,mm=W/148;
   var mk=function(label){
     var cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
@@ -14513,15 +14513,11 @@ function a5Test(){
   var gz=function(u){return (typeof CompressionStream==='undefined'||typeof Response==='undefined')?Promise.resolve({z:0,u:u}):new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){return {z:1,u:new Uint8Array(ab)}},function(){return {z:0,u:u}})};
   var job=function(g,a4c){return gz(g).then(function(r){return window.__qs.srvPost({print:{ip:ip,ipp:1,fmt:'gray',z:r.z,w:a4c?2480:W,h:a4c?3508:H,paper:a4c?'a4':'a5',copies:1,d:b64u8(r.u)}})})};
   var bad=function(r){return !(r&&r.ok)};
-  job(mk('KIỂU 1: gửi khổ A5 (cách hiện tại)'),false).then(function(r1){
-    if(bad(r1))throw new Error((r1&&r1.err)||'máy chủ không trả lời');
-    return new Promise(function(ok){setTimeout(ok,2500)});
-  }).then(function(){
-    return job(a5Wrap(mk('KIỂU 2: A5 đặt trên khổ A4'),W,H),true);
-  }).then(function(r2){
+  var se=document.getElementById('sa5m'),a4c=!(se?se.value==='a5':(db.shop&&db.shop.a5m==='a5'));
+  job(a4c?a5Wrap(mk('KIỂU: A5 đặt trên khổ A4'),W,H):mk('KIỂU: gửi khổ A5 (kiểu cũ)'),a4c).then(function(r){
     window.__prnBusy=0;
-    if(bad(r2))throw new Error((r2&&r2.err)||'máy chủ không trả lời');
-    prgEnd('✓ Đã gửi 2 tờ kiểm tra (KIỂU 1 và KIỂU 2). Chụp cả 2 tờ gửi lại cho mình.',10000);
+    if(bad(r))throw new Error((r&&r.err)||'máy chủ không trả lời');
+    prgEnd('✓ Đã gửi tờ kiểm tra ('+(a4c?'A5 đặt trên khổ A4':'khổ A5 kiểu cũ')+'). Chụp cả tờ giấy gửi lại cho mình.',10000);
   }).catch(function(e){window.__prnBusy=0;prgEnd('✗ Không in được: '+((e&&e.message)||e),9000)});
 }
 /* ===== In A4: bảng kê nhiều đơn của một khách (máy in A4 riêng, địa chỉ riêng) ===== */
