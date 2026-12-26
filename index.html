@@ -1686,6 +1686,96 @@ window.addEventListener('load',function(){
       return r;
     };
   }catch(e){}
+
+  /* ----- Khu Cảnh báo: tin nhắn nhà phân phối + link hết hạn ----- */
+  (function(){
+    var ACK='ql_lnk_ack';
+    function ackG(){try{return JSON.parse(localStorage.getItem(ACK)||'{}')}catch(e){return{}}}
+    function ackS(o){try{localStorage.setItem(ACK,JSON.stringify(o))}catch(e){}}
+    function npcList(){
+      if(!isAdmin())return [];var s=ncSeen(),by={};
+      ncAll().forEach(function(m){if(m.f==='n'&&m.ts>(s[m.k]||0)){var e=by[m.k]=by[m.k]||{name:m.k,n:0,last:m};e.n++;if(m.ts>e.last.ts)e.last=m}});
+      return Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return b.last.ts-a.last.ts});
+    }
+    function lnkList(){
+      if(!isAdmin()||!window.__shL)return [];var a=ackG(),now=Date.now();
+      return window.__shL.filter(function(l){return l.exp&&l.exp<now&&a[l.token]!==l.exp}).sort(function(x,y){return y.exp-x.exp});
+    }
+    var oLost=window.__lostImgs;
+    window.__lostImgs=function(){var r=oLost?oLost():[];var e=npcList().length+lnkList().length;if(!e)return r;var pad=[];for(var i=0;i<e;i++)pad.push({k:'x',kind:'',id:''});return r.concat(pad)};
+    var lastLk=null,pT=0;
+    function pollLinks(){
+      try{
+        if(!isAdmin()||!shareBase()||!window.__qs||!window.__qs.st)return;
+        window.__qs.srvPost({share:{act:'list'}}).then(function(r){
+          if(!r||!r.ok)return;window.__shL=r.links||[];
+          var ex=lnkList(),keys=ex.map(function(l){return l.token});
+          if(lastLk){var nw=ex.filter(function(l){return lastLk.indexOf(l.token)<0});if(nw.length)toast('⏰ Link đã hết hạn: '+nw.slice(0,3).map(function(l){return l.name}).join(', ')+(nw.length>3?' và '+(nw.length-3)+' link khác':'')+' — xem Cảnh báo')}
+          lastLk=keys;if(window.__icFix)window.__icFix();
+        }).catch(function(){});
+      }catch(e){}
+    }
+    window.__lnkPoll=pollLinks;
+    window.lnkAck=function(t){var l=(window.__shL||[]).filter(function(x){return x.token===t})[0];if(!l)return;var a=ackG();a[t]=l.exp;ackS(a);render()};
+    window.lnkExtend=function(t,days){window.__qs.srvPost({share:{act:'set',token:t,days:days}}).then(function(r){if(r&&r.ok){toast(days?'Đã gia hạn '+days+' ngày':'Đã mở lại, vĩnh viễn');pollLinks();setTimeout(render,600)}else toast((r&&r.err)||'Không thực hiện được')},function(e){toast(e.message)})};
+    var oW2=window.warnList;
+    window.warnList=function(){
+      oW2.apply(this,arguments);
+      try{
+        if(!isAdmin())return;var l=document.getElementById('l');if(!l)return;var bar=l.querySelector('.wrow');if(!bar||bar.querySelector('#npcb'))return;
+        var A=npcList(),B=lnkList(),b1=document.createElement('button'),b2=document.createElement('button');
+        b1.type='button';b1.id='npcb';b1.textContent='Tin nhắn NPP'+(A.length?' ('+A.length+')':'');b1.setAttribute('onclick',"warnSub='npc';render()");
+        b2.type='button';b2.id='lnkb';b2.textContent='Link hết hạn'+(B.length?' ('+B.length+')':'');b2.setAttribute('onclick',"warnSub='lnk';render()");
+        if(A.length&&window.warnSub!=='npc')b1.style.color='var(--red)';if(B.length&&window.warnSub!=='lnk')b2.style.color='var(--red)';
+        bar.appendChild(b1);bar.appendChild(b2);
+        var sub=window.warnSub;
+        if(sub==='npc'||sub==='lnk'){
+          [].forEach.call(bar.children,function(x){x.classList.remove('p')});(sub==='npc'?b1:b2).classList.add('p');
+          while(bar.nextSibling)l.removeChild(bar.nextSibling);
+          var h='';
+          if(sub==='npc'){
+            h='<div class="mut" style="margin-bottom:6px">Nhà phân phối vừa nhắn qua link công nợ. Bấm "Mở hội thoại" để xem và trả lời (mở xong sẽ hết báo).</div>'+
+              (A.length?A.map(function(e){var m=e.last;return '<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b>'+esc(e.name)+'</b><b class="red">'+e.n+' tin mới</b></div><div class="mut" style="white-space:pre-wrap">'+(m.a?(/^image/.test(m.a.m)?'📷 Ảnh ':'🎤 Ghi âm ')+' ':'')+esc(String(m.tx||'').slice(0,120))+'</div><div class="mut" style="font-size:12px">'+dt(m.ts)+'</div><div class="wrow"><button class="p" data-nc="'+esc(e.name)+'">Mở hội thoại</button></div></div>'}).join(''):'<div class="card mut" style="padding:14px;text-align:center">Không có tin nhắn mới 🎉</div>');
+          }else{
+            h='<div class="mut" style="margin-bottom:6px">Các link đã hết hạn (xem trang sẽ báo không dùng được). Gia hạn hoặc bấm "Đã biết" để ẩn khỏi danh sách.</div>'+
+              (B.length?B.slice(0,100).map(function(x){return '<div class="card" style="padding:10px;margin-bottom:8px"><div class="row"><b>'+esc(x.name)+'</b><span class="mut">'+(x.kind==='npp'?'Nhà phân phối':'Khách')+'</span></div><div class="mut">Hết hạn '+dt(x.exp)+' · đã xem '+(x.views||0)+' lần</div><div class="wrow"><button class="p" data-lx="'+x.token+'" data-d="7">+7 ngày</button><button data-lx="'+x.token+'" data-d="30">+30 ngày</button><button data-lx="'+x.token+'" data-d="0">Vĩnh viễn</button><button data-la="'+x.token+'">Đã biết</button></div></div>'}).join(''):'<div class="card mut" style="padding:14px;text-align:center">Không có link nào hết hạn 🎉</div>');
+          }
+          l.insertAdjacentHTML('beforeend',h);
+          l.querySelectorAll('[data-nc]').forEach(function(b){b.onclick=function(){ncOpen(b.getAttribute('data-nc'))}});
+          l.querySelectorAll('[data-lx]').forEach(function(b){b.onclick=function(){lnkExtend(b.getAttribute('data-lx'),+b.getAttribute('data-d'))}});
+          l.querySelectorAll('[data-la]').forEach(function(b){b.onclick=function(){lnkAck(b.getAttribute('data-la'))}});
+        }
+      }catch(e){}
+    };
+    setTimeout(pollLinks,20000);setInterval(pollLinks,120000);
+  })();
+
+  /* ----- Lịch sử khi thêm / sửa / xoá thông tin CCCD (ghi vào mục Lịch sử, không lưu số CCCD trong nội dung) ----- */
+  (function(){
+    function snap(c){var m={};(c.idc||[]).forEach(function(x){m[x.n]={no:x.no||'',nm:x.nm||'',ad:x.ad||'',f:x.f?1:0,b:x.b?1:0}});return m}
+    var LB={no:'số CCCD',nm:'họ tên',ad:'địa chỉ',f:'ảnh mặt trước',b:'ảnh mặt sau'};
+    function cccdLog(c,before,imgChg){
+      try{
+        var after=snap(c),k;
+        Object.keys(after).forEach(function(n){
+          var a=after[n],b=before[n];
+          if(!b){var w=[];['no','nm','ad','f','b'].forEach(function(x){if(a[x])w.push(LB[x])});logAdd('cccd_add',c.id,0,'Thêm thẻ CCCD mới'+(w.length?' ('+w.join(', ')+')':''),'');return}
+          var d=[];['no','nm','ad','f','b'].forEach(function(x){if(a[x]!==b[x]||(imgChg&&imgChg[n]&&imgChg[n][x]))d.push(LB[x])});
+          if(d.length)logAdd('cccd_edit',c.id,0,'Sửa thẻ CCCD: '+d.join(', '),'');
+        });
+        Object.keys(before).forEach(function(n){if(!after[n])logAdd('cccd_del',c.id,0,'Xoá thẻ CCCD','')});
+      }catch(e){}
+    }
+    window.__cccdLog=cccdLog;window.__cccdSnap=snap;
+    var oIC=idCommit;
+    idCommit=window.idCommit=function(cid){
+      var c=cust(cid),b=c?snap(c):null,chg={};
+      try{if(c&&typeof idCards!=='undefined')idCards.forEach(function(cd){var o={};['f','b'].forEach(function(s){if(cd.chg&&cd.chg[s]!==undefined)o[s]=1});chg[cd.n]=o})}catch(e){}
+      var r=oIC.apply(this,arguments);
+      if(c)cccdLog(c,b,chg);
+      return r;
+    };
+  })();
   setTimeout(function(){shareEnsure(false);ncPoll()},25000);
   setInterval(function(){shareEnsure(false)},60000);
   setInterval(function(){if(!document.hidden)ncPoll()},20000);
@@ -2103,7 +2193,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-418</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-420</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -4727,8 +4817,8 @@ function invShow(t,c,pays){
   o.innerHTML='<div class="box" style="height:100%;max-height:100%;border-radius:0;padding:0;display:flex;flex-direction:column;background:var(--bg)"><div class="noprint" style="display:flex;gap:8px;padding:10px"><button id="pvx" style="flex:1">Đóng</button><button style="flex:1" onclick="invThermal()">🖨 In nhiệt</button>'+((db.shop&&db.shop.pip2)?(window.__a5c=1,'<button style="flex:1" onclick="invA5()">🖨 In A5</button><button id="a5c" style="flex:0 0 auto;padding-left:10px;padding-right:10px" onclick="a5Copies(this)">1 bản</button>'):'')+'<button class="p" style="flex:1" onclick="invShareMenu()">Chia sẻ ▾</button></div>'+((db.shop&&db.shop.pip4&&c&&c.id)?'<div class="noprint" style="padding:0 10px 8px"><button style="width:100%" onclick="a4Pick()">🖨 In A4: tổng hợp nhiều đơn của khách</button></div>':'')+'<div class="noprint mut" style="padding:0 12px 8px;font-size:13px">Bản in khổ A5 (một mặt, vừa 12 món trở lên). Để in hoặc lưu PDF, dùng menu Export → PDF của trang, hoặc nút Chia sẻ. Ảnh đính kèm không được in.</div>'+paper+'</div>';
   document.body.appendChild(o);o.querySelector('#pvx').onclick=function(){invLast=null;o.remove()};
 }
-var LOGK={lot_add:'Lấy thêm',lot_restore:'Khôi phục phiếu',sale_new:'Tạo đơn',draft:'Lưu nháp',sale_edit:'Sửa đơn',status:'Đổi trạng thái',pay:'Thanh toán',collect:'Thu tiền',del_order:'Xoá đơn',del_pay:'Xoá thanh toán',del_cust:'Xoá khách',new_cust:'Thêm khách',edit_cust:'Sửa khách',price:'Đổi giá',prod_new:'Thêm hàng',prod_edit:'Sửa hàng',prod_del:'Xoá hàng'},
-LOGC={lot_add:'cn',lot_restore:'yel',sale_new:'cn',draft:'org',sale_edit:'yel',status:'yel',pay:'grn',collect:'grn',del_order:'red',del_pay:'red',del_cust:'red',new_cust:'cn',edit_cust:'yel',price:'org',prod_new:'cn',prod_edit:'yel',prod_del:'red'},
+var LOGK={lot_add:'Lấy thêm',lot_restore:'Khôi phục phiếu',sale_new:'Tạo đơn',draft:'Lưu nháp',sale_edit:'Sửa đơn',status:'Đổi trạng thái',pay:'Thanh toán',collect:'Thu tiền',del_order:'Xoá đơn',del_pay:'Xoá thanh toán',del_cust:'Xoá khách',new_cust:'Thêm khách',edit_cust:'Sửa khách',cccd_add:'Thêm CCCD',cccd_edit:'Sửa CCCD',cccd_del:'Xoá CCCD',price:'Đổi giá',prod_new:'Thêm hàng',prod_edit:'Sửa hàng',prod_del:'Xoá hàng'},
+LOGC={lot_add:'cn',lot_restore:'yel',sale_new:'cn',draft:'org',sale_edit:'yel',status:'yel',pay:'grn',collect:'grn',del_order:'red',del_pay:'red',del_cust:'red',new_cust:'cn',edit_cust:'yel',cccd_add:'cn',cccd_edit:'yel',cccd_del:'red',price:'org',prod_new:'cn',prod_edit:'yel',prod_del:'red'},
 LGG=[['all','Tất cả thao tác'],['order','Đơn hàng'],['pay','Thanh toán / thu tiền'],['cust','Khách hàng (thêm / sửa / xoá)'],['price','Hàng hóa & giá'],['del','Xoá']],lgf='all';
 function logAdd(k,cid,amt,text,oid){
   var c=cust(cid);if(!db.log)db.log=[];
@@ -4761,7 +4851,7 @@ var lgFrom='',lgTo='';
 function logList(){
   var fb=document.querySelector('.fab');if(fb)fb.style.display='none';
   $('s').placeholder='Tìm tên khách hoặc nội dung…';
-  var inG=function(k){if(lgf==='all')return true;if(lgf==='order')return ['sale_new','draft','sale_edit','status'].indexOf(k)>-1;if(lgf==='pay')return k==='pay'||k==='collect';if(lgf==='cust')return k==='new_cust'||k==='edit_cust'||k==='del_cust';if(lgf==='price')return k==='price'||k.indexOf('prod_')===0;return k.indexOf('del')>-1};
+  var inG=function(k){if(lgf==='all')return true;if(lgf==='order')return ['sale_new','draft','sale_edit','status'].indexOf(k)>-1;if(lgf==='pay')return k==='pay'||k==='collect';if(lgf==='cust')return k==='new_cust'||k==='edit_cust'||k==='del_cust'||k==='cccd_add'||k==='cccd_edit'||k==='cccd_del';if(lgf==='price')return k==='price'||k.indexOf('prod_')===0;return k.indexOf('del')>-1};
   var nq=norm(q),a=(db.log||[]).filter(function(x){var dk=ymd(x.ts);if(lgFrom&&dk<lgFrom)return false;if(lgTo&&dk>lgTo)return false;return inG(x.k)&&(!nq||nmatch(norm(x.cn+' '+x.tx),nq))}).sort(function(x,y){return y.ts-x.ts});a=pgSl(a,'log');
   var lab=LGG.filter(function(g){return g[0]===lgf})[0][1],h='<div class="btns" style="margin:0 0 4px"><button class="pk" style="flex:1;width:auto;margin:0;padding:10px 8px;font-weight:600;font-size:14px;white-space:nowrap;min-width:0;justify-content:center;gap:6px;height:44px" onclick="menuLg()">Lọc: '+lab+' ▾</button>'+((db.log||[]).length?'<button class="d" style="flex:1;width:auto;margin:0;padding:10px 8px;font-weight:600;font-size:14px;white-space:nowrap;min-width:0;justify-content:center;gap:6px;height:44px" onclick="logClear()">Xóa tất cả</button>':'')+'</div><div class="btns" style="margin:0 0 6px;align-items:center;flex-wrap:wrap"><span class="mut" style="font-size:13px">Từ</span><input type="date" style="width:auto;flex:1;min-width:120px;padding:6px;font-size:14px" value="'+lgFrom+'" onchange="lgFrom=this.value;pgs={};render()"><span class="mut" style="font-size:13px">đến</span><input type="date" style="width:auto;flex:1;min-width:120px;padding:6px;font-size:14px" value="'+lgTo+'" onchange="lgTo=this.value;pgs={};render()">'+(lgFrom||lgTo?'<button onclick="lgFrom=lgTo=\'\';pgs={};render()">Bỏ lọc ngày</button>':'')+'</div>',day='';
   a.forEach(function(x){
@@ -13992,6 +14082,7 @@ migrate();save();render();
         var card={n:uid(),no:no,nm:nm,ad:ad,f:img.f?1:0,b:img.b?1:0};
         ['f','b'].forEach(function(sd){if(img[sd])idbPut(idKey(c.id,card.n,sd),img[sd])});
         c.idc=(c.idc||[]).concat([card]);
+        try{var w=[];if(no)w.push('số CCCD');if(nm)w.push('họ tên');if(ad)w.push('địa chỉ');if(img.f)w.push('ảnh mặt trước');if(img.b)w.push('ảnh mặt sau');logAdd('cccd_add',c.id,0,'Thêm thẻ CCCD mới'+(w.length?' ('+w.join(', ')+')':''),'')}catch(e){}
         try{logCust(c,oc,true)}catch(e){}
         save();
         o.remove();toast('Đã thêm căn cước');
