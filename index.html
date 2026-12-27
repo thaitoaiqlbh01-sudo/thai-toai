@@ -2192,7 +2192,7 @@ window.addEventListener('load',function(){
         st.textContent='@media (min-width:900px){'+
          'html.pc .ov.fl{background:transparent!important;pointer-events:none;align-items:flex-start!important;justify-content:flex-start!important;padding:0!important}'+
          'html.pc .ov.fl>.box{pointer-events:auto;flex:0 0 auto;width:480px;max-width:94vw!important;min-width:320px;max-height:calc(100vh - 110px);overflow:auto;resize:both;margin:var(--fy,70px) 0 0 var(--fx,300px)!important;box-shadow:0 12px 36px rgba(0,0,0,.38)!important;border:1px solid #94a3b8}'+
-         'html.pc .ov>.box .wcb>button.wcp{font-size:13px!important}'+
+         'html.pc .ov>.box .wcb>button.wcp{display:none!important}'+
          'html.pc .ov>.box .wcb>button.wcp.on{background:#0f766e!important;color:#fff!important}}';
         document.head.appendChild(st);
         var T=0;
@@ -2647,7 +2647,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-448</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-449</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
