@@ -2185,6 +2185,50 @@ window.addEventListener('load',function(){
         new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(n){if(n.nodeType===1&&n.classList&&n.classList.contains('ov'))back(n)})})}).observe(document.body,{childList:true});
       }catch(e){}
     })();
+    (function(){
+      /* 447: ghim "Chi tiết đơn" thành cửa sổ nổi (chỉ máy tính), xem nhiều đơn cùng lúc */
+      try{
+        var st=document.createElement('style');
+        st.textContent='@media (min-width:900px){'+
+         'html.pc .ov.fl{background:transparent!important;pointer-events:none;align-items:flex-start!important;justify-content:flex-start!important;padding:0!important}'+
+         'html.pc .ov.fl>.box{pointer-events:auto;width:480px!important;max-width:480px!important;min-width:0!important;max-height:calc(100vh - 110px)!important;overflow:auto;margin:var(--fy,70px) 0 0 var(--fx,300px)!important;box-shadow:0 12px 36px rgba(0,0,0,.38)!important;border:1px solid #94a3b8}'+
+         'html.pc .ov>.box .wcb>button.wcp{font-size:13px!important}'+
+         'html.pc .ov>.box .wcb>button.wcp.on{background:#0f766e!important;color:#fff!important}}';
+        document.head.appendChild(st);
+        var T=0;
+        var pcm=function(){return document.documentElement.classList.contains('pc')&&window.innerWidth>=900};
+        var floats=function(){return [].slice.call(document.querySelectorAll('.ov.fl'))};
+        var zz=function(){floats().sort(function(a,b){return (a.__t||0)-(b.__t||0)}).forEach(function(o,i){o.style.zIndex=14+Math.min(i,5)})};
+        var pin=function(ov,btn){
+          if(ov.classList.contains('fl')){
+            ov.classList.remove('fl');ov.style.zIndex='';ov.style.removeProperty('--fx');ov.style.removeProperty('--fy');
+            var bx=ov.querySelector(':scope>.box');if(bx){bx.style.transform='';bx.classList.remove('mvg')}
+            btn.classList.remove('on');btn.title='Ghim thành cửa sổ nổi (xem nhiều đơn cùng lúc)';zz();return;
+          }
+          var n=floats().length;
+          if(n>=5){toast('Tối đa 5 cửa sổ nổi, hãy đóng bớt');return}
+          ov.classList.add('fl');
+          ov.style.setProperty('--fx',Math.max(16,window.innerWidth-520-(n%5)*44)+'px');
+          ov.style.setProperty('--fy',(70+(n%5)*44)+'px');
+          ov.__t=++T;btn.classList.add('on');btn.title='Bỏ ghim (đưa về hộp thoại)';zz();
+        };
+        document.addEventListener('pointerdown',function(e){var o=e.target&&e.target.closest&&e.target.closest('.ov.fl');if(o&&o.__t!==T){o.__t=++T;zz()}},true);
+        var add=function(){
+          if(!pcm())return;
+          [].forEach.call(document.querySelectorAll('.ov>.box'),function(b){
+            var w=b.querySelector('.wcb');if(!w||w.querySelector('.wcp'))return;
+            var h=b.querySelector(':scope>h1');if(!h||!/^\s*Chi tiết đơn/.test(h.textContent))return;
+            var ov=b.parentNode,btn=document.createElement('button');btn.type='button';btn.className='wcp'+(ov.classList.contains('fl')?' on':'');
+            btn.textContent='📌';btn.title=ov.classList.contains('fl')?'Bỏ ghim (đưa về hộp thoại)':'Ghim thành cửa sổ nổi (xem nhiều đơn cùng lúc)';
+            btn.onclick=function(e){e.stopPropagation();pin(ov,btn)};
+            w.insertBefore(btn,w.firstChild);
+          });
+        };
+        var tm=0;
+        new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(add,30)}).observe(document.body,{childList:true,subtree:true});
+        add();
+      }catch(e){}
+    })();
     setTimeout(function(){shareEnsure(false);ncPoll()},25000);
   setInterval(function(){shareEnsure(false)},60000);
   setInterval(function(){if(!document.hidden)ncPoll()},20000);
@@ -2602,7 +2646,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-446</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-447</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -3251,7 +3295,7 @@ function bkPick(){
         try{if(typeof window.syncDep==='function')window.syncDep()}catch(e){}
         dedupe();
         _save();
-        if(document.querySelector('.ov'))needRender=true;else{try{render()}catch(e){}}
+        if(document.querySelector('.ov:not(.fl)'))needRender=true;else{try{render()}catch(e){}}
       }
     }finally{applying=false}
   }
@@ -3522,7 +3566,7 @@ function bkPick(){
   window.addEventListener('online',function(){sched()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)sched()});
   setInterval(function(){if(!document.hidden)sync(false)},15000);
-  setInterval(function(){if(needRender&&!document.querySelector('.ov')){needRender=false;try{render()}catch(e){}}},2000);
+  setInterval(function(){if(needRender&&!document.querySelector('.ov:not(.fl)')){needRender=false;try{render()}catch(e){}}},2000);
   setTimeout(function(){sync(false)},2500);
 
   /* ===== Kiểm tra thiếu dữ liệu: so máy này với máy chủ tiệm và Google (chỉ đọc, không đổi gì) ===== */
@@ -3703,7 +3747,7 @@ function bkPick(){
     }).then(function(){
       st.ilast=Date.now();
       istatus('Ảnh: máy chủ gửi '+up+', tải về '+dl+(pd?', xoá '+pd:'')+' · Drive thêm '+gu+(gd?', gỡ '+gd:'')+(srvUp()?'':' (máy chủ tiệm chưa nối được)')+' lúc '+new Date(st.ilast).toLocaleTimeString('vi-VN')+(more?' · còn tiếp':''));
-      if(dl||pd){if(document.querySelector('.ov'))needRender=true;else{try{render()}catch(e){}}}
+      if(dl||pd){if(document.querySelector('.ov:not(.fl)'))needRender=true;else{try{render()}catch(e){}}}
       if(more||Object.keys(st.sdel).length||Object.keys(st.gwant).length||Object.keys(st.gdel).length)st.idirty=1;
     }).catch(function(e){istatus('Ảnh chưa đồng bộ được: '+(((e&&e.message)||'').replace(/Failed to fetch|NetworkError|Load failed|abort/i,'không kết nối được')||'lỗi'));st.idirty=1}).then(function(){ibusy=false;pt()});
   }
@@ -3735,7 +3779,7 @@ function bkPick(){
     }).then(function(){
       st.ilast=Date.now();
       istatus('Ảnh: đã gửi '+up+', tải về '+dl+(rm?', xoá '+rm:'')+' lúc '+new Date(st.ilast).toLocaleTimeString('vi-VN')+(more?' · còn tiếp':''));
-      if(dl||rm){if(document.querySelector('.ov'))needRender=true;else{try{render()}catch(e){}}}
+      if(dl||rm){if(document.querySelector('.ov:not(.fl)'))needRender=true;else{try{render()}catch(e){}}}
       if(more)st.idirty=1;
     }).catch(function(e){istatus('Ảnh chưa đồng bộ được: '+(((e&&e.message)||'').replace(/Failed to fetch|NetworkError|Load failed|abort/i,'không kết nối được')||'lỗi'));st.idirty=1}).then(function(){ibusy=false;pt()});
   }
@@ -3921,7 +3965,7 @@ function bkPick(){
       })(db,0);
       idbDel(key);save();toast('Đã xoá ảnh');
       if(done)done();
-      try{if(!document.querySelector('.ov'))render()}catch(e){}
+      try{if(!document.querySelector('.ov:not(.fl)'))render()}catch(e){}
     },'Xoá ảnh');
   };
   window.lazyThumb=function(el,key,after){
@@ -9200,7 +9244,7 @@ migrate();save();render();
         if(tot>0)b.frt=tot;else delete b.frt;
         if(Array.isArray(p.costs)&&oc!=null){p.costs=p.costs.map(function(x){return x===oc?b.cost:x});p.cost=p.costs[p.cdef||0]}
         save();render();toast('Đã sửa cước: '+fmt(tot)+' · giá nhập mới '+fmt(Math.round(b.cost||0)));
-        var ovs=document.querySelectorAll('.ov');if(ovs.length>1)ovs[0].remove();
+        var ovs=document.querySelectorAll('.ov:not(.fl)');if(ovs.length>1)ovs[0].remove();
         try{prodDetail(pid)}catch(e){}
       },'Lưu cước');
     window.__lf={m:m,kg:kg,th:th,q:q,b:b};lotFrtHint();
@@ -9265,7 +9309,7 @@ migrate();save();render();
         (db.ks||[]).forEach(function(l){if(l.pid===p.id&&l.si===ix&&b.qty>0){var kk=(+l.qty||0)/b.qty;l.cost=b.cost;if(r.V>0)l.vat=r.V;else delete l.vat;l.gd=Math.round(r.gd*kk);if(r.F>0)l.frt=Math.round(r.F*kk);else delete l.frt}});
         if(Array.isArray(p.costs)&&oc!=null){p.costs=p.costs.map(function(x){return x===oc?b.cost:x});p.cost=p.costs[p.cdef||0]}
         save();render();toast('Đã sửa lần nhập · giá nhập mới '+fmt(Math.round(b.cost)));
-        var ovs=document.querySelectorAll('.ov');if(ovs.length>1)ovs[0].remove();
+        var ovs=document.querySelectorAll('.ov:not(.fl)');if(ovs.length>1)ovs[0].remove();
         try{prodDetail(pid)}catch(e){}
       },'Lưu thay đổi');
     window.__le={p:p,m:m,k:k};lotEditHint();
@@ -10958,7 +11002,7 @@ migrate();save();render();
     var chip=document.createElement('button');chip.type='button';chip.textContent='▢ '+title(b);chip.title='Mở lại';
     ent.chip=chip;
     chip.onclick=function(){
-      [].slice.call(document.querySelectorAll('.ov')).forEach(function(o2){var b2=o2.querySelector(':scope>.box');if(b2&&o2!==ent.ov)minBox(b2,o2)});
+      [].slice.call(document.querySelectorAll('.ov')).forEach(function(o2){var b2=o2.querySelector(':scope>.box');if(b2&&o2!==ent.ov&&!o2.classList.contains('fl'))minBox(b2,o2)});
       document.body.appendChild(ent.ov);unsnap(ent.s);chip.remove();chips=chips.filter(function(x){return x!==ent});
     };
     ov.parentNode.removeChild(ov);
@@ -15137,12 +15181,12 @@ migrate();save();render();
       if(!me())return;
       var n=unreadAll();
       if(view==='chat'&&window.chatConv&&unreadOf(window.chatConv)){
-        if(!document.querySelector('.ov'))render();
+        if(!document.querySelector('.ov:not(.fl)'))render();
       }
       if(seen>=0&&n>seen&&!(view==='chat'&&window.chatConv)){
         var last=all().filter(function(m){return m.f!==me()}).sort(function(a,b){return b.ts-a.ts})[0];
         toast('Tin nhắn mới'+(last?' từ '+nameOf(last.f):''));
-        if(!document.querySelector('.ov')&&!cur)render();
+        if(!document.querySelector('.ov:not(.fl)')&&!cur)render();
       }
       seen=n;
     }catch(e){}
