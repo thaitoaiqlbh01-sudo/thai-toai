@@ -2191,7 +2191,7 @@ window.addEventListener('load',function(){
         var st=document.createElement('style');
         st.textContent='@media (min-width:900px){'+
          'html.pc .ov.fl{background:transparent!important;pointer-events:none;align-items:flex-start!important;justify-content:flex-start!important;padding:0!important}'+
-         'html.pc .ov.fl>.box{pointer-events:auto;width:480px!important;max-width:480px!important;min-width:0!important;max-height:calc(100vh - 110px)!important;overflow:auto;margin:var(--fy,70px) 0 0 var(--fx,300px)!important;box-shadow:0 12px 36px rgba(0,0,0,.38)!important;border:1px solid #94a3b8}'+
+         'html.pc .ov.fl>.box{pointer-events:auto;flex:0 0 auto;width:480px;max-width:94vw!important;min-width:320px;max-height:calc(100vh - 110px);overflow:auto;resize:both;margin:var(--fy,70px) 0 0 var(--fx,300px)!important;box-shadow:0 12px 36px rgba(0,0,0,.38)!important;border:1px solid #94a3b8}'+
          'html.pc .ov>.box .wcb>button.wcp{font-size:13px!important}'+
          'html.pc .ov>.box .wcb>button.wcp.on{background:#0f766e!important;color:#fff!important}}';
         document.head.appendChild(st);
@@ -2206,7 +2206,7 @@ window.addEventListener('load',function(){
             btn.classList.remove('on');btn.title='Ghim thành cửa sổ nổi (xem nhiều đơn cùng lúc)';zz();return;
           }
           var n=floats().length;
-          if(n>=5){toast('Tối đa 5 cửa sổ nổi, hãy đóng bớt');return}
+          if(n>=8){toast('Tối đa 8 cửa sổ nổi, hãy đóng bớt');return}
           ov.classList.add('fl');
           ov.style.setProperty('--fx',Math.max(16,window.innerWidth-520-(n%5)*44)+'px');
           ov.style.setProperty('--fy',(70+(n%5)*44)+'px');
@@ -2222,10 +2222,11 @@ window.addEventListener('load',function(){
             btn.textContent='📌';btn.title=ov.classList.contains('fl')?'Bỏ ghim (đưa về hộp thoại)':'Ghim thành cửa sổ nổi (xem nhiều đơn cùng lúc)';
             btn.onclick=function(e){e.stopPropagation();pin(ov,btn)};
             w.insertBefore(btn,w.firstChild);
+            if(!ov.__ap){ov.__ap=1;if(!ov.classList.contains('fl')&&floats().length<8)pin(ov,btn)}
           });
         };
         var tm=0;
-        new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(add,30)}).observe(document.body,{childList:true,subtree:true});
+        new MutationObserver(function(){add()}).observe(document.body,{childList:true,subtree:true});
         add();
       }catch(e){}
     })();
@@ -2646,7 +2647,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-447</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-448</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
