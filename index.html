@@ -2602,7 +2602,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-445</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-446</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -10962,7 +10962,8 @@ migrate();save();render();
       document.body.appendChild(ent.ov);unsnap(ent.s);chip.remove();chips=chips.filter(function(x){return x!==ent});
     };
     ov.parentNode.removeChild(ov);
-    getDock().appendChild(chip);chips.push(ent);
+    function ordIns(dock,btn,ov){if(!ov.__ord)ov.__ord=(window.__ordN=(window.__ordN||0)+1);btn.__ord=ov.__ord;var kids=[].slice.call(dock.children),ref=null;for(var i=0;i<kids.length;i++){if((kids[i].__ord||0)>btn.__ord){ref=kids[i];break}}dock.insertBefore(btn,ref)}
+    ordIns(getDock(),chip,ov);chips.push(ent);
   }
   function attach(b){
     if(b.__wc||!pc())return;
@@ -11980,7 +11981,8 @@ migrate();save();render();
       document.body.appendChild(ent.ov);unsnap(ent.s);d.remove();ents=ents.filter(function(x){return x!==ent});
     };
     ov.parentNode.removeChild(ov);
-    getDock().appendChild(d);ents.push(ent);
+    function ordIns(dock,btn,ov){if(!ov.__ord)ov.__ord=(window.__ordN=(window.__ordN||0)+1);btn.__ord=ov.__ord;var kids=[].slice.call(dock.children),ref=null;for(var i=0;i<kids.length;i++){if((kids[i].__ord||0)>btn.__ord){ref=kids[i];break}}dock.insertBefore(btn,ref)}
+    ordIns(getDock(),d,ov);ents.push(ent);
   }
   function attach(b){
     if(b.__mw||!mob())return;
@@ -12548,7 +12550,8 @@ migrate();save();render();
       view=e.view;if(e.dbSub!=null)dbSub=e.dbSub;if(e.pSub!=null)pSub=e.pSub;
       openC(e.id);setTimeout(function(){window.scrollTo(0,e.y||0)},50);setTimeout(function(){window.scrollTo(0,e.y||0)},300);
     };
-    getDock().appendChild(b);ents.push(e);paint();
+    (function(){var M=window.__pgOrd=window.__pgOrd||{};if(!M[id])M[id]=(window.__ordN=(window.__ordN||0)+1);b.__ord=e.ord=M[id];var kids=[].slice.call(getDock().children),ref=null;for(var i=0;i<kids.length;i++){if((kids[i].__ord||0)>b.__ord){ref=kids[i];break}}getDock().insertBefore(b,ref)})();
+    ents.push(e);ents.sort(function(x,y){return (x.ord||0)-(y.ord||0)});paint();
   }
   function fix(){
     try{
