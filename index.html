@@ -632,7 +632,7 @@ function ordList(){
   var payOf=function(x){var s=stOf(x);if(s==='cancel'||s==='draft')return 'np';var r=remOf(x);return r<=0?'paid':(r<x.amount?'part':'unpaid')};
   var pf=window.opay||'all';
   var base=base0.filter(function(x){return pf==='all'||payOf(x)===pf});
-  var payBar='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">'+[['paid','Trả hết'],['part','Trả một phần'],['unpaid','Chưa thanh toán'],['all','Tất cả']].map(function(k){var n=k[0]==='all'?base0.length:base0.filter(function(x){return payOf(x)===k[0]}).length;return '<button class="'+(pf===k[0]?'p':'')+'" style="flex:1 1 auto;padding:8px 6px;font-size:13px;white-space:nowrap" onclick="opay=\''+k[0]+'\';pgs={};render()">'+k[1]+' ('+n+')</button>'}).join('')+'</div>';
+  var payBar='<div class="opaybar" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px">'+[['paid','Trả hết'],['part','Trả một phần'],['unpaid','Chưa thanh toán'],['all','Tất cả']].map(function(k){var n=k[0]==='all'?base0.length:base0.filter(function(x){return payOf(x)===k[0]}).length;return '<button class="'+(pf===k[0]?'p':'')+'" style="flex:1 1 auto;padding:8px 6px;font-size:13px;white-space:nowrap" onclick="opay=\''+k[0]+'\';pgs={};render()">'+k[1]+' ('+n+')</button>'}).join('')+'</div>';
   var inF=function(x,k){return k==='all'||(k==='star'?!!x.star:(k==='gift'?isGift(x):stOf(x)===k))};
   var cnt=function(k){return base.filter(function(x){return inF(x,k)}).length};
   var rows=base.filter(function(x){return inF(x,ofl)}).sort(function(a,b){return b.ts-a.ts});
@@ -2332,7 +2332,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-432</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-433</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -13856,6 +13856,7 @@ migrate();save();render();
   window.bdAddImg=function(){if(!canEdit())return;popPick([['cam','Chụp ảnh'],['gal','Chọn từ album']],null,function(a){var inp=document.createElement('input');inp.type='file';inp.accept='image/*';if(a==='cam')inp.setAttribute('capture','environment');else inp.multiple=true;inp.style.display='none';document.body.appendChild(inp);
     inp.onchange=function(){var fs=[].slice.call(inp.files||[]);inp.remove();fs.forEach(function(f){imgRead(f,800,0.8,function(v){var id=uid(),k=uid();idbPut('bd:'+id+':'+k,v).then(function(){bdList().push({id:id,k:k,ts:Date.now()});save();bdGalDraw()})})})};inp.click()})};
   /* nút trong Đơn hàng + huy hiệu */
+  var stp=document.createElement('style');stp.textContent='.opaybar>button{font-weight:600!important}html:not(.pc) .opaybar{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}html:not(.pc) .opaybar>button{flex:none!important;width:auto!important;min-width:0!important;padding:9px 4px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html:not(.pc) .opaybar>button:last-child:nth-child(odd){grid-column:1/-1}html.pc{scrollbar-gutter:stable}html.pc .odbar>button.pk{min-width:230px!important;text-align:center}';document.head.appendChild(stp);
   var _ol2=ordList;ordList=window.ordList=function(){_ol2.apply(this,arguments);try{var l=$('l');if(!l)return;
     var pb=[].slice.call(l.children).filter(function(d){return d.tagName==='DIV'&&d.querySelector('button')&&/Trả hết/.test(d.textContent)})[0];
     var n=bdOrders().length,nb=l.querySelector('button[onclick="napOpen()"]');
