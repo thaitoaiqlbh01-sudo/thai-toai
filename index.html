@@ -225,12 +225,12 @@ function payOrder(tid){
   modal('Thanh toán đơn - <span class="cn">'+esc((cust(t.cid)||{}).name)+'</span>',
    '<div class="mut">Mã đơn: <b>'+esc(t.code||'')+'</b> · Ngày tạo: '+dt(t.ts)+'</div>'+orderTable(t,false)+
    '<div style="display:flex;gap:8px"><div style="flex:1;min-width:0"><label>Ngày thanh toán</label><input id="pd" type="date" value="'+ymd(Date.now())+'"></div><div style="flex:1;min-width:0"><label>Giờ thanh toán</label><input id="pt" type="time" value="'+hm(Date.now())+'"></div></div>'+
-   '<label>Số tiền thanh toán (đ)</label><input id="pm" type="number" inputmode="numeric" value="'+iK(Math.max(0,r))+'" oninput="payCalc()"><div id="perr" class="red" style="font-size:13px;margin:-6px 0 6px"></div><label>Ghi chú</label><input id="z" placeholder="Ghi chú">',
+   '<label>Số tiền thanh toán (đ)</label><input id="pm" type="number" inputmode="numeric" value="'+iK(Math.max(0,r))+'" oninput="payCalc()"><div id="perr" class="red" style="font-size:13px;margin:-6px 0 6px"></div>',
    function(o){
-     var m=num(o,'pm'),zz=val(o,'z');
+     var m=num(o,'pm');
      if(!m){alert('Vui lòng nhập số tiền');return false}
      if(m>r){alert('Số tiền vượt quá số còn nợ của đơn ('+fmt(r)+')');return false}
-     db.t.push({id:uid(),cid:t.cid,oid:t.id,type:'pay',amount:m,paid:0,note:'Thanh toán đơn: '+(t.note||'')+(zz?' · '+zz:''),ts:tsDT(val(o,'pd'),val(o,'pt'))});logAdd('pay',t.cid,m,'Thanh toán đơn · '+(t.note||'').slice(0,40)+(zz?' · '+zz:''),t.id);
+     db.t.push({id:uid(),cid:t.cid,oid:t.id,type:'pay',amount:m,paid:0,note:'Thanh toán đơn: '+(t.note||''),ts:tsDT(val(o,'pd'),val(o,'pt'))});logAdd('pay',t.cid,m,'Thanh toán đơn · '+(t.note||'').slice(0,40),t.id);
    },'Thanh toán');payCalc();
 }
 function getT(id){return db.t.filter(function(t){return t.id===id})[0]}
@@ -2626,7 +2626,7 @@ window.addEventListener('load',function(){
           Fel=el;
           var lab=el.previousElementSibling,tx=(lab&&lab.tagName==='LABEL'?lab.textContent:'')||el.placeholder||'Nhập';
           tx=tx.split('—')[0].replace(/\*/g,'').trim()||'Nhập';if(el.id==='dst')tx='Nhà phân phối';if(el.id==='cgvc')tx='Thuế VAT (%)';if(el.id==='dux')tx='Quy đổi đơn vị';if(el.classList&&el.classList.contains('dn'))tx='Tên hàng';if(el.classList&&el.classList.contains('dq'))tx='Số lượng';if(el.classList&&el.classList.contains('dp'))tx='Đơn giá';if(el.id==='pdq')tx='Tên nhà phân phối mới';if(el.id==='gr')tx='Nhóm khách hàng';
-          var area=el.tagName==='TEXTAREA'||/^(pnote|dlz|cgn|z)$/.test(el.id),dec=/^(g|pm|punn|pqp|cbk|cgp|cgvc|cgf|dla)$/.test(el.id)||(el.classList&&(el.classList.contains('dq')||el.classList.contains('dp'))),im=dec?'decimal':(el.type==='tel'?'tel':(el.placeholder==='12 số'?'numeric':''));
+          var area=el.tagName==='TEXTAREA'||/^(pnote|dlz|cgn|z|pnt)$/.test(el.id),dec=/^(g|pm|punn|pqp|cbk|cgp|cgvc|cgf|dla)$/.test(el.id)||(el.classList&&(el.classList.contains('dq')||el.classList.contains('dp'))),im=dec?'decimal':(el.type==='tel'?'tel':(el.placeholder==='12 số'?'numeric':''));
           F=document.createElement('div');F.className='payov';
           F.innerHTML='<div class="pyb"><div class="pyh"><span></span></div>'+(area?'<textarea class="pyn" rows="5" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid var(--bd,#e2e8f0);border-radius:10px;margin:0 0 12px;resize:none;background:var(--bg,#fff);color:inherit"></textarea>':'<input class="pyi" type="text" '+(im?'inputmode="'+im+'" ':'')+'autocomplete="off" style="'+(dec?'':'text-align:left;font-size:18px;font-weight:600')+'">')+'<div class="pyf"><button type="button" class="p pyx">Xong</button></div></div>';
           F.querySelector('.pyh span').textContent=tx;
@@ -2687,7 +2687,7 @@ window.addEventListener('load',function(){
                     if(b.querySelector('#pdq')&&b.querySelector('#pds'))return t.id==='pdq';
           if(b.querySelector('#cbn'))return t.id==='cbn'||t.id==='cbk';
           if(b.querySelector('#cgp'))return t.id==='cgp'||t.id==='cgvc'||t.id==='cgf'||t.id==='cgn';
-          if(b.querySelector('#pm')&&b.querySelector('#pd')&&b.querySelector('#pt'))return t.id==='pm'||t.id==='z';
+          if(b.querySelector('#pm')&&b.querySelector('#pd')&&b.querySelector('#pt'))return t.id==='pm'||t.id==='z'||t.id==='pnt';
           if(b.querySelector('#dpn'))return t.id==='dpn'||t.id==='dph';
           if(b.querySelector('#dld')&&(b.querySelector('.dn')||b.querySelector('#dla'))){
             if(t.id==='dlz'||t.id==='dun'||t.id==='dux'||t.id==='dla')return true;
