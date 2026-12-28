@@ -2513,7 +2513,7 @@ window.addEventListener('load',function(){
         var oc=function(){if(O){O.remove();O=null}};
         var sync=function(){
           var g=document.getElementById('g');if(!O||!g)return;
-          var q=O.querySelector('.pyi');g.value=q.value;
+          var q=O.querySelector('.pyi');var cl=q.value.replace(',','.').replace(/[^0-9.]/g,'');if(cl!==q.value)q.value=cl;g.value=cl;
           try{updRem()}catch(e){}
           var r=document.getElementById('rem');O.querySelector('.pyr').innerHTML=r?r.innerHTML:'';
         };
@@ -2521,12 +2521,11 @@ window.addEventListener('load',function(){
           var g=document.getElementById('g');if(!g||O)return;
           O=document.createElement('div');O.className='payov';
           var t=0;try{t=cartTotal()}catch(e){}
-          O.innerHTML='<div class="pyb"><div class="pyh"><span>Khách trả ngay</span></div><div class="pyt"><span class="mut">Tổng hóa đơn</span><b>'+fmt(t)+'</b></div><input class="pyi" type="number" inputmode="numeric" autocomplete="off"><div class="card pyr"></div><div class="pyf"><button type="button" class="pya">Trả đủ</button><button type="button" class="p pyx">Xong</button></div></div>';
+          O.innerHTML='<div class="pyb"><div class="pyh"><span>Khách trả ngay</span></div><div class="pyt"><span class="mut">Tổng hóa đơn</span><b>'+fmt(t)+'</b></div><input class="pyi" type="text" inputmode="decimal" autocomplete="off"><div class="card pyr"></div><div class="pyf"><button type="button" class="p pyx">Xong</button></div></div>';
           document.body.appendChild(O);
-          var q=O.querySelector('.pyi');q.value=g.value;
+          var q=O.querySelector('.pyi');var v0=toD(g.value);q.value=v0>0?String(v0):'';
           q.oninput=sync;
           q.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();oc()}};
-          O.querySelector('.pya').onclick=function(){q.value=iK(cartTotal());sync();q.focus()};
           O.querySelector('.pyx').onclick=oc;
           O.addEventListener('click',function(ev){if(ev.target===O)oc()});
           sync();
@@ -2960,7 +2959,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-481</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-482</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
