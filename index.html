@@ -2538,8 +2538,29 @@ window.addEventListener('load',function(){
           try{t.blur()}catch(x){}
           open();
         },true);
-        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&O){e.stopPropagation();e.preventDefault();oc()}},true);
-        setInterval(function(){if(O&&!document.getElementById('g'))oc()},500);
+        var N=null;
+        var nc=function(){if(N){N.remove();N=null}};
+        var nopen=function(){
+          var z=document.getElementById('z');if(!z||N)return;
+          N=document.createElement('div');N.className='payov';
+          N.innerHTML='<div class="pyb"><div class="pyh"><span>Ghi chú</span></div><textarea class="pyn" rows="5" placeholder="Ghi chú" style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border:1px solid var(--bd,#e2e8f0);border-radius:10px;margin:0 0 12px;resize:none;background:var(--bg,#fff);color:inherit"></textarea><div class="pyf"><button type="button" class="p pyx">Xong</button></div></div>';
+          document.body.appendChild(N);
+          var q=N.querySelector('.pyn');q.value=z.value;
+          q.oninput=function(){z.value=q.value;try{z.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}};
+          q.onkeydown=function(ev){if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();nc()}};
+          N.querySelector('.pyx').onclick=nc;
+          N.addEventListener('click',function(ev){if(ev.target===N)nc()});
+          setTimeout(function(){try{q.focus();q.setSelectionRange(q.value.length,q.value.length)}catch(x){}},0);
+        };
+        document.addEventListener('focusin',function(e){
+          if(wide())return;
+          var t=e.target;if(!t||t.id!=='z'||!t.closest('.ov .box'))return;
+          if(!document.getElementById('cart')||!document.getElementById('rem'))return;
+          try{t.blur()}catch(x){}
+          nopen();
+        },true);
+        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(O||N)){e.stopPropagation();e.preventDefault();oc();nc()}},true);
+        setInterval(function(){if(O&&!document.getElementById('g'))oc();if(N&&!document.getElementById('z'))nc()},500);
       }catch(e){}
     })();
     setTimeout(function(){shareEnsure(false);ncPoll()},25000);
@@ -2959,7 +2980,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-482</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-483</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
