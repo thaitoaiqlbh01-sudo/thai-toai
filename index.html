@@ -2559,8 +2559,67 @@ window.addEventListener('load',function(){
           try{t.blur()}catch(x){}
           nopen();
         },true);
-        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(O||N)){e.stopPropagation();e.preventDefault();oc();nc()}},true);
-        setInterval(function(){if(O&&!document.getElementById('g'))oc();if(N&&!document.getElementById('z'))nc()},500);
+        /* 484: ô lãi suất + popup chỉnh dòng hàng (tên, SL, giá, cộng thêm, thành tiền) */
+        var st3=document.createElement('style');
+        st3.textContent='.sgov{z-index:38!important}.payov .pyg{display:flex;gap:8px;margin-bottom:8px}.payov .pyg>div{flex:1;min-width:0}.payov .pyg label{font-size:12px;margin:0 0 2px;display:block}.payov .pyg input{width:100%;height:46px;font-size:18px;font-weight:700;text-align:right;box-sizing:border-box;margin:0}.payov .pyname{width:100%;text-align:left;height:46px;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;font-weight:700}.payov .pyname span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.payov .pytot{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px;font-size:15px}.payov .pytot b{font-size:20px}';
+        document.head.appendChild(st3);
+        var S=null;
+        var sc=function(){if(S){S.remove();S=null}};
+        var sopen=function(el){
+          if(S||!el)return;
+          var lab=el.parentNode&&el.parentNode.querySelector('.mut'),title=(lab&&lab.textContent.trim())||'Nhập';
+          S=document.createElement('div');S.className='payov';
+          S.innerHTML='<div class="pyb"><div class="pyh"><span>'+title+' (% / tháng)</span></div><input class="pyi" type="text" inputmode="decimal" autocomplete="off"><div class="pyf"><button type="button" class="p pyx">Xong</button></div></div>';
+          document.body.appendChild(S);
+          var q=S.querySelector('.pyi');q.value=el.value;
+          q.oninput=function(){var v=q.value.replace(',','.').replace(/[^0-9.]/g,'');if(v!==q.value)q.value=v;el.value=v;try{el.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}};
+          q.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();sc()}};
+          S.querySelector('.pyx').onclick=sc;S.addEventListener('click',function(ev){if(ev.target===S)sc()});
+          setTimeout(function(){try{q.focus();q.select()}catch(x){}},0);
+        };
+        var L=null,Li=-1;
+        var lc=function(){if(L){L.remove();L=null}Li=-1};
+        var lfill=function(force){
+          if(!L)return;var x=cart[Li];if(!x){lc();return}
+          var nm=L.querySelector('.pyname span'),qq=L.querySelector('.pyq'),pp=L.querySelector('.pyp');
+          nm.textContent=x.name||'Chọn mặt hàng';
+          if(force||document.activeElement!==qq)qq.value=x.qty;
+          if(force||document.activeElement!==pp)pp.value=x.price?String(x.price):'';
+          L.querySelector('.pytot b').textContent=nf(x.price*x.qty)+' đ';
+          var ab=L.querySelector('.pyadd');if(ab)ab.disabled=!String(x.name||'').trim();
+        };
+        var lopen=function(i,which){
+          if(L||!cart[i])return;
+          Li=i;L=document.createElement('div');L.className='payov';
+          L.innerHTML='<div class="pyb"><div class="pyh"><span>Dòng hàng</span></div><button type="button" class="pyname"><span></span><span class="mut">Đổi ›</span></button><div class="pyg"><div><label>Số lượng</label><input class="pyq" type="text" inputmode="decimal" autocomplete="off"></div><div><label>Đơn giá</label><input class="pyp" type="text" inputmode="decimal" autocomplete="off"></div></div><button type="button" class="pyadd" style="width:100%;height:42px;margin:0 0 8px">🏷 Giá cộng thêm</button><div class="pytot"><span class="mut">Thành tiền</span><b></b></div><div class="pyf"><button type="button" class="p pyx">Xong</button></div></div>';
+          document.body.appendChild(L);
+          lfill(true);
+          var rowIn=function(cls){var rows=document.querySelectorAll('#cart .ir:not(.hd)');return rows[Li]&&rows[Li].querySelector(cls)};
+          var push=function(cls,v){var r=rowIn(cls);if(!r)return;r.value=v;try{r.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}};
+          var qq=L.querySelector('.pyq'),pp=L.querySelector('.pyp');
+          var clean=function(q){var v=q.value.replace(',','.').replace(/[^0-9.]/g,'');if(v!==q.value)q.value=v;return v};
+          qq.oninput=function(){push('.q',clean(qq));lfill()};
+          pp.oninput=function(){push('.pr',clean(pp));lfill()};
+          var ent=function(ev){if(ev.key==='Enter'){ev.preventDefault();lc()}};qq.onkeydown=ent;pp.onkeydown=ent;
+          L.querySelector('.pyname').onclick=function(){try{window.openSg(Li,1)}catch(e){}};
+          L.querySelector('.pyadd').onclick=function(){try{addPick(Li)}catch(e){}};
+          L.querySelector('.pyx').onclick=lc;
+          L.addEventListener('click',function(ev){if(ev.target===L)lc()});
+          setTimeout(function(){var t=which==='q'?qq:pp;try{t.focus();t.select()}catch(x){}},0);
+        };
+        document.addEventListener('focusin',function(e){
+          if(wide())return;
+          var t=e.target;if(!t||!t.closest||!t.closest('.ov .box'))return;
+          if(!document.getElementById('cart')||!document.getElementById('rem'))return;
+          if(t.id==='intv'){try{t.blur()}catch(x){}sopen(t);return}
+          if(t.matches&&t.matches('#cart .ir .q, #cart .ir .pr')){
+            var m=/setItem\((\d+),/.exec(t.getAttribute('oninput')||'');if(!m)return;
+            try{t.blur()}catch(x){}
+            lopen(+m[1],t.classList.contains('q')?'q':'p');
+          }
+        },true);
+        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&(O||N||S||L)){if(document.querySelector('.sgov'))return;e.stopPropagation();e.preventDefault();oc();nc();sc();lc()}},true);
+        setInterval(function(){if(O&&!document.getElementById('g'))oc();if(N&&!document.getElementById('z'))nc();if(S&&!document.getElementById('intv'))sc();if(L&&!document.getElementById('cart'))lc();if(L)lfill()},300);
       }catch(e){}
     })();
     setTimeout(function(){shareEnsure(false);ncPoll()},25000);
@@ -2980,7 +3039,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-483</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-484</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
