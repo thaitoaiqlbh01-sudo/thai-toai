@@ -2662,7 +2662,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-450</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-451</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -10994,6 +10994,7 @@ migrate();save();render();
    'html.pc .ov>.box.wch1>h1{padding-right:76px}'+
    'html.pc .ov>.box.wcnh{padding-top:40px!important}'+
    'html.pc .ov.wcmin{display:none!important}'+
+   '#wcdock>button.on{opacity:.4!important;box-shadow:none!important}'+
    '#wcdock{position:fixed;left:150px;right:150px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;z-index:100000;pointer-events:none}'+
    '#wcdock>button{pointer-events:auto;width:auto!important;flex:none!important;height:36px!important;min-height:0!important;max-width:240px;padding:0 14px!important;margin:0!important;border-radius:99px!important;font-size:13px!important;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--pri,#0f766e)!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.25)}'+
    '}';
@@ -11014,12 +11015,15 @@ migrate();save();render();
   function unsnap(s){GV.forEach(function(n){if(n in s)gset(n,s[n])})}
   function minBox(b,ov){
     if(!ov.parentNode)return;
+    if(ov.__ent){var e0=ov.__ent;e0.s=snap();e0.chip.classList.remove('on');e0.chip.title='Mở lại';ov.parentNode.removeChild(ov);return}
     var ent={ov:ov,s:snap()};
     var chip=document.createElement('button');chip.type='button';chip.textContent='▢ '+title(b);chip.title='Mở lại';
+    ov.__ent=ent;
     ent.chip=chip;
     chip.onclick=function(){
+      if(chip.classList.contains('on')){var bx0=ent.ov.querySelector(':scope>.box');if(bx0)minBox(bx0,ent.ov);return}
       [].slice.call(document.querySelectorAll('.ov')).forEach(function(o2){var b2=o2.querySelector(':scope>.box');if(b2&&o2!==ent.ov&&!o2.classList.contains('fl'))minBox(b2,o2)});
-      document.body.appendChild(ent.ov);unsnap(ent.s);chip.remove();chips=chips.filter(function(x){return x!==ent});
+      document.body.appendChild(ent.ov);unsnap(ent.s);chip.classList.add('on');chip.title='Đang mở · bấm để thu nhỏ';
     };
     ov.parentNode.removeChild(ov);
     function ordIns(dock,btn,ov){if(!ov.__ord)ov.__ord=(window.__ordN=(window.__ordN||0)+1);btn.__ord=ov.__ord;var kids=[].slice.call(dock.children),ref=null;for(var i=0;i<kids.length;i++){if((kids[i].__ord||0)>btn.__ord){ref=kids[i];break}}dock.insertBefore(btn,ref)}
@@ -11047,6 +11051,7 @@ migrate();save();render();
     };
     try{(0,eval)(n+'=window.'+n)}catch(e){}
   });
+  new MutationObserver(function(){chips=chips.filter(function(e){if(e.chip.classList.contains('on')&&!document.body.contains(e.ov)){e.chip.remove();return false}return true})}).observe(document.body,{childList:true});
   new MutationObserver(sweep).observe(document.body,{childList:true,subtree:true});
   sweep();
 })();
