@@ -2406,7 +2406,7 @@ window.addEventListener('load',function(){
           '.sgov .sgb{width:min(640px,92vw);background:var(--card,#fff);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}'+
           '.sgov .sgh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:700;font-size:16px;border-bottom:1px solid var(--bd,#e2e8f0)}'+
           '.sgov .sgx{width:30px;height:30px;min-width:0;padding:0;border-radius:50%;margin:0}'+
-          '.sgov .sgq{padding:8px 16px 0}.sgov .sgs{width:100%;height:40px;margin:0;box-sizing:border-box}.sgov .sgl{overflow-y:auto;padding:4px 8px 10px;flex:1 1 auto}.sgov .sgl .si{padding:10px 8px;border-bottom:1px solid var(--bd,#eef2f6)}}';
+          '.sgov .sgq{padding:8px 16px 0;flex:none}.sgov .sgh{flex:none}.sgov .sgl>.si.mut{justify-content:center;padding:40px 8px}.sgov .sgs{width:100%;height:40px;margin:0;box-sizing:border-box}.sgov .sgl{overflow-y:auto;padding:4px 8px 10px;flex:1 1 auto}.sgov .sgl .si{padding:10px 8px;border-bottom:1px solid var(--bd,#eef2f6)}}';
         document.head.appendChild(st2);
         var sgO=null,sgI=-1;
         var sgClose=function(){if(sgO){sgO.remove();sgO=null}sgI=-1};
@@ -2438,7 +2438,7 @@ window.addEventListener('load',function(){
               q.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();var b=sgO.querySelector('.sgl .si button');if(b)b.click()}};
               setTimeout(function(){try{q.focus();q.select()}catch(e){}},0);
             }
-            sgO.querySelector('.sgb').style.maxHeight=Math.floor(window.innerHeight/zm()*0.72)+'px';
+            sgO.querySelector('.sgb').style.height=Math.min(580,Math.floor(window.innerHeight/zm()*0.72))+'px';
             sgI=i;
           }catch(x){}
           return r;
@@ -2867,7 +2867,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-472</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-473</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
