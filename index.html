@@ -2375,6 +2375,9 @@ window.addEventListener('load',function(){
         var zm=function(){return parseFloat(getComputedStyle(document.documentElement).zoom)||1};
         var pcm=function(){return document.documentElement.classList.contains('pc')&&window.innerWidth>=900};
         var fix=function(){
+          [].forEach.call(document.querySelectorAll('.ov>.box'),function(b){
+            if(!b.querySelector('#cart'))return;
+            [].forEach.call(b.querySelectorAll('button:not(.sfadd)'),function(x){if(/^\+ Thêm dòng/.test((x.textContent||'').trim()))x.classList.add('sfadd')})});
           if(!pcm())return;
           [].forEach.call(document.querySelectorAll('.ov>.box.sfw'),function(b){
             b.style.setProperty('--sfh',Math.min(820,Math.floor(window.innerHeight/zm()*0.92))+'px');
@@ -2405,12 +2408,12 @@ window.addEventListener('load',function(){
         };
         /* 470: danh sách chọn hàng hiện popup giữa màn hình (PC) */
         var st2=document.createElement('style');
-        st2.textContent='@media (min-width:900px){html.pc .box.sfw #cart .sg{display:none!important}'+
+        st2.textContent='.box #cart .sg{display:none!important}.box #cbbtn,.box .sfadd{display:none!important}'+
           '.sgov{position:fixed;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,.28)}'+
           '.sgov .sgb{width:min(640px,92vw);background:var(--card,#fff);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}'+
           '.sgov .sgh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:700;font-size:16px;border-bottom:1px solid var(--bd,#e2e8f0)}'+
           '.sgov .sgx{width:30px;height:30px;min-width:0;padding:0;border-radius:50%;margin:0}'+
-          '.sgov .sgq{padding:8px 16px 0;flex:none}.sgov .sgh{flex:none}.sgov .sgl>.si.mut{justify-content:center;padding:40px 8px}.sgov .sgs{width:100%;height:40px;margin:0;box-sizing:border-box}.sgov .sgl{overflow-y:auto;padding:4px 8px 10px;flex:1 1 auto}.sgov .sgl .si{padding:10px 8px;border-bottom:1px solid var(--bd,#eef2f6)}}';
+          '.sgov .sgq{padding:8px 16px 0;flex:none}.sgov .sgh{flex:none}.sgov .sgl>.si.mut{justify-content:center;padding:40px 8px}.sgov .sgs{width:100%;height:40px;margin:0;box-sizing:border-box}.sgov .sgl{overflow-y:auto;padding:4px 8px 10px;flex:1 1 auto}.sgov .sgl .si{padding:10px 8px;border-bottom:1px solid var(--bd,#eef2f6)}';
         document.head.appendChild(st2);
         var sgO=null,sgI=-1;
         var sgClose=function(){if(sgO){sgO.remove();sgO=null}sgI=-1};
@@ -2418,7 +2421,7 @@ window.addEventListener('load',function(){
         if(typeof oSg==='function')window.openSg=function(i,all){
           var r=oSg.apply(this,arguments);
           try{
-            if(!pcm()||!document.querySelector('.box.sfw'))return r;
+            if(!document.getElementById('cart'))return r;
             var e=document.getElementById('sg'+i);if(!e)return r;
             var h=e.innerHTML;if(!h.trim()){if(sgO&&sgI===i&&sgO.querySelector('.sgs'))h='<div class="si mut">Không tìm thấy mặt hàng nào</div>';else{sgClose();return r}}
             if(!sgO){
@@ -2871,7 +2874,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-477</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-478</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
