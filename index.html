@@ -3039,7 +3039,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-484</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-486</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -14807,11 +14807,13 @@ migrate();save();render();
     var c=curC();if(!c){toast('Chọn khách trước');return}
     if(document.getElementById('sfphi'))return;
     var o=document.createElement('div');o.className='ov';o.style.zIndex=40;
-    o.innerHTML='<div class="box" style="max-width:340px"><h1>Thêm số điện thoại</h1><div class="mut" style="margin:-2px 0 8px">'+esc(c.name)+'</div><input id="sfphi" type="tel" inputmode="tel" placeholder="Nhập số điện thoại" autocomplete="off" style="margin:0"><div class="btns" style="margin-top:12px"><button type="button" id="sfpc">Huỷ</button><button type="button" class="p" id="sfpo">Thêm số</button></div></div>';
+    var mb=o.setAttribute('data-sfph','1');if(!document.getElementById('sfphcss')){var cs=document.createElement('style');cs.id='sfphcss';cs.textContent='[data-sfph] #nmsp{display:none!important}';document.head.appendChild(cs)}!(document.documentElement.classList.contains('pc')&&window.innerWidth>=900);
+    o.innerHTML='<div class="box" style="max-width:'+(mb?'300px;padding:14px':'340px')+'"><h1'+(mb?' style="font-size:16px;margin:0 0 4px"':'')+'>Thêm số điện thoại</h1><div class="mut" style="margin:-2px 0 '+(mb?'6px':'8px')+'">'+esc(c.name)+'</div><input id="sfphi" type="tel" inputmode="tel" placeholder="Nhập số điện thoại" autocomplete="off" style="margin:0'+(mb?';height:42px;font-size:17px':'')+'"><div id="sfphe" style="color:#dc2626;font-size:13px;line-height:1.3;'+(mb?'min-height:0;margin-top:6px':'display:none')+'"></div><div class="btns" style="margin-top:'+(mb?'8px':'12px')+'"><button type="button" id="sfpc"'+(mb?' style="height:40px"':'')+'>Huỷ</button><button type="button" class="p" id="sfpo"'+(mb?' style="height:40px"':'')+'>Thêm số</button></div></div>';
     o.firstChild.__wc=1;
     document.body.appendChild(o);
     var i=o.querySelector('#sfphi'),go=function(){var n0=nums(c).length;add();var n1=nums(c).length;if(n1>n0||n1>=2)o.remove()};
     o.querySelector('#sfpc').onclick=function(){o.remove()};
+    i.addEventListener('input',function(){var e=document.getElementById('sfphe');if(e)e.textContent=''});
     o.querySelector('#sfpo').onclick=go;
     i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape'){o.remove()}};
     o.addEventListener('click',function(e){if(e.target===o)o.remove()});
@@ -14822,10 +14824,16 @@ migrate();save();render();
     var c=curC();if(!c){toast('Chọn khách trước');return}
     if(typeof canEdit==='function'&&!canEdit()){toast('Bạn không có quyền sửa khách');return}
     if(nums(c).length>=2){toast('Khách đã đủ 2 số');draw();return}
-    var i=document.getElementById('sfphi'),raw=(i&&i.value||'').trim(),d=dg(raw);
-    if(!d){toast('Nhập số điện thoại');return}
-    if(d.length<9||d.length>11){toast('Số điện thoại chưa đúng (9-11 số)');return}
-    var m=dupMsg(c,d);if(m){toast(m);return}
+    var i=document.getElementById('sfphi'),raw=(i&&i.value||'').trim(),d=dg(raw).replace(/\+/g,'');
+    if(/^84\d{9}$/.test(d))d='0'+d.slice(2);
+    var mob=!(document.documentElement.classList.contains('pc')&&window.innerWidth>=900);
+    var E=function(t){var e=document.getElementById('sfphe');if(e&&mob){e.textContent=t;try{i.focus()}catch(x){}}else toast(t)};
+    if(!d){E('Chưa nhập số điện thoại.');return}
+    if(/[^\d\s.+\-()]/.test(raw)){E('Sai số: chỉ được nhập chữ số.');return}
+    if(d.length<10){E('Thiếu số: mới có '+d.length+' số, cần đủ 10 số.');return}
+    if(d.length>10){E('Thừa số: có '+d.length+' số, chỉ cần 10 số.');return}
+    if(d.charAt(0)!=='0'){E('Sai số: số điện thoại phải bắt đầu bằng số 0.');return}
+    var m=dupMsg(c,d);if(m){E(m);return}
     var oc={name:c.name,phone:c.phone,phone2:c.phone2,group:c.group,note:c.note,rel:JSON.stringify(c.rel||[]),photo:c.photo};
     if(!(c.phone&&String(c.phone).trim()))c.phone=d;else c.phone2=d;
     try{logCust(c,oc,false)}catch(e){}
