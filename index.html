@@ -2406,7 +2406,7 @@ window.addEventListener('load',function(){
           '.sgov .sgb{width:min(640px,92vw);background:var(--card,#fff);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden}'+
           '.sgov .sgh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:700;font-size:16px;border-bottom:1px solid var(--bd,#e2e8f0)}'+
           '.sgov .sgx{width:30px;height:30px;min-width:0;padding:0;border-radius:50%;margin:0}'+
-          '.sgov .sgl{overflow-y:auto;padding:4px 8px 10px;flex:1 1 auto}.sgov .sgl .si{padding:10px 8px;border-bottom:1px solid var(--bd,#eef2f6)}}';
+          '.sgov .sgq{padding:8px 16px 0}.sgov .sgs{width:100%;height:40px;margin:0;box-sizing:border-box}.sgov .sgl{overflow-y:auto;padding:4px 8px 10px;flex:1 1 auto}.sgov .sgl .si{padding:10px 8px;border-bottom:1px solid var(--bd,#eef2f6)}}';
         document.head.appendChild(st2);
         var sgO=null,sgI=-1;
         var sgClose=function(){if(sgO){sgO.remove();sgO=null}sgI=-1};
@@ -2416,21 +2416,35 @@ window.addEventListener('load',function(){
           try{
             if(!pcm()||!document.querySelector('.box.sfw'))return r;
             var e=document.getElementById('sg'+i);if(!e)return r;
-            var h=e.innerHTML;if(!h.trim()){sgClose();return r}
+            var h=e.innerHTML;if(!h.trim()){if(sgO&&sgI===i&&sgO.querySelector('.sgs'))h='<div class="si mut">Không tìm thấy mặt hàng nào</div>';else{sgClose();return r}}
             if(!sgO){
               sgO=document.createElement('div');sgO.className='sgov';
-              sgO.addEventListener('pointerdown',function(ev){ev.preventDefault()});
+              sgO.addEventListener('pointerdown',function(ev){if(!(ev.target.closest&&ev.target.closest('.sgs')))ev.preventDefault()});
               sgO.addEventListener('click',function(ev){var t=ev.target;if(t===sgO||(t.closest&&t.closest('.sgx'))||(t.closest&&t.closest('.si button')))setTimeout(sgClose,0)});
               document.body.appendChild(sgO);
             }
-            sgO.innerHTML='<div class="sgb"><div class="sgh"><span>Chọn mặt hàng</span><button type="button" class="sgx">✕</button></div><div class="sgl">'+h+'</div></div>';
+            var keep=sgO.querySelector('.sgs')&&sgI===i;
+            if(keep){sgO.querySelector('.sgl').innerHTML=h}
+            else{
+              sgO.innerHTML='<div class="sgb"><div class="sgh"><span>Chọn mặt hàng</span><button type="button" class="sgx">✕</button></div><div class="sgq"><input type="search" class="sgs" placeholder="Tìm tên hàng, nhà phân phối..." autocomplete="off"></div><div class="sgl">'+h+'</div></div>';
+              var q=sgO.querySelector('.sgs'),idx=i;
+              q.value=(typeof cart!=='undefined'&&cart[i]&&all!==1&&all!==true?cart[i].name:'')||'';
+              q.oninput=function(){
+                var inp=document.querySelectorAll('#cart .ir:not(.hd) .nm')[idx];
+                if(inp)inp.value=q.value;
+                try{setName(idx,q.value)}catch(e){}
+                window.openSg(idx);
+              };
+              q.onkeydown=function(ev){if(ev.key==='Enter'){ev.preventDefault();var b=sgO.querySelector('.sgl .si button');if(b)b.click()}};
+              setTimeout(function(){try{q.focus();q.select()}catch(e){}},0);
+            }
             sgO.querySelector('.sgb').style.maxHeight=Math.floor(window.innerHeight/zm()*0.72)+'px';
             sgI=i;
           }catch(x){}
           return r;
         };
         var oCl=window.closeSg;
-        if(typeof oCl==='function')window.closeSg=function(i){var r=oCl.apply(this,arguments);try{if(i===sgI)sgClose()}catch(e){}return r};
+        if(typeof oCl==='function')window.closeSg=function(i){var r=oCl.apply(this,arguments);try{if(i===sgI&&!(sgO&&sgO.contains(document.activeElement)))sgClose()}catch(e){}return r};
         document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sgO){e.stopPropagation();e.preventDefault();sgClose()}},true);
         new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
         window.addEventListener('resize',fix);fix();
@@ -2853,7 +2867,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-471</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-472</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
