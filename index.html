@@ -2252,8 +2252,8 @@ window.addEventListener('load',function(){
         st.textContent='.kov{z-index:19!important}.kbx{width:min(560px,94vw)!important;max-width:560px!important;overflow-y:auto;padding:0!important}'+
           '.kbx .khd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--cd,#fff);border-bottom:1px solid var(--bd,#e2e8f0)}'+
           '.kbx .khd b{flex:1;font-size:15px}.kbx .kbd{padding:12px 14px 16px}.kbx .kbd h1{font-size:17px}'+
-          '.kbx .kst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.kbx .kst>div{border:1px solid var(--bd,#e2e8f0);border-radius:10px;padding:8px 4px;text-align:center}'+
-          '.kbx .kst .n{font-size:20px;font-weight:700}.kbx .kst .l{font-size:12px;color:var(--mut,#64748b)}.kbx .kst .z .n{color:#94a3b8}';
+          '.kbx .kst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.kbx .kst>div{border:1px solid var(--bd,#e2e8f0);border-radius:10px;padding:8px 4px;text-align:center}'+
+          '.kbx .kst .r .n{color:#dc2626}.kbx .kst .g .n{color:#16a34a}.kbx .kst>div{border-radius:14px!important;background:var(--cd,#fff)}.kbx{border-radius:18px!important;background:var(--bg,#f4f6f8)!important}.kbx .khd{background:var(--bg,#f4f6f8)!important;border-bottom:0!important}.kbx .card{border-radius:14px!important;margin:0 0 10px!important}.kbx .card .btns{flex-wrap:nowrap!important;gap:6px!important;align-items:center}html.pc .kbx .card .btns>button,.kbx .card .btns>button{flex:0 1 auto!important;min-width:0!important;width:auto!important;height:34px!important;padding:0 10px!important;font-size:14px!important;white-space:nowrap}html.pc .kbx .card .btns>button.ib,.kbx .card .btns>button.ib{width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;flex:none!important;margin-left:auto}.kbx .card .btns>button.ib~button.ib{margin-left:0}.kbx .kbd>.btns>button{flex:1 1 0!important;height:44px!important;border-radius:12px!important;font-size:15px!important}.kbx .kst .n{font-size:22px;font-weight:700}.kbx .kst .l{font-size:12px;color:var(--mut,#64748b)}.kbx .kst .z .n{color:#94a3b8}';
         document.head.appendChild(st);
         var cur_ov=null,curId=null,lastH='';
         var zm=function(){return parseFloat(getComputedStyle(document.documentElement).zoom)||1};
@@ -2263,10 +2263,12 @@ window.addEventListener('load',function(){
           var w=document.createElement('div');w.innerHTML=h;
           var f=w.firstElementChild;if(f&&/Quay lại/.test(f.textContent))f.remove();
           var tl=db.t.filter(function(x){return x.cid===id&&x.type==='sale'&&x.status!=='cancel'&&x.status!=='draft'});
-          var n=tl.length,no=tl.filter(function(x){return remOf(x)>0&&(x.status==='done'||!x.status||x.status==='shipping')}).length;
-          var sh=tl.filter(function(x){return x.status==='shipping'}).length,pr=tl.filter(function(x){return x.status==='processing'}).length;
-          var cells=[['Tổng đơn mua',n],['Đơn nợ',no],['Đã thanh toán',tl.filter(function(x){return remOf(x)<=0}).length],['Đang giao',sh],['Gửi kho',pr]];
-          var g='<div class="kst">'+cells.map(function(a){return '<div'+(a[1]?'':' class="z"')+'><div class="n">'+a[1]+'</div><div class="l">'+a[0]+'</div></div>'}).join('')+'</div>';
+          var owe=0,paid=0,sh=0,pr=0,lots=0;
+          tl.forEach(function(x){var r=0;try{r=remOf(x)}catch(e){}if(!x.ign){if(r>0)owe++;else paid++}if(x.status==='shipping')sh++;if(x.status==='processing')pr++});
+          try{lots=(db.lots||[]).filter(function(l){return l.cid===id&&!l.done}).length}catch(e){}
+          var n=tl.length;
+          var cells=[['Tổng đơn mua',n,''],['Đơn nợ',owe,'r'],['Đã thanh toán',paid,'g'],['Đang giao',sh,''],['Gửi kho',pr,''],['Đang xử lý',lots,'']];
+          var g='<div class="kst">'+cells.map(function(a){return '<div class="'+(a[1]?a[2]:'z')+'"><div class="n">'+a[1]+'</div><div class="l">'+a[0]+'</div></div>'}).join('')+'</div>';
           var hh=w.innerHTML.replace(/saleForm\(cur,/g,"saleForm('"+id+"',");
           var k='<div class="btns" style="margin-bottom:10px">';var i=hh.indexOf(k);
           if(i>=0)hh=hh.slice(0,i)+g+hh.slice(i);
@@ -2725,7 +2727,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-453</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-454</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
