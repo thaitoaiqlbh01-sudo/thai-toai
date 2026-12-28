@@ -2321,8 +2321,9 @@ window.addEventListener('load',function(){
         setInterval(function(){Object.keys(wins).forEach(refresh);fit()},700);
         window.addEventListener('resize',fit);
         document.addEventListener('click',function(e){
-          if(view!=='ord'||cur)return;
-          var t=e.target&&e.target.closest&&e.target.closest('.cn');if(!t)return;
+          if(cur||(view!=='ord'&&view!=='list'))return;
+          var t=e.target&&e.target.closest&&e.target.closest(view==='ord'?'.cn':'.card[onclick]');if(!t)return;
+          if(view==='list'&&e.target.closest('button,a,input,select,textarea,label'))return;
           var m=(t.getAttribute('onclick')||'').match(/^cur='([^']+)';render\(\)$/);if(!m)return;
           e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();show(m[1]);
         },true);
@@ -2745,7 +2746,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-455</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-456</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
