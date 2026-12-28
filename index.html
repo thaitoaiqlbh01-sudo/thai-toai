@@ -2232,7 +2232,7 @@ window.addEventListener('load',function(){
           if(!pcm())return;
           [].forEach.call(document.querySelectorAll('.ov>.box'),function(b){
             var w=b.querySelector('.wcb');if(!w||w.querySelector('.wcp'))return;
-            var h=b.querySelector(':scope>h1');if(!h||!/^\s*Chi tiết đơn/.test(h.textContent))return;
+            var h=b.querySelector(':scope>h1');if(!h||!/^\s*Chi tiết (đơn|khách)/.test(h.textContent))return;
             var ov=b.parentNode,btn=document.createElement('button');btn.type='button';btn.className='wcp'+(ov.classList.contains('fl')?' on':'');
             btn.textContent='📌';btn.title=ov.classList.contains('fl')?'Bỏ ghim (đưa về hộp thoại)':'Ghim thành cửa sổ nổi (xem nhiều đơn cùng lúc)';
             btn.onclick=function(e){e.stopPropagation();pin(ov,btn)};
@@ -2246,17 +2246,16 @@ window.addEventListener('load',function(){
       }catch(e){}
     })();
     (function(){
-      /* 453: Đơn hàng - bấm tên khách hiện popup nhỏ gọn 1 cột, đủ nội dung như trang khách */
+      /* 455: popup khách trong Đơn hàng - thu nhỏ, kéo, đổi cỡ, mở nhiều khách cùng lúc */
       try{
         var st=document.createElement('style');
-        st.textContent='.kov{z-index:19!important}.kbx{width:min(560px,94vw)!important;max-width:560px!important;overflow-y:auto;padding:0!important}'+
-          '.kbx .khd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--cd,#fff);border-bottom:1px solid var(--bd,#e2e8f0)}'+
-          '.kbx .khd b{flex:1;font-size:15px}.kbx .kbd{padding:12px 14px 16px}.kbx .kbd h1{font-size:17px}'+
+        st.textContent='.kov:not(.fl){z-index:19}.kbx{width:min(560px,94vw);max-width:94vw;overflow-y:auto;padding:0!important}html.pc .ov.fl>.box.kbx{width:540px}.kbx>h1{margin:0!important;padding:12px 14px 6px;font-size:16px}'+
+          '.kbx .khd{display:flex;gap:8px;margin-bottom:10px}.kbx .khd button{flex:1 1 0;height:38px;border-radius:12px}'+
+          '.kbx .kbd{padding:12px 14px 16px}.kbx .kbd h1{font-size:17px}'+
           '.kbx .kst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.kbx .kst>div{border:1px solid var(--bd,#e2e8f0);border-radius:10px;padding:8px 4px;text-align:center}'+
-          '.kbx .kst .r .n{color:#dc2626}.kbx .kst .g .n{color:#16a34a}.kbx .kst>div{border-radius:14px!important;background:var(--cd,#fff)}.kbx{border-radius:18px!important;background:var(--bg,#f4f6f8)!important}.kbx .khd{background:var(--bg,#f4f6f8)!important;border-bottom:0!important}.kbx .card{border-radius:14px!important;margin:0 0 10px!important}.kbx .card .btns{flex-wrap:nowrap!important;gap:6px!important;align-items:center}html.pc .kbx .card .btns>button,.kbx .card .btns>button{flex:0 1 auto!important;min-width:0!important;width:auto!important;height:34px!important;padding:0 10px!important;font-size:14px!important;white-space:nowrap}html.pc .kbx .card .btns>button.ib,.kbx .card .btns>button.ib{width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;flex:none!important;margin-left:auto}.kbx .card .btns>button.ib~button.ib{margin-left:0}.kbx .kbd>.btns>button{flex:1 1 0!important;height:44px!important;border-radius:12px!important;font-size:15px!important}.kbx .kst .n{font-size:22px;font-weight:700}.kbx .kst .l{font-size:12px;color:var(--mut,#64748b)}.kbx .kst .z .n{color:#94a3b8}';
+          '.kbx .kst .r .n{color:#dc2626}.kbx .kst .g .n{color:#16a34a}.kbx .kst>div{border-radius:14px!important;background:var(--cd,#fff)}.kbx{border-radius:18px!important;background:var(--bg,#f4f6f8)!important}.kbx .card{border-radius:14px!important;margin:0 0 10px!important}.kbx .card .btns{flex-wrap:nowrap!important;gap:6px!important;align-items:center}html.pc .kbx .card .btns>button,.kbx .card .btns>button{flex:0 1 auto!important;min-width:0!important;width:auto!important;height:34px!important;padding:0 10px!important;font-size:14px!important;white-space:nowrap}html.pc .kbx .card .btns>button.ib,.kbx .card .btns>button.ib{width:36px!important;height:36px!important;padding:0!important;border-radius:50%!important;flex:none!important;margin-left:auto}.kbx .card .btns>button.ib~button.ib{margin-left:0}.kbx .kbd>.btns>button{flex:1 1 0!important;height:44px!important;border-radius:12px!important;font-size:15px!important}.kbx .kst .n{font-size:22px;font-weight:700}.kbx .kst .l{font-size:12px;color:var(--mut,#64748b)}.kbx .kst .z .n{color:#94a3b8}';
         document.head.appendChild(st);
-        var cur_ov=null,curId=null,lastH='';
-        var zm=function(){return parseFloat(getComputedStyle(document.documentElement).zoom)||1};
+        var wins={};
         var build=function(id){
           var c=cust(id);if(!c)return null;
           var p=cur;cur=id;var h;try{h=detail()}finally{cur=p}
@@ -2274,34 +2273,53 @@ window.addEventListener('load',function(){
           if(i>=0)hh=hh.slice(0,i)+g+hh.slice(i);
           return hh;
         };
-        var fit=function(){
-          if(!cur_ov)return;var b=cur_ov.firstElementChild,z=zm();
-          b.style.maxHeight=Math.floor(window.innerHeight/z*0.9)+'px';
+        
+        var alive=function(w){return w&&(document.body.contains(w.ov)||(w.ov.__ent&&w.ov.__ent.chip&&w.ov.__ent.chip.isConnected))};
+        var refresh=function(id){
+          var w=wins[id];if(!alive(w))return;
+          if(!document.body.contains(w.ov))return;
+          if(!cust(id)){w.ov.remove();return}
+          var hh=build(id);if(hh===null||hh===w.h)return;
+          var bx=w.ov.firstElementChild,y=bx.scrollTop;w.h=hh;
+          bx.querySelector('.kbd').innerHTML=hh;bx.scrollTop=y;
+          var h1=bx.querySelector(':scope>h1');var nm='Chi tiết khách · '+cust(id).name;
+          var tn=h1.childNodes[0];if(tn&&tn.nodeType===3){if(tn.textContent!==nm)tn.textContent=nm}
         };
-        var close=function(){if(cur_ov){cur_ov.remove();cur_ov=null;curId=null}};
-        var refresh=function(){
-          if(!cur_ov||!document.body.contains(cur_ov)){cur_ov=null;return}
-          if(!cust(curId)){close();return}
-          var hh=build(curId);if(hh===null||hh===lastH)return;
-          var b=cur_ov.querySelector('.kbd'),y=cur_ov.firstElementChild.scrollTop;lastH=hh;b.innerHTML=hh;cur_ov.firstElementChild.scrollTop=y;
-          cur_ov.querySelector('.khd b').textContent=cust(curId).name;
+        var fit=function(){
+          var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+          Object.keys(wins).forEach(function(id){var w=wins[id];if(!w||!document.body.contains(w.ov)||w.ov.classList.contains('fl'))return;w.ov.firstElementChild.style.maxHeight=Math.floor(window.innerHeight/z*0.9)+'px'});
         };
         var show=function(id){
           var c=cust(id);if(!c){toast('Khách này đã bị xoá');return}
-          close();curId=id;lastH='';
+          var w=wins[id];
+          if(alive(w)){
+            if(!document.body.contains(w.ov)&&w.ov.__ent){w.ov.__ent.chip.click()}
+            else{w.ov.dispatchEvent(new Event('pointerdown',{bubbles:true}))}
+            return;
+          }
           var o=document.createElement('div');o.className='ov kov';
-          o.innerHTML='<div class="box kbx"><div class="khd"><b></b><button type="button" id="kfu">Mở trang đầy đủ</button><button type="button" id="ked" title="Sửa">✎</button><button type="button" id="kcl">✕</button></div><div class="kbd"></div></div>';
-          o.querySelector('.box').__wc=1;o.querySelector('.box').__mv=1;
-          document.body.appendChild(o);cur_ov=o;
-          o.querySelector('#kcl').onclick=close;
-          o.querySelector('#kfu').onclick=function(){var i=curId;close();openC(i)};
-          o.querySelector('#ked').onclick=function(){custForm(cust(curId))};
-          o.addEventListener('click',function(e){if(e.target===o)close()});
-          refresh();fit();
+          o.innerHTML='<div class="box kbx"><h1>Chi tiết khách · '+esc(c.name)+'</h1><div class="kbd"><div class="khd"><button type="button" class="kfu">Mở trang đầy đủ</button><button type="button" class="ked">✎ Sửa</button><button type="button" class="kcl">Đóng</button></div><div class="kin"></div></div></div>';
+          w=wins[id]={ov:o,h:''};
+          o.querySelector('.kfu').onclick=function(){o.remove();openC(id)};
+          o.querySelector('.ked').onclick=function(){custForm(cust(id))};
+          o.querySelector('.kcl').onclick=function(){o.remove()};
+          document.body.appendChild(o);
+          fit();refresh2(id);
         };
-        setInterval(function(){if(cur_ov){refresh();fit()}},700);
+        var refresh2=function(id){
+          var w=wins[id];if(!w)return;var bx=w.ov.firstElementChild;
+          var hh=build(id);if(hh===null)return;if(hh===w.h)return;w.h=hh;
+          var y=bx.scrollTop;bx.querySelector('.kin').innerHTML=hh;bx.scrollTop=y;
+        };
+        refresh=function(id){
+          var w=wins[id];if(!alive(w)||!document.body.contains(w.ov))return;
+          if(!cust(id)){w.ov.remove();return}
+          refresh2(id);
+          var h1=w.ov.firstElementChild.querySelector(':scope>h1'),tn=h1&&h1.childNodes[0],nm='Chi tiết khách · '+cust(id).name;
+          if(tn&&tn.nodeType===3&&tn.textContent!==nm)tn.textContent=nm;
+        };
+        setInterval(function(){Object.keys(wins).forEach(refresh);fit()},700);
         window.addEventListener('resize',fit);
-        document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cur_ov&&!document.querySelector('.ov:not(.kov):not(.fl)'))close()});
         document.addEventListener('click',function(e){
           if(view!=='ord'||cur)return;
           var t=e.target&&e.target.closest&&e.target.closest('.cn');if(!t)return;
@@ -2727,7 +2745,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-454</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-455</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
