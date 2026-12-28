@@ -2245,6 +2245,35 @@ window.addEventListener('load',function(){
         add();
       }catch(e){}
     })();
+    (function(){
+      /* 452: Đơn hàng - bấm tên khách hiện popup nhỏ thay vì mở cả trang khách */
+      try{
+        var st=document.createElement('style');
+        st.textContent='.kbox{width:min(420px,94vw)!important;max-width:420px!important}.kbox h1{margin:0 0 4px;font-size:21px}.kbox .krow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd,#e2e8f0);font-size:15px}.kbox .kdebt{font-size:28px;font-weight:800;line-height:1.2}.kbox .kcall{display:inline-flex;align-items:center;padding:6px 14px;border-radius:10px;background:#16a34a;color:#fff;font-weight:600;text-decoration:none;font-size:14px}';
+        document.head.appendChild(st);
+        var show=function(id){
+          var c=cust(id);if(!c){toast('Khách này đã bị xoá');return}
+          var d=debt(c.id),ph=[c.phone,c.phone2].filter(Boolean);
+          var h='<h1>'+esc(c.name)+'</h1>'+(c.aka?'<div class="mut" style="font-size:13px">Tên gọi khác: '+esc(c.aka)+'</div>':'')+
+            '<div class="mut" style="font-size:12px;margin-bottom:6px">Mã khách: <b>'+esc(c.code||'')+'</b>'+(c.group?' · Nhóm: <b>'+esc(c.group)+'</b>':'')+'</div>';
+          if(c.note)h+='<div class="krow"><span class="mut" style="flex:none">Ghi chú</span><span style="text-align:right">'+esc(c.note)+'</span></div>';
+          ph.forEach(function(x){h+='<div class="krow"><span>'+esc(x)+'</span><a class="kcall" href="tel:'+esc(String(x).replace(/[^\d+]/g,''))+'" onclick="return callPhone(this)">Gọi</a></div>'});
+          h+='<div class="mut" style="margin-top:10px">Công nợ hiện tại</div><div class="kdebt '+(d>0?'red':'grn')+'">'+fmt(d)+'</div>';
+          var o=document.createElement('div');o.className='ov';o.style.zIndex=60;
+          o.innerHTML='<div class="box kbox">'+h+'<div class="btns" style="margin-top:12px"><button id="cl">Đóng</button><button class="p" id="kop">Mở hồ sơ đầy đủ</button></div></div>';
+          document.body.appendChild(o);
+          o.querySelector('#cl').onclick=function(){o.remove()};
+          o.querySelector('#kop').onclick=function(){o.remove();openC(id)};
+          o.addEventListener('click',function(e){if(e.target===o)o.remove()});
+        };
+        document.addEventListener('click',function(e){
+          if(view!=='ord'||cur)return;
+          var t=e.target&&e.target.closest&&e.target.closest('.cn');if(!t)return;
+          var m=(t.getAttribute('onclick')||'').match(/^cur='([^']+)';render\(\)$/);if(!m)return;
+          e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();show(m[1]);
+        },true);
+      }catch(e){}
+    })();
     setTimeout(function(){shareEnsure(false);ncPoll()},25000);
   setInterval(function(){shareEnsure(false)},60000);
   setInterval(function(){if(!document.hidden)ncPoll()},20000);
@@ -2662,7 +2691,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-451</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-452</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
