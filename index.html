@@ -2191,7 +2191,7 @@ window.addEventListener('load',function(){
         var st=document.createElement('style');
         st.textContent='@media (min-width:900px){'+
          'html.pc .ov.fl{background:transparent!important;pointer-events:none;align-items:flex-start!important;justify-content:flex-start!important;padding:0!important}'+
-         'html.pc .ov.fl>.box{pointer-events:auto;flex:0 0 auto;width:480px;max-width:94vw!important;min-width:320px;max-height:calc(100vh - 110px);overflow:auto;resize:both;margin:var(--fy,70px) 0 0 var(--fx,300px)!important;box-shadow:0 12px 36px rgba(0,0,0,.38)!important;border:1px solid #94a3b8}'+
+         'html.pc .ov.fl>.box{pointer-events:auto;flex:0 0 auto;width:480px;max-width:94vw!important;min-width:320px;max-height:var(--fh,calc(100vh - 110px));overflow:auto;resize:both;margin:var(--fy,70px) 0 0 var(--fx,300px)!important;box-shadow:0 12px 36px rgba(0,0,0,.38)!important;border:1px solid #94a3b8}'+
          'html.pc .ov>.box .wcb>button.wcp{display:none!important}'+
          'html.pc .ov>.box .wcb>button.wcp.on{background:#0f766e!important;color:#fff!important}}';
         document.head.appendChild(st);
@@ -2199,6 +2199,23 @@ window.addEventListener('load',function(){
         var pcm=function(){return document.documentElement.classList.contains('pc')&&window.innerWidth>=900};
         var floats=function(){return [].slice.call(document.querySelectorAll('.ov.fl'))};
         var zz=function(){floats().sort(function(a,b){return (a.__t||0)-(b.__t||0)}).forEach(function(o,i){o.style.zIndex=14+Math.min(i,5)})};
+        var place=function(ov){
+          var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,W=window.innerWidth/z,H=window.innerHeight/z;
+          var bw=Math.min(480,W*0.94);
+          ov.style.setProperty('--fh',Math.floor(H-90)+'px');
+          var fx=16+Math.random()*Math.max(0,W-bw-32),fy=50+Math.random()*Math.max(0,Math.min(H*0.3,H-420));
+          ov.style.setProperty('--fx',fx+'px');ov.style.setProperty('--fy',fy+'px');
+          var bx=ov.querySelector(':scope>.box');if(!bx)return;
+          var fit=function(){
+            var r=bx.getBoundingClientRect(),k=bx.offsetWidth?r.width/bx.offsetWidth:1,dx=0,dy=0;
+            if(r.right>window.innerWidth-8)dx=window.innerWidth-8-r.right;
+            if(r.left+dx<8)dx=8-r.left;
+            if(r.bottom>window.innerHeight-8)dy=window.innerHeight-8-r.bottom;
+            if(r.top+dy<8)dy=8-r.top;
+            if(dx||dy){fx+=dx/k;fy+=dy/k;ov.style.setProperty('--fx',fx+'px');ov.style.setProperty('--fy',fy+'px')}
+          };
+          requestAnimationFrame(fit);setTimeout(fit,120);
+        };
         var pin=function(ov,btn){
           if(ov.classList.contains('fl')){
             ov.classList.remove('fl');ov.style.zIndex='';ov.style.removeProperty('--fx');ov.style.removeProperty('--fy');
@@ -2207,9 +2224,7 @@ window.addEventListener('load',function(){
           }
           var n=floats().length;
           if(n>=8){toast('Tối đa 8 cửa sổ nổi, hãy đóng bớt');return}
-          ov.classList.add('fl');
-          ov.style.setProperty('--fx',Math.max(16,window.innerWidth-520-(n%5)*44)+'px');
-          ov.style.setProperty('--fy',(70+(n%5)*44)+'px');
+          ov.classList.add('fl');place(ov);
           ov.__t=++T;btn.classList.add('on');btn.title='Bỏ ghim (đưa về hộp thoại)';zz();
         };
         document.addEventListener('pointerdown',function(e){var o=e.target&&e.target.closest&&e.target.closest('.ov.fl');if(o&&o.__t!==T){o.__t=++T;zz()}},true);
@@ -2647,7 +2662,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-449</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-450</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
