@@ -3223,7 +3223,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-524</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-525</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -3670,6 +3670,13 @@ function bkPick(){
     st['c'+cur]={since:st.since,epoch:st.epoch};
     var n=st['c'+ep]||{since:0,epoch:''};st.since=n.since||0;st.epoch=n.epoch||'';st.ep=ep;pt();
   }
+  var sLoi=0,roiTrang=false,idown=0;
+  st.sdown=0;/* mở lại app thì luôn thử máy tiệm trước, không nhớ lần rớt cũ */
+  function noiLai(){st.sdown=0;sLoi=0;idown=0}
+  window.addEventListener('pagehide',function(){roiTrang=true});
+  window.addEventListener('pageshow',function(){roiTrang=false});
+  window.addEventListener('online',noiLai);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)noiLai()});
   function pickEp(){return st.surl&&(st.sdown||0)<Date.now()?'s':'g'}
   var lastEc=null;
   function post1(q,ep){
@@ -3686,8 +3693,14 @@ function bkPick(){
   function post(q){
     var ep=pickEp();
     if(ep==='g')return post1(q,'g');
+    /* 525: rớt một nhịp thì gọi lại máy tiệm ngay; vẫn lỗi mới qua Google, và thử lại máy tiệm sau 5, 10, 20, 40, 60 giây */
     return post1(q,'s').catch(function(e){
-      st.sdown=Date.now()+60000;st.sfail=(e&&e.message)||'lỗi';pt();
+      if(roiTrang||sLoi)throw e;
+      return new Promise(function(r){setTimeout(r,400)}).then(function(){return post1(q,'s')});
+    }).then(function(o){sLoi=0;delete st.sfail;return o},function(e){
+      if(roiTrang)throw e;
+      st.sfail=(e&&e.message)||'lỗi';
+      st.sdown=document.hidden?0:Date.now()+Math.min(60000,5000*Math.pow(2,sLoi));sLoi++;pt();
       return post1(q,'g');
     });
   }
@@ -4282,16 +4295,16 @@ function bkPick(){
   /* ===== Ảnh khi có máy chủ tiệm: ảnh lưu ở máy chủ; chỉ ảnh được chọn mới có thêm bản trên Google Drive ===== */
   st.gwant=st.gwant||{};st.gdel=st.gdel||{};st.gset=st.gset||{};st.sdel=st.sdel||{};st.sup=st.sup||{};
   var noG=false;
-  function srvUp(){return !!st.surl&&(st.sdown||0)<Date.now()}
+  function srvUp(){return !!st.surl&&(st.sdown||0)<Date.now()&&idown<Date.now()}
   function spost(img,ms){
     var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},ms||60000);
     return fetch(st.surl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:st.skey||st.key,dev:st.dev,img:img}),signal:ctl?ctl.signal:undefined}).then(function(r){clearTimeout(tm);return r.json()}).then(function(o){if(!o||!o.ok)throw new Error((o&&o.err)||'Máy chủ ảnh không trả lời đúng');return o},function(e){clearTimeout(tm);throw e});
   }
-  function srvFail(e){st.sdown=Date.now()+60000;st.sfail=(e&&e.message)||'lỗi';pt()}
+  function srvFail(e){idown=Date.now()+30000;st.idirty=1;pt()}/* ảnh lỗi thì chỉ ảnh chờ, không làm ngắt đồng bộ đơn */
   function imgSyncS(force){
     if(!st.key||ibusy||!navigator.onLine)return Promise.resolve();
     if(!force&&!st.idirty&&Date.now()-(st.ilast||0)<60000)return Promise.resolve();
-    ibusy=true;st.idirty=0;if(force)st.sdown=0;
+    ibusy=true;st.idirty=0;if(force){st.sdown=0;idown=0}
     var up=0,dl=0,gu=0,gd=0,pd=0,more=false,sOk=false,dOk=false;
     /* 1) gỡ ảnh khỏi Drive theo yêu cầu (chỉ Drive, máy chủ không bị xoá) */
     return (srvUp()?seqRun(Object.keys(st.sdel),function(k){return spost({a:'del',k:k},20000).then(function(){delete st.sdel[k]})}).catch(function(e){srvFail(e)}):Promise.resolve())
