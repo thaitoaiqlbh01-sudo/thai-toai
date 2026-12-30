@@ -3223,7 +3223,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-525</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-527</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
@@ -3885,6 +3885,7 @@ function bkPick(){
         try{if(typeof window.syncDep==='function')window.syncDep()}catch(e){}
         dedupe();
         _save();
+        try{if(window.__racNho)window.__racNho()}catch(e){}
         if(document.querySelector('.ov:not(.fl)'))needRender=true;else{try{render()}catch(e){}}
       }
     }finally{applying=false}
@@ -4156,6 +4157,40 @@ function bkPick(){
   window.addEventListener('online',function(){sched()});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)sched()});
   setInterval(function(){if(!document.hidden)sync(false)},15000);
+  /* 526: giữ một đường nối với máy tiệm; máy tiệm báo có thay đổi thì lấy về ngay. Vẫn hỏi 15 giây một lần để dự phòng.
+     Điện thoại chỉ nối khi đang mở app; app Windows nối cả khi thu xuống. */
+  (function(){
+    var ctl=null,nghe=0,hong=0,cho=0,co=0;
+    function can(){try{return !!st.surl&&!!(st.skey||st.key)&&navigator.onLine&&localStorage.getItem('ql_off')!=='1'&&(!document.hidden||!!window.__pc)}catch(e){return false}}
+    function cat(){var c=ctl;ctl=null;if(c)try{c.abort()}catch(e){}}
+    function sau(ms){clearTimeout(cho);cho=setTimeout(noi,ms)}
+    function noi(){
+      clearTimeout(cho);if(ctl||!can()||!window.AbortController||!window.TextDecoder)return;
+      var c=ctl=new AbortController(),u=st.surl.replace(/\/+$/,'')+'/day',mo=0,t0=setTimeout(function(){c.abort()},15000);nghe=Date.now();
+      fetch(u,{cache:'no-store',signal:c.signal}).then(function(r){return r.json()}).then(function(o){
+        if(!o||o.day!==1)throw new Error('chua co');
+        return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:st.skey||st.key,dev:st.dev}),signal:c.signal});
+      }).then(function(r){
+        clearTimeout(t0);if(!r.ok||!r.body||!/event-stream/.test(r.headers.get('Content-Type')||''))throw new Error('chua co');
+        mo=Date.now();nghe=mo;window.__day=1;if(co)sync(false);co=1;
+        var rd=r.body.getReader(),d=new TextDecoder(),b='';
+        return (function doc(){return rd.read().then(function(x){
+          if(x.done||ctl!==c)return;nghe=Date.now();b+=d.decode(x.value,{stream:true});
+          var i=b.lastIndexOf('\n\n');if(i>=0){if(/^data:/m.test(b.slice(0,i)))setTimeout(function(){sync(false)},80);b=b.slice(i+2)}
+          return doc();
+        })})();
+      }).catch(function(e){return e}).then(function(e){
+        clearTimeout(t0);if(ctl!==c)return;ctl=null;window.__day=0;try{c.abort()}catch(x){}
+        if(mo&&Date.now()-mo>30000)hong=0;hong++;
+        sau(e&&e.message==='chua co'?600000:Math.min(60000,1500*Math.pow(2,hong-1)));
+      });
+    }
+    function xem(){if(can()){if(!ctl){hong=0;noi()}}else{cat();clearTimeout(cho);window.__day=0}}
+    document.addEventListener('visibilitychange',xem);window.addEventListener('online',xem);window.addEventListener('offline',xem);window.addEventListener('pagehide',cat);window.addEventListener('pageshow',function(e){if(e.persisted)xem()});
+    /* 50 giây không nghe gì (máy tiệm báo giữ nối 20 giây một lần) là đường nối chết: nối lại */
+    setInterval(function(){if(ctl&&Date.now()-nghe>50000){cat();window.__day=0;noi()}else if(ctl&&!can())xem()},10000);
+    setTimeout(noi,4000);
+  })();
   setInterval(function(){if(needRender&&!document.querySelector('.ov:not(.fl)')){needRender=false;try{render()}catch(e){}}},2000);
   setTimeout(function(){sync(false)},2500);
 
@@ -4302,7 +4337,7 @@ function bkPick(){
   }
   function srvFail(e){idown=Date.now()+30000;st.idirty=1;pt()}/* ảnh lỗi thì chỉ ảnh chờ, không làm ngắt đồng bộ đơn */
   function imgSyncS(force){
-    if(!st.key||ibusy||!navigator.onLine)return Promise.resolve();
+    if(!st.key||ibusy||!navigator.onLine||(!force&&idown>Date.now()))return Promise.resolve();
     if(!force&&!st.idirty&&Date.now()-(st.ilast||0)<60000)return Promise.resolve();
     ibusy=true;st.idirty=0;if(force){st.sdown=0;idown=0}
     var up=0,dl=0,gu=0,gd=0,pd=0,more=false,sOk=false,dOk=false;
@@ -4819,6 +4854,11 @@ function bkPick(){
     if(!Array.isArray(db.trash))db.trash=[];
     ents.forEach(function(e){if(!db.trash.some(function(x){return x.id===e.id}))db.trash.push(e)});
   }
+  /* 527: ghi nhớ dữ liệu ngay sau khi đồng bộ về và ngay trước khi xoá, để đơn từ máy khác về cũng vào thùng rác, đúng nội dung mới nhất */
+  function nho(){ref=db;prev=ids()}
+  window.__racNho=nho;
+  var oAsk=askDel;
+  askDel=function(m,fn){var a=[].slice.call(arguments);if(typeof fn==='function')a[1]=function(){try{nho()}catch(e){}return fn.apply(this,arguments)};return oAsk.apply(this,a)};
   var oSave=save;
   save=function(){try{scan()}catch(e){}return oSave.apply(this,arguments)};
   var oDel=idbDel;
