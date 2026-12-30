@@ -3047,17 +3047,40 @@ function dlSugNames(){var d=window.__dlCur||'',nd=norm(d),seen={},out=[];
   return out}
 function dlSugRefresh(){try{var x=document.getElementById('dlnl');if(x)x.innerHTML=dlSugNames().map(function(n){return '<option value="'+esc(n)+'">'}).join('')}catch(e){}}
 function dlForm(d,k){
-  if(!canEdit())return;var now=Date.now();window.__dlCur=d;
-  modal('Nhập hàng - <span class="cn">'+esc(d)+'</span>','<div style="display:flex;gap:8px"><div style="flex:1;min-width:0"><label>Ngày lấy hàng</label><input id="dld" type="date" value="'+ymd(now)+'"></div><div style="flex:1;min-width:0"><label>Giờ lấy</label><input id="dlt" type="time" value="'+hm(now)+'"></div></div><div id="dlrs" style="margin-top:8px"></div><button type="button" onclick="dlRowAdd()" style="width:100%;margin-bottom:8px">+ Thêm dòng</button><div class="row" style="margin:6px 0"><b>Tổng tiền hàng</b><b id="dltot" style="font-size:18px">0 đ</b></div><label>Ghi chú</label><input id="dlz"><div id="ivw"></div>',function(o){
+  if(!canEdit())return;var E=null;if(window.__dlEdit){E=(db.dl||[]).filter(function(z){return z.id===window.__dlEdit&&z.k==='buy'})[0]||null;window.__dlEdit=null}
+  var now=E?E.ts:Date.now();window.__dlCur=d;
+  modal((E?'Sửa đơn nhập - ':'Nhập hàng - ')+'<span class="cn">'+esc(d)+'</span>','<div style="display:flex;gap:8px"><div style="flex:1;min-width:0"><label>Ngày lấy hàng</label><input id="dld" type="date" value="'+ymd(now)+'"></div><div style="flex:1;min-width:0"><label>Giờ lấy</label><input id="dlt" type="time" value="'+hm(now)+'"></div></div><div id="dlrs" style="margin-top:8px"></div><button type="button" onclick="dlRowAdd()" style="width:100%;margin-bottom:8px">+ Thêm dòng</button><div class="row" style="margin:6px 0"><b>Tổng tiền hàng</b><b id="dltot" style="font-size:18px">0 đ</b></div><label>Ghi chú</label><input id="dlz"'+(E&&E.note?' value="'+esc(E.note)+'"':'')+'><div id="ivw"></div>',function(o){
     var ts=dlTs(o),z=val(o,'dlz');db.dl=db.dl||[];
     var it=dlRows().filter(function(x){return x.name||x.tot>0});
     if(!it.length){alert('Vui lòng nhập ít nhất một mặt hàng');return false}
     var tot=it.reduce(function(s,x){return s+x.tot},0);
-    var eid=uid();db.dl.push({id:eid,imgs:dlImgSave(eid),d:d,k:'buy',amt:tot,ts:ts,note:z,items:it.map(function(x){var r={name:x.name||'Hàng hóa',qty:x.qty,price:x.price,unit:x.unit};if(x.mult>1){r.mult=x.mult;r.sub=x.sub}return r})});
+    var nitems=it.map(function(x){var r={name:x.name||'Hàng hóa',qty:x.qty,price:x.price,unit:x.unit};if(x.mult>1){r.mult=x.mult;r.sub=x.sub}return r});
+    if(E){
+      var paid=(db.dl||[]).reduce(function(a,p){return p.k==='pay'&&p.oid===E.id?a+p.amt:a},0);
+      if(tot<paid){alert('Tổng đơn ('+fmt(tot)+') nhỏ hơn số đã trả ('+fmt(paid)+'). Hãy xoá bớt lần thanh toán của đơn này trước khi giảm tổng tiền.');return false}
+      E.ts=ts;E.note=z;E.amt=tot;E.items=nitems;
+      var ni=dlImgSave(E.id);if(ni.length)E.imgs=(E.imgs||[]).concat(ni);
+      toast('Đã sửa đơn nhập');setTimeout(dlRefresh,50);return}
+    var eid=uid();db.dl.push({id:eid,imgs:dlImgSave(eid),d:d,k:'buy',amt:tot,ts:ts,note:z,items:nitems});
     toast('Đã ghi nợ nhà phân phối');
   },'Lưu');
   try{var dlx=document.createElement('datalist');dlx.id='dlnl';dlx.innerHTML=dlSugNames().map(function(n){return '<option value="'+esc(n)+'">'}).join('');$('dlrs').parentNode.appendChild(dlx)}catch(e){}
-  dlRowAdd();dlCalc();ivLab='Ảnh / ghi âm hàng, chứng từ đính kèm';invRemoved=[];ivInit(null,null);window.__dlQ=1;
+  if(E){
+    var its=(E.items&&E.items.length)?E.items:[{name:'Hàng hóa',qty:1,price:E.amt}];
+    its.forEach(function(it){
+      dlRowAdd();var r=$('dlrs').lastElementChild;
+      r.querySelector('.dn').value=(it.name==='Hàng hóa'&&!(E.items&&E.items.length))?'':it.name;r.querySelector('.dq').value=it.qty;r.querySelector('.dp').value=it.price;
+      var un=it.unit||'Chai',us=dlUnits(),k=us.findIndex(function(u){return u.name===un});
+      if(k<0){var l=us.slice();l.push({name:un,n:it.mult||1,sub:it.sub||'chai'});db.dlu=l;document.querySelectorAll('#dlrs .du').forEach(function(z){var c=z.value;z.innerHTML=dlUnitOpts(c==='new'?z.dataset.prev:c)});k=dlUnits().findIndex(function(u){return u.name===un})}
+      var sel=r.querySelector('.du');sel.value=String(k);sel.dataset.prev=String(k)
+    });
+  }else dlRowAdd();
+  dlCalc();ivLab='Ảnh / ghi âm hàng, chứng từ đính kèm';invRemoved=[];ivInit(null,null);window.__dlQ=1;
+}
+function dlEditOrd(id){
+  var x=(db.dl||[]).filter(function(z){return z.id===id&&z.k==='buy'})[0];if(!x||!canEdit())return;
+  document.querySelectorAll('#dlod').forEach(function(e){e.remove()});dlCurO='';
+  window.__dlEdit=id;dlForm(x.d);
 }
 function dlPayForm(d,oid){
   if(!canEdit())return;
@@ -3096,7 +3119,7 @@ function dlDetail(d){
   cr=(db.dl||[]).filter(function(x){return x.d===d&&x.k==='pay'&&!x.oid}).reduce(function(s,x){return s+x.amt},0),
   o=document.createElement('div');o.id='dlov';o.className='ov';
   var cards=buys.map(function(x){var rem=dlRem(x),ps=(db.dl||[]).filter(function(p){return p.k==='pay'&&p.oid===x.id}).reduce(function(s,p){return s+p.amt},0);
-    return '<div class="card"><div class="row"><span><span class="oid" onclick="dlOrdDetail(\''+x.id+'\')">'+esc(x.code||'')+'</span> <span class="mut">· '+dt(x.ts)+'</span></span><b>'+fmt(x.amt)+'</b></div><div class="row"><span class="mut" style="font-size:13px">Đã trả '+fmt(ps)+((x.imgs&&x.imgs.length)?' · '+x.imgs.length+' ảnh':'')+'</span><span class="'+(rem>0?(ps>0?'yel':'red'):'blk')+'">'+(rem>0?'Còn nợ '+fmt(rem):'Đã trả đủ')+'</span></div>'+(x.items&&x.items.length?'<div class="mut" style="font-size:13px">'+esc(x.items.map(function(i){return i.name+' x'+i.qty}).join(', ').slice(0,70))+'</div>':'')+(x.note?'<div class="mut" style="font-size:13px">'+esc(x.note)+'</div>':'')+'<div class="btns" style="margin-top:6px;flex-wrap:nowrap;align-items:center"><button class="cd" style="height:34px;padding:0 8px;font-size:13px;min-width:0;flex:0 1 auto" onclick="dlOrdDetail(\''+x.id+'\')">Chi tiết</button>'+(canEdit()&&rem>0?'<button class="p" style="height:34px;padding:0 8px;font-size:13px;min-width:0;flex:0 1 auto" onclick="dlPayForm(decodeURIComponent(\''+encodeURIComponent(d)+'\'),\''+x.id+'\')">Trả đơn này</button>':'')+(canEdit()?ib('d','dlDelOrd(\''+x.id+'\')'):'')+'</div></div>'}).join('');
+    return '<div class="card"><div class="row"><span><span class="oid" onclick="dlOrdDetail(\''+x.id+'\')">'+esc(x.code||'')+'</span> <span class="mut">· '+dt(x.ts)+'</span></span><b>'+fmt(x.amt)+'</b></div><div class="row"><span class="mut" style="font-size:13px">Đã trả '+fmt(ps)+((x.imgs&&x.imgs.length)?' · '+x.imgs.length+' ảnh':'')+'</span><span class="'+(rem>0?(ps>0?'yel':'red'):'blk')+'">'+(rem>0?'Còn nợ '+fmt(rem):'Đã trả đủ')+'</span></div>'+(x.items&&x.items.length?'<div class="mut" style="font-size:13px">'+esc(x.items.map(function(i){return i.name+' x'+i.qty}).join(', ').slice(0,70))+'</div>':'')+(x.note?'<div class="mut" style="font-size:13px">'+esc(x.note)+'</div>':'')+'<div class="btns" style="margin-top:6px;flex-wrap:nowrap;align-items:center"><button class="cd" style="height:34px;padding:0 8px;font-size:13px;min-width:0;flex:0 1 auto" onclick="dlOrdDetail(\''+x.id+'\')">Chi tiết</button>'+(canEdit()?'<button class="cd" style="height:34px;padding:0 8px;font-size:13px;min-width:0;flex:0 1 auto" onclick="dlEditOrd(\''+x.id+'\')">Sửa</button>':'')+(canEdit()&&rem>0?'<button class="p" style="height:34px;padding:0 8px;font-size:13px;min-width:0;flex:0 1 auto" onclick="dlPayForm(decodeURIComponent(\''+encodeURIComponent(d)+'\'),\''+x.id+'\')">Trả đơn này</button>':'')+(canEdit()?ib('d','dlDelOrd(\''+x.id+'\')'):'')+'</div></div>'}).join('');
   o.innerHTML='<div class="box"><h1>'+esc(d)+'</h1>'+((db.dlph||{})[d]?'<div style="margin:-4px 0 8px"><a href="tel:'+esc((db.dlph||{})[d])+'">'+esc((db.dlph||{})[d])+'</a></div>':'')+'<div class="row" style="margin-bottom:8px"><span>Đang nợ</span><b class="'+(owe>0?'red':'grn')+'" style="font-size:18px">'+fmt(owe)+'</b></div>'+(cr>0?'<div class="mut" style="margin-bottom:8px">Có '+fmt(cr)+' đã trả chưa gắn vào đơn nào (trả dư).</div>':'')+(cards||'<div class="mut" style="margin:10px 0">Chưa có đơn nhập nào.</div>')+'<button id="cl" style="width:100%;margin-top:6px">Đóng</button></div>';
   document.body.appendChild(o);o.querySelector('#cl').onclick=function(){dlCurD='';dlCurO='';o.remove()};
 }
@@ -3108,8 +3131,9 @@ function dlOrdDetail(id){
   o.innerHTML='<div class="box"><h1>Chi tiết đơn nhập - <span class="cn">'+esc(x.d)+'</span></h1><div class="mut">Mã đơn: <b>'+esc(x.code||'')+'</b> · Ngày lấy: '+dt(x.ts)+'</div>'+
    '<table class="tb"><tr><th>Hàng hóa</th><th class="r">SL</th><th class="r">Đơn giá</th><th class="r">Thành tiền</th></tr>'+items.map(function(i){return '<tr><td>'+esc(i.name)+'</td><td class="r">'+i.qty+(i.unit?' '+esc(String(i.unit)):'')+'</td><td class="r">'+nf(i.price)+(i.mult>1?'<div class="mut" style="font-size:11px">/'+esc(i.sub||'chai')+' ×'+i.mult+'</div>':'')+'</td><td class="r">'+nf(i.qty*(i.mult||1)*i.price)+'</td></tr>'}).join('')+'<tr><td colspan="3"><b>Tổng tiền đơn</b></td><td class="r"><b>'+nf(x.amt)+'</b></td></tr></table>'+(x.note?'<div class="mut" style="margin-bottom:8px">Ghi chú: '+esc(x.note)+'</div>':'')+dlImgBox(x.id,x.imgs,'Ảnh đơn hàng')+
    '<table class="tb"><tr><th>Thanh toán</th><th>Ngày giờ</th><th class="r">Số tiền</th></tr>'+(ps.length?ps.map(function(p,i){return '<tr><td>Lần '+(i+1)+(canEdit()?' '+ib('d','dlDelPay(\''+p.id+'\')'):'')+'</td><td>'+dt(p.ts)+(p.note?'<br><span class="mut" style="font-size:12px">'+esc(p.note)+'</span>':'')+dlImgBox(p.id,p.imgs,'',44)+'</td><td class="r">'+nf(p.amt)+'</td></tr>'}).join(''):'<tr><td colspan="3" class="mut">Chưa có lần thanh toán nào</td></tr>')+'<tr><td colspan="2" style="font-size:16px"><b>Số tiền còn lại</b></td><td class="r rmx '+(rem>0?(rem<x.amt?'yel':'red'):'blk')+'">'+(rem>0?nf(rem):'Đã đủ')+'</td></tr></table>'+
-   '<div class="btns"><button id="cl">Đóng</button>'+(canEdit()&&rem>0?'<button class="p" id="py">Trả đơn này</button>':'')+'</div></div>';
+   '<div class="btns"><button id="cl">Đóng</button>'+(canEdit()?'<button id="ed">Sửa đơn</button>':'')+(canEdit()&&rem>0?'<button class="p" id="py">Trả đơn này</button>':'')+'</div></div>';
   document.body.appendChild(o);dlImgLoad(o);o.querySelector('#cl').onclick=function(){dlCurO='';o.remove()};
+  var ed=o.querySelector('#ed');if(ed)ed.onclick=function(){dlEditOrd(id)};
   var py=o.querySelector('#py');if(py)py.onclick=function(){dlPayForm(x.d,id)};
 }
 (function(){
@@ -3196,7 +3220,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-520</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-521</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
