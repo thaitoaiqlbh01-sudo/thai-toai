@@ -2940,7 +2940,7 @@ function dlForm(d,k){
 function dlItRow(i){var m=i.mult>1?i.mult:1;return '<tr><td>'+esc(i.name)+'</td><td class="r">'+i.qty+(m>1?' '+esc(i.unit||'')+'<br><span class="mut" style="font-size:11px">= '+nf(i.qty*m)+' chai</span>':'')+'</td><td class="r">'+nf(i.price)+'</td><td class="r">'+nf(i.qty*m*i.price)+'</td></tr>'}
 var DLU0=[{name:'Thùng',n:1},{name:'Chai',n:1},{name:'Gói',n:1},{name:'Hộp',n:1},{name:'Tấn',n:1},{name:'Kg',n:1},{name:'Bao',n:1}];
 function dlUnits(){var l=(db.dlu||[]).filter(function(u){return u&&u.name&&u.n>0});return l.length?l:DLU0}
-function dlUnitTxt(u){return u.name+(u.n>1?' ('+u.n+' '+(u.sub||'chai')+')':'')}
+function dlUnitTxt(u){var sb=u.sub||'chai';return u.name+(u.n>1&&String(u.name).toLowerCase().slice(-sb.length)!==sb?' ('+u.n+' '+sb+')':'')}
 function dlUnitForm(){
   if(!canEdit())return;
   modal('Cài đặt - Đơn vị nhập hàng','<div class="mut" style="margin-bottom:6px">Mỗi dòng một đơn vị, ví dụ <b>Bao</b>, <b>Kg</b>, <b>Tấn</b>. Nếu đơn vị lớn gồm nhiều đơn vị nhỏ thì ghi dạng <b>Tên = số lượng đơn vị nhỏ</b>, ví dụ <b>Thùng 20 = 20 chai</b>. Khi đó đơn giá tính theo đơn vị nhỏ và tự nhân lên.</div><textarea id="dux" rows="9" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit">'+esc(dlUnits().map(function(u){return u.n>1?u.name+' = '+u.n+' '+(u.sub||'chai'):u.name}).join('\n'))+'</textarea>',function(o){
@@ -2972,7 +2972,7 @@ function dlUnitOpts(cur){return dlUnits().map(function(u,k){return '<option valu
 function dlUnitPick(sel){
   if(sel.value!=='new'){sel.dataset.prev=sel.value;dlCalc();return}
   var prev=sel.dataset.prev||'0';sel.value=prev;
-  modal('Thêm đơn vị mới','<div class="mut" style="margin-bottom:6px">Nhập tên đơn vị, ví dụ <b>Lít</b>. Nếu gồm nhiều đơn vị nhỏ thì ghi dạng <b>Thùng 24 = 24 chai</b>.</div><label>Đơn vị</label><input id="dun" placeholder="Tên đơn vị">',function(o){
+  modal('Thêm đơn vị mới','<div class="mut" style="margin-bottom:6px">Nhập tên đơn vị, ví dụ <b>Lít</b>. Ghi <b>T24</b> là thùng 24 chai, hoặc <b>T24 gói</b>, <b>T12 hộp</b>, <b>T24 hủ</b>, <b>T24 lọ</b> (đơn giá tính theo đơn vị nhỏ). Dạng khác: <b>Thùng 24 = 24 chai</b>.</div><label>Đơn vị</label><input id="dun" placeholder="Tên đơn vị">',function(o){
     var u=dlUnitParse(o.querySelector('#dun').value);if(!u){alert('Vui lòng nhập đơn vị đúng định dạng');return false}
     var l=dlUnits().slice(),k=l.findIndex(function(z){return norm(z.name)===norm(u.name)});
     if(k<0){l.push(u);k=l.length-1;db.dlu=l}
@@ -2983,12 +2983,12 @@ function dlUnitPick(sel){
 function dlRowH(i){return '<div class="dlr" id="dlr'+i+'" style="border:1px solid var(--bd);border-radius:10px;padding:8px;margin-bottom:8px"><div style="display:flex;gap:6px;margin-bottom:6px"><input class="dn" placeholder="Tên hàng" autocomplete="off" oninput="dlCalc()" style="flex:1;min-width:0;margin:0"><button type="button" class="d ib" onclick="dlRowDel('+i+')" style="width:34px;height:34px">✕</button></div><div style="display:grid;grid-template-columns:50px minmax(0,1.4fr) minmax(0,1fr);gap:6px"><div><div class="mut" style="font-size:11px">SL</div><input class="dq" type="number" inputmode="decimal" value="1" oninput="dlCalc()" style="margin:0;padding:8px 4px;text-align:center;height:40px;font-size:14px"></div><div><div class="mut" style="font-size:11px">Đơn vị</div><select class="du" data-prev="0" onchange="dlUnitPick(this)" style="margin:0;padding:0 4px;height:40px;font-size:14px">'+dlUnitOpts(0)+'</select></div><div><div class="mut dpl" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Đơn giá</div><input class="dp" type="number" inputmode="numeric" oninput="dlCalc()" style="margin:0;padding:8px 6px;height:40px;font-size:14px"></div></div><div class="row" style="margin-top:6px"><span class="dsub mut" style="font-size:12px"></span><span>Thành tiền: <b class="dt2">0</b></span></div></div>'}
 function dlCalc(){var t=0;dlRows().forEach(function(x){t+=x.tot;x.el.querySelector('.dt2').textContent=nf(x.tot);x.el.querySelector('.dpl').textContent='Đơn giá / '+(x.mult>1?x.sub:x.unit);x.el.querySelector('.dsub').textContent=x.mult>1?x.qty+' '+x.unit+' = '+nf(x.qty*x.mult)+' '+x.sub:''});var e=$('dltot');if(e)e.textContent=fmt(t)}
 function dlUnitParse(x){x=(x||'').trim();if(!x)return null;
-  var t=/^t\s*(\d+)$/i.exec(x);if(t&&+t[1]>0)return {name:'Thùng '+(+t[1]),n:+t[1],sub:'chai'};
+  var t=/^t\s*(\d+)\s*([^\d=:]*)$/i.exec(x);if(t&&+t[1]>0){var sb=(t[2]||'').trim().toLowerCase()||'chai';return {name:'Thùng '+(+t[1])+(sb==='chai'?'':' '+sb),n:+t[1],sub:sb}}
   var m=/^(.*?)\s*[=:]\s*([\d.,]+)\s*(.*)$/.exec(x),u;
   if(m){var n=parseFloat(m[2].replace(',','.'));if(!m[1].trim()||!(n>0))return null;u={name:m[1].trim(),n:n};if(n>1)u.sub=(m[3]||'').trim()||'chai'}else u={name:x,n:1};return u}
 function dlUnitForm(){
   if(!canEdit())return;
-  modal('Cài đặt - Đơn vị nhập hàng','<div class="mut" style="margin-bottom:6px">Mỗi dòng một đơn vị, ví dụ <b>Bao</b>, <b>Kg</b>, <b>Tấn</b>. Viết tắt <b>T20</b> (hoặc <b>t20</b>) nghĩa là <b>Thùng 20 chai</b>, đơn giá tính theo chai. Đơn vị khác gồm nhiều đơn vị nhỏ thì ghi dạng <b>Hộp = 12 gói</b>.</div><textarea id="dux" rows="9" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit">'+esc(dlUnits().map(function(u){return u.n>1?u.name+' = '+u.n+' '+(u.sub||'chai'):u.name}).join('\n'))+'</textarea>',function(o){
+  modal('Cài đặt - Đơn vị nhập hàng','<div class="mut" style="margin-bottom:6px">Mỗi dòng một đơn vị, ví dụ <b>Bao</b>, <b>Kg</b>, <b>Tấn</b>. Đơn vị ghi một mình như <b>Thùng</b> thì đơn giá tính theo thùng. Viết tắt <b>T24</b> nghĩa là <b>Thùng 24 chai</b>, đơn giá tính theo chai; đơn vị nhỏ khác thì ghi kèm, ví dụ <b>T24 gói</b>, <b>T12 hộp</b>, <b>T24 hủ</b>, <b>T24 lọ</b>, đơn giá tính theo đơn vị nhỏ đó. Đơn vị khác gồm nhiều đơn vị nhỏ thì ghi dạng <b>Hộp = 12 gói</b>.</div><textarea id="dux" rows="9" style="width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px;font-family:inherit">'+esc(dlUnits().map(function(u){return u.n>1?u.name+' = '+u.n+' '+(u.sub||'chai'):u.name}).join('\n'))+'</textarea>',function(o){
     var l=[];o.querySelector('#dux').value.split(/\r?\n/).forEach(function(x){var u=dlUnitParse(x);if(u&&!l.some(function(z){return norm(z.name)===norm(u.name)}))l.push(u)});
     db.dlu=l;toast('Đã lưu '+l.length+' đơn vị');
   },'Lưu');
@@ -3171,7 +3171,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-517</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-518</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
