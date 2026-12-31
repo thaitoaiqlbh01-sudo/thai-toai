@@ -1651,7 +1651,10 @@ function ncOpen(name){
   draw();ncPoll();
 }
 /* ----- Màn hình quản lý link ----- */
-function shareMgr(){
+/* 542: tuỳ chọn link của đúng một khách / NPP, dùng chung màn hình quản lý link */
+function shareOpt(kind,ref){shareMgr({kind:kind,ref:ref})}
+function shareMgr(one){
+  one=one&&one.kind?one:null;
   if(!isAdmin()){toast('Chỉ tài khoản admin được quản lý link chia sẻ');return}
   var base=shareBase();if(!base){toast('Chưa cài địa chỉ máy chủ tiệm trong Cài đặt');return}
   var o=document.getElementById('shov'),data=[],flt='all',lim=40;
@@ -1663,11 +1666,16 @@ function shareMgr(){
    '<div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap"><button data-f="all" class="p" style="height:36px;padding:0 12px;font-size:14px;flex:0 0 auto;min-width:0;width:auto;white-space:nowrap">Tất cả</button><button data-f="npp" style="height:36px;padding:0 12px;font-size:14px;flex:0 0 auto;min-width:0;width:auto;white-space:nowrap">Nhà phân phối</button><button data-f="cus" style="height:36px;padding:0 12px;font-size:14px;flex:0 0 auto;min-width:0;width:auto;white-space:nowrap">Khách</button><button data-f="blk" style="height:36px;padding:0 12px;font-size:14px;flex:0 0 auto;min-width:0;width:auto;white-space:nowrap">Đang khoá</button><button data-f="exp" style="height:36px;padding:0 12px;font-size:14px;flex:0 0 auto;min-width:0;width:auto;white-space:nowrap">Hết hạn</button><button data-f="msg" style="height:36px;padding:0 12px;font-size:14px;flex:0 0 auto;min-width:0;width:auto;white-space:nowrap">Có tin mới</button></div>'+
    '<input id="shs" placeholder="Tìm tên…" style="margin-bottom:8px"><div id="shl" class="mut">Đang tải…</div><button id="shall" style="width:100%;margin-top:8px">Cập nhật số liệu tất cả link ngay</button><button id="shx" style="width:100%;margin-top:8px">Đóng</button></div>';
   o.querySelector('#shx').onclick=function(){o.remove()};
-  (function(){var bx=o.querySelector('.box');var fit=function(){if(!document.body.contains(o)){window.removeEventListener('resize',fit);return}var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,h=window.innerHeight/z,w=window.innerWidth/z;bx.style.height=Math.min(860,Math.floor(h*0.92))+'px';bx.style.maxHeight=Math.floor(h-40)+'px';bx.style.maxWidth=Math.floor(w*0.94)+'px'};fit();window.addEventListener('resize',fit)})();
+  if(one){
+    var b1=o.querySelector('.box');b1.style.cssText='height:auto;max-height:calc(100vh - 40px)';b1.querySelector('h1').textContent='🔗 Tuỳ chọn link công nợ';
+    b1.querySelector('h1').nextElementSibling.textContent='Chỉ áp dụng cho link của người này. Đổi xong có hiệu lực ngay.';
+    [o.querySelector('#shsum'),o.querySelector('[data-f]').parentNode,o.querySelector('#shs'),o.querySelector('#shall')].forEach(function(e){e.style.display='none'});
+  }else (function(){var bx=o.querySelector('.box');var fit=function(){if(!document.body.contains(o)){window.removeEventListener('resize',fit);return}var z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,h=window.innerHeight/z,w=window.innerWidth/z;bx.style.height=Math.min(860,Math.floor(h*0.92))+'px';bx.style.maxHeight=Math.floor(h-40)+'px';bx.style.maxWidth=Math.floor(w*0.94)+'px'};fit();window.addEventListener('resize',fit)})();
   var draw=function(){
     var box=o.querySelector('#shl');if(!box)return;
     var nq=norm(o.querySelector('#shs').value||''),now=Date.now();
     var ls=data.filter(function(l){
+      if(one)return l.kind===one.kind&&l.ref===one.ref;
       if(nq&&!nmatch(norm(l.name),nq))return false;
       if(flt==='npp'&&l.kind!=='npp')return false;if(flt==='cus'&&l.kind!=='cus')return false;
       if(flt==='blk'&&!l.blocked)return false;if(flt==='exp'&&!(l.exp&&l.exp<now))return false;if(flt==='msg'&&!(l.kind==='npp'&&ncUnread(l.ref)))return false;return true;
@@ -1702,13 +1710,18 @@ function shareMgr(){
     window.__qs.srvPost({share:{act:'list'}}).then(function(r){
       var box=o.querySelector('#shl');if(!box)return;
       if(!r||!r.ok){box.textContent=(r&&r.err)||'Không tải được danh sách (máy chủ tiệm cần bản v16 trở lên)';return}
-      data=r.links||[];draw();
+      data=r.links||[];
+      if(one&&!one.tao&&!data.some(function(l){return l.kind===one.kind&&l.ref===one.ref})){
+        one.tao=1;var e=shareOne(one.kind,one.ref);if(!e){box.textContent='Không tìm thấy';return}
+        window.__qs.srvPost({share:{act:'bulk',items:[shareSeed(e)]}}).then(function(q){if(q&&q.ok)load();else box.textContent=(q&&q.err)||'Không tạo được link'},function(x){box.textContent=x.message});return;
+      }
+      draw();
     },function(e){var box=o.querySelector('#shl');if(box)box.textContent=e.message});
   };
   o.querySelector('#shs').oninput=function(){lim=40;draw()};
   o.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){flt=b.getAttribute('data-f');o.querySelectorAll('[data-f]').forEach(function(x){x.className=x===b?'p':''});lim=40;draw()}});
   o.querySelector('#shall').onclick=function(){var b=this;b.disabled=true;b.textContent='Đang cập nhật…';shareEnsure(true).then(function(n){b.disabled=false;b.textContent='Cập nhật số liệu tất cả link ngay';toast('Đã cập nhật '+(n||0)+' link');load()})};
-  load();shareEnsure(false).then(function(){load()});
+  load();if(!one)shareEnsure(false).then(function(){load()});
 }
 window.addEventListener('load',function(){
   try{
@@ -1716,7 +1729,7 @@ window.addEventListener('load',function(){
     var oD=detail;
     detail=function(){
       var h=oD.apply(this,arguments);
-      try{if(isAdmin()&&shareBase()&&cur&&h.indexOf('<h1>Lịch sử giao dịch</h1>')>-1)h=h.replace('<h1>Lịch sử giao dịch</h1>','<div style="display:flex;gap:8px;margin:0 0 10px"><button style="flex:1;min-width:0" onclick="shareSendFor(\'cus\',\''+cur+'\')">🔗 Gửi link công nợ</button><button style="flex:0 0 auto;width:auto;white-space:nowrap" onclick="shareQrFor(\'cus\',\''+cur+'\')">Mã QR</button></div><h1>Lịch sử giao dịch</h1>')}catch(e){}
+      try{if(isAdmin()&&shareBase()&&cur&&h.indexOf('<h1>Lịch sử giao dịch</h1>')>-1)h=h.replace('<h1>Lịch sử giao dịch</h1>','<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px"><button style="flex:1 1 270px;white-space:nowrap" onclick="shareSendFor(\'cus\',\''+cur+'\')">🔗 Gửi link công nợ</button><button style="flex:1 1 90px;width:auto;white-space:nowrap" onclick="shareQrFor(\'cus\',\''+cur+'\')">Mã QR</button><button style="flex:1 1 120px;width:auto;white-space:nowrap" onclick="shareOpt(\'cus\',\''+cur+'\')">⚙ Tuỳ chọn</button></div><h1>Lịch sử giao dịch</h1>')}catch(e){}
       return h;
     };
     var oL=dlDetail;
@@ -1725,8 +1738,8 @@ window.addEventListener('load',function(){
       try{
         if(isAdmin()&&shareBase()){var ov=document.getElementById('dlov'),cl=ov&&ov.querySelector('#cl');
           if(cl&&!ov.querySelector('#dlsh')){var un=ncUnread(d),w=document.createElement('div');w.id='dlsh';w.style.cssText='margin-top:6px;gap:8px;display:flex;flex-wrap:wrap';
-            w.innerHTML='<button class="p" data-a="s" style="flex:1 1 240px;white-space:nowrap">🔗 Gửi link công nợ</button><button data-a="q" style="flex:1 1 90px;width:auto;white-space:nowrap">Mã QR</button><button data-a="c" style="flex:1 1 130px;white-space:nowrap">💬 Hội thoại'+(un?' <b class="red">('+un+' mới)</b>':'')+'</button>';
-            w.querySelector('[data-a=s]').onclick=function(){shareSendFor('npp',d)};w.querySelector('[data-a=q]').onclick=function(){shareQrFor('npp',d)};w.querySelector('[data-a=c]').onclick=function(){ncOpen(d)};
+            w.innerHTML='<button class="p" data-a="s" style="flex:1 1 240px;white-space:nowrap">🔗 Gửi link công nợ</button><button data-a="q" style="flex:1 1 90px;width:auto;white-space:nowrap">Mã QR</button><button data-a="o" style="flex:1 1 120px;width:auto;white-space:nowrap">⚙ Tuỳ chọn</button><button data-a="c" style="flex:1 1 130px;white-space:nowrap">💬 Hội thoại'+(un?' <b class="red">('+un+' mới)</b>':'')+'</button>';
+            w.querySelector('[data-a=s]').onclick=function(){shareSendFor('npp',d)};w.querySelector('[data-a=o]').onclick=function(){shareOpt('npp',d)};w.querySelector('[data-a=q]').onclick=function(){shareQrFor('npp',d)};w.querySelector('[data-a=c]').onclick=function(){ncOpen(d)};
             cl.parentNode.insertBefore(w,cl)}}
       }catch(e){}
       return r;
@@ -3470,7 +3483,7 @@ function dlSug(inp){
 (function(){
   var f=document.createElement('div');f.id='devft';
   f.style.cssText='text-align:center;font-size:13px;line-height:1.6;color:var(--mut,#6b7280);padding:14px 12px calc(150px + env(safe-area-inset-bottom,0px))';
-  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-541</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
+  f.innerHTML='<div style="font-weight:700">Quản lý bán hàng &amp; công nợ · Phiên bản 2.1209-542</div><div>Nhà phát triển: Lập Trần</div><div>Email: <a href="mailto:laptv.el@gmail.com" style="color:inherit">laptv.el@gmail.com</a></div><div>Hotline: <a href="tel:0372277797" style="color:inherit">0372277797</a> - <a href="tel:0382277797" style="color:inherit">0382277797</a></div>';
   var a=document.getElementById('app');if(a&&a.parentNode)a.parentNode.insertBefore(f,a.nextSibling);else document.body.appendChild(f);
 })();
 (function(){
